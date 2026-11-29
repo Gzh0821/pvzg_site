@@ -43,11 +43,21 @@ export function createPlantFoodLight(PIXI, factory, stage, image, position, scal
 }
 
 // Each cue uses its own clock so nested rigs start at the scheduled frame.
-export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, plant, tracks, applyCostume }) {
+export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, plant, tracks, applyCostume, getBackground }) {
   const layer = new PIXI.Container();
   layer.position.copyFrom(plant.display.position);
   layer.scale.copyFrom(plant.display.scale);
   plant.display.parent.addChild(layer);
+  let groundLayer;
+  function getGroundLayer() {
+    if (!groundLayer) {
+      groundLayer = new PIXI.Container();
+      groundLayer.position.copyFrom(layer.position);
+      groundLayer.scale.copyFrom(layer.scale);
+      plant.display.parent.addChildAt(groundLayer, 0);
+    }
+    return groundLayer;
+  }
   const fps = plant.armatureData.frameRate;
   const active = [];
   let pending = [];
@@ -58,7 +68,7 @@ export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, p
       rig.display.mask = null;
       mask.destroy();
     }
-    layer.removeChild(rig.display);
+    rig.display.removeFromParent();
     rig.dispose();
   }
 
@@ -82,15 +92,16 @@ export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, p
       const state = rig.animation.play(cue.clip, cue.frames ? 0 : 1);
       if (cue.armature === plant.name) applyCostume(rig);
       rig.display.scale.set(cue.scaleX ?? cue.scale, cue.scaleY ?? cue.scale);
-      rig.display.angle = cue.angle ?? 0;
-      layer.addChild(rig.display);
+      rig.display.angle = typeof cue.angle === 'number' ? cue.angle : 0;
+      const parent = cue.ground ? getGroundLayer() : layer;
+      parent.addChild(rig.display);
       let mask;
       if (cue.clipWidth !== undefined) {
         const bounds = rig.armatureData.aabb;
         mask = new PIXI.Graphics().rect(0, bounds.y, cue.clipWidth, bounds.height).fill(0xffffff);
         mask.scale.copyFrom(rig.display.scale);
         mask.angle = rig.display.angle;
-        layer.addChild(mask);
+        parent.addChild(mask);
         rig.display.mask = mask;
       }
       const socket = cue.bone ? plant.getBone(cue.bone).globalTransformMatrix : null;
@@ -119,10 +130,24 @@ export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, p
       } else if (cue.speedRetention) {
         progress = (1 - cue.speedRetention ** (60 * age)) / (1 - cue.speedRetention ** (60 * duration));
       }
-      rig.display.position.set(
-        x + cue.x + ((cue.toX ?? cue.x) - cue.x) * progress,
-        y + cue.y + ((cue.toY ?? cue.y) - cue.y) * progress - (cue.arc ?? 0) * 4 * progress * (1 - progress),
-      );
+      const dx = (cue.toX ?? cue.x) - cue.x;
+      const dy = (cue.toY ?? cue.y) - cue.y;
+      const arc = cue.arc ?? 0;
+      let offsetY = dy * progress - 4 * arc * progress * (1 - progress);
+      let tangentY = dy - 4 * arc * (1 - 2 * progress);
+      if (cue.laneFrames) {
+        const t = Math.min(1, age * fps / cue.laneFrames);
+        offsetY = dy * t * (2 - t);
+        tangentY = dy * 2 * (1 - t) * cue.frames / cue.laneFrames;
+      }
+      rig.display.position.set(x + cue.x + dx * progress, y + cue.y + offsetY);
+      if (cue.followRotation && (dx || tangentY)) {
+        const facing = dx < 0 ? -1 : 1;
+        rig.display.scale.x = facing * cue.scale;
+        rig.display.angle = Math.atan2(facing * tangentY, Math.abs(dx)) * 180 / Math.PI;
+      }
+      if (cue.background) rig.display.visible = getBackground() === cue.background;
+      if (typeof cue.angle === 'function') rig.display.angle = cue.angle(time);
       if (mask) mask.position.copyFrom(rig.display.position);
     }
     plant.display.visible = !active.some(({ cue }) => cue.hidePlant);

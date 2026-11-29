@@ -1,10 +1,11 @@
-import type { EffectCue } from './plant-effect-cues';
+import { battleScale, flightFrames, laneFlight } from './projectile-motion';
+import type { EffectCue, PreviewBounds } from './plant-effect-cues';
 
 type Shot = Pick<EffectCue, 'armature'> & Partial<EffectCue>;
 const pea: Shot = { pack: 'pea-projectiles', armature: 'pea0' };
 const giant: Shot = { ...pea, armature: 'pea_g' };
-const yellow: Shot = { ...pea, armature: 'YellowPeaPrj' };
-const blue: Shot = { ...pea, armature: 'BluePeaPrj' };
+const yellow: Shot = { ...pea, armature: 'YellowPeaPrj', followRotation: true };
+const blue: Shot = { ...pea, armature: 'BluePeaPrj', followRotation: true };
 const ice: Shot = { armature: 'prj0' };
 const peanut: Shot = { armature: 'pea0' };
 
@@ -48,25 +49,79 @@ function threepeaterFood(): EffectCue[] {
   }).flat();
 }
 
-function gatlingFood(): EffectCue[] {
+function lanePea(bounds: PreviewBounds, frame: number, data: Shot, x: number, y: number, side: number) {
+  const end = bounds.right + 80;
+  const { frames, laneFrames, laneOffset } = laneFlight(bounds.bottom - bounds.top, end - x, side, 8, 9);
+  return shot(frame, { ...data, x, y, toX: end, toY: y + laneOffset, laneFrames, frames });
+}
+
+function gatlingFood(bounds: PreviewBounds): EffectCue[] {
   const types = [pea, yellow, blue];
   return Array.from({ length: 60 }, (_, i) => {
     const frame = 20 + i;
-    const data = types[i % types.length];
-    const y = -79.306 + (i * 17 % 43) - 21;
+    const data = types[Math.floor(Math.random() * types.length)];
+    const height = () => -79.306 + (30 * Math.random() - 15) / battleScale;
     return [
-      shot(frame, { ...data, y }),
-      ...[-1, 1].map(sign => shot(frame, { ...data, x: 1.624, y, toY: y + sign * 110, arc: -sign * 18 })),
+      lanePea(bounds, frame, data, 66.538, height(), 0),
+      lanePea(bounds, frame, data, 1.624, height(), -1),
+      lanePea(bounds, frame, data, 1.624, height(), 1),
     ];
   }).flat();
 }
 
+function electricFood(bounds: PreviewBounds): EffectCue[] {
+  const x = 68.186, y = -79.306, end = bounds.right + 110;
+  return Array.from({ length: 5 }, () => {
+    // Each empty-lawn fallback picks and normalizes its own (1, random - 0.5).
+    const dy = (end - x) * (0.5 - Math.random());
+    return shot(35, { ...electric, armature: 'ProjectileBig', x, y, toX: end, toY: y + dy,
+      frames: flightFrames(Math.hypot(end - x, dy), 11) });
+  });
+}
+
+// Water heads aim at a target on each side of their lane from the middle
+// socket. On land all three sockets fire parallel ordinary peas.
+export function seaShooterEffects(swimming: boolean) {
+  const data: Shot = swimming ? { armature: 'pea0', followRotation: true } : pea;
+  const shoot = (bounds: PreviewBounds) => [-1, 0, 1].map(side => {
+    const bone = swimming || !side ? 'shoot0' : side < 0 ? 'shoot1' : 'shoot2';
+    const dx = bounds.right + 48;
+    const dy = swimming ? side * (bounds.bottom - bounds.top) / 5 : 0;
+    return shot(14, { ...data, bone, x: 0, y: 0, toX: dx, toY: dy, frames: flightFrames(Math.hypot(dx, dy), 8) });
+  });
+  const food = (bounds: PreviewBounds) => {
+    const distance = Math.hypot(bounds.right - bounds.left, bounds.bottom - bounds.top);
+    // Three independent directions in the forward semicircle at each decrement.
+    return Array.from({ length: 180 }, (_, i) => {
+      const angle = (Math.random() - 0.5) * Math.PI;
+      const y = (Math.random() * 30 - 15) / battleScale;
+      return shot(1 + Math.floor(i / 3), { ...data, bone: 'shoot0', x: 0, y,
+        toX: distance * Math.cos(angle), toY: y + distance * Math.sin(angle),
+        frames: flightFrames(distance, 6.5 + Math.random() * 3) });
+    });
+  };
+  return { Shoot: shoot, Food: food };
+}
+
+function skyPeas(bounds: PreviewBounds, count: number) {
+  const end = bounds.right + 64;
+  return Array.from({ length: count }, (_, i) => {
+    const food = count > 1;
+    const speed = food ? 6.5 + 3 * Math.random() : 8;
+    const y = -79.306 + (food ? (30 * Math.random() - 15) / battleScale : 0);
+    return shot(food ? (i + 1) * 60 / count : 15, { armature: 'prj0', y, toX: end,
+      frames: flightFrames(end - 66.538, speed) });
+  });
+}
+
 export const peaProjectiles = {
+  seashooter: seaShooterEffects(true),
+  skyshooter: { Shoot: (bounds: PreviewBounds) => skyPeas(bounds, 1), Food: (bounds: PreviewBounds) => skyPeas(bounds, 75) },
   peashooter: { Shoot: [shot(15)], Food: volley(60, 0, pea) },
   repeater: { Shoot: [shot(15), shot(18)], Food: [...volley(90, 0, pea), shot(98, giant)] },
   pvine: { Shoot: [shot(18, vine)], Food: volley(60, 0, vine) },
   threepeater: {
-    Shoot: [-1, 0, 1].map(sign => shot(18, { ...threeSpawn, toY: -79.306 + sign * 110, arc: -sign * 18 })),
+    Shoot: (bounds: PreviewBounds) => [-1, 0, 1].map(side => lanePea(bounds, 18, pea, 18.538, -79.306, side)),
     Food: threepeaterFood(),
   },
   splitpea: {
@@ -79,9 +134,7 @@ export const peaProjectiles = {
   },
   electricpeashooter: {
     Shoot: [shot(35, electric)],
-    Food: [-0.45, -0.23, 0, 0.23, 0.45].map(slope => shot(35, {
-      ...electric, armature: 'ProjectileBig', toY: -79.306 + 322 * slope, frames: 10,
-    })),
+    Food: electricFood,
   },
   peanut: {
     Shoot: [shot(11, { ...peanut, bone: 'mouthHoleU', x: 0, y: 0 }), shot(29, { ...peanut, bone: 'mouthHoleD', x: 0, y: 0 })],
@@ -95,7 +148,7 @@ export const peaProjectiles = {
     ],
   },
   firepeashooter: { Shoot: [shot(15, yellow)] },
-  gatling: { Shoot: [16, 20, 24, 28].map(frame => shot(frame)), Food: gatlingFood() },
+  gatling: { Shoot: [16, 20, 24, 28].map(frame => shot(frame)), Food: gatlingFood },
   snowpea: { Shoot: [shot(15, ice)], Food: volley(60, 31, ice) },
   primalpeashooter: { Shoot: [shot(15, primal)], Food: [8, 19, 30, 41, 52].map(frame => shot(frame, primal)) },
   megagatling: { Shoot: [15, 16, 17, 18].map(frame => shot(frame)), Food: volley(150, 0, pea) },

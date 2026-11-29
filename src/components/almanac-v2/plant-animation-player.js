@@ -35,8 +35,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
   const forms = plantForms(code);
   const alternate = config.alternateShot;
   let nextAlternate = false;
-  const packs = new Set();
-  if (code === 'laser_bean') packs.add('water-splash');
+  const packs = new Set(config.effectPacks);
   for (const tracks of [config.effects, { Shoot: alternate?.effects ?? [] }, ...forms.map(form => form.effects)]) {
     for (const cues of Object.values(tracks ?? {})) {
       if (typeof cues === 'function') continue;
@@ -446,7 +445,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     }
     app.stage.addChild(display);
     if (config.effects) {
-      effects = createPlantEffects({ PIXI, dragonBones, factory, screen: app.screen, code, plant: armature, tracks: config.effects, applyCostume });
+      effects = createPlantEffects({ PIXI, dragonBones, factory, screen: app.screen, code, plant: armature, tracks: config.effects, applyCostume, getBackground });
     }
     const advanceSweep = code === 'laser_bean' ? createLaserBeanSweep(armature, app.screen, effects, getBackground) : null;
     host.appendChild(app.canvas);

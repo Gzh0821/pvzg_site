@@ -13,7 +13,9 @@ export interface EffectCue {
   bone?: string;
   scaleX?: number;
   scaleY?: number;
-  angle?: number;
+  angle?: number | ((actionSeconds: number) => number);
+  ground?: boolean;
+  background?: string;
   /** Asset folder for a shared rig. Defaults to the current plant. */
   pack?: string;
   /** May keep flying after the plant finishes its action. */
@@ -22,6 +24,10 @@ export interface EffectCue {
   toX?: EffectX;
   toY?: number;
   arc?: number;
+  /** Mirror and tilt the sprite like commonShot.rotate in the game. */
+  followRotation?: boolean;
+  /** Time to reach the adjacent lane with constant lateral deceleration. */
+  laneFrames?: number;
   /** Frames spent slowing down on each side of a boomerang's turnaround. */
   turnFrames?: number;
   /** Keep the rig animating in place before releasing it toward its target. */
@@ -31,10 +37,10 @@ export interface EffectCue {
   hidePlant?: boolean;
 }
 
-// Per-play volleys generate cues using the already loaded plant atlas.
+// Most per-play volleys use only the current plant atlas.
 export type LocalEffectCue = EffectCue & { pack?: never };
 export interface PreviewBounds { left: number; top: number; right: number; bottom: number }
-export type EffectTrack = readonly EffectCue[] | ((bounds: PreviewBounds) => readonly LocalEffectCue[]);
+export type EffectTrack = readonly EffectCue[] | ((bounds: PreviewBounds) => readonly EffectCue[]);
 
 // Frame numbers follow the shipped armatures. Positions are in plant-local
 // coordinates, with neighboring tiles brought inside the almanac viewport.

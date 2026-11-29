@@ -2,7 +2,7 @@ import { peaProjectiles } from './plant-pea-projectiles';
 import { lobProjectiles } from './plant-lob-projectiles';
 import { citronFoodSpeed, citronShootSpeed } from './projectile-motion';
 import { shadowPeaEffects } from './shadow-pea-effects';
-import { cannonProjectiles } from './plant-cannon-projectiles';
+import { cannonProjectiles, prismShot } from './plant-cannon-projectiles';
 import { bloomerangEffects, pinkForwardStars, pinkStarEffects, rotoEffects, starfruitEffects } from './plant-directional-projectiles';
 import { knockbackSpore, scaredyEffects, shortSporeEffects } from './plant-spore-projectiles';
 import { plantActionEffects } from './plant-action-effects';
@@ -41,6 +41,8 @@ export interface PlantAnimationConfig {
   previewLift?: number;
   bodyOffset?: readonly [number, number];
   foodShield?: { frame: number; positions: readonly number[]; scale: number };
+  /** Additional atlases used by dynamically generated effects. */
+  effectPacks?: readonly string[];
   effects?: Partial<Record<PlantAction, EffectTrack>>;
   foodSlots?: Readonly<Record<string, number>> | ((slot: string) => number | undefined);
 }
@@ -149,10 +151,10 @@ export const plantAnimations = {
     actions: { Food: [loopFood, 'FoodBig'], Water: 'Water', Shoot: 'Shoot' },
   },
   snowdrop: {
-    armature: 'SnowDrop', idle: 'Idle', costumes: 0,
+    armature: 'SnowDrop', effectPacks: ['snowpea'], effects: lobProjectiles.snowdrop, idle: 'Idle', costumes: 0,
     actions: { Food: 'Food', Water: 'Water', Lob: 'Lob', Freeze: 'Lob_Butter' },
   },
-  dandelion: { armature: 'Dandelion', idle: 'Idle', costumes: 2, effects: plantActionEffects.dandelion, actions: shoot },
+  dandelion: { armature: 'Dandelion', idle: 'Idle', costumes: 2, effects: lobProjectiles.dandelion, actions: shoot },
   pvine: { armature: 'PeaVine', idle: 'Idle', costumes: 1, effects: peaProjectiles.pvine, actions: shootLoopFood },
   kernelpult: {
     armature: 'KernelPult', idle: 'Idle', costumes: 5, effects: lobProjectiles.kernelpult, previewLift: 0.09,
@@ -163,7 +165,7 @@ export const plantAnimations = {
     armature: 'Threepeater', idle: 'Idle', costumes: 3, effects: peaProjectiles.threepeater,
     actions: { Food: loopFood, Water: 'Water', Shoot: 'Shoot111' },
   },
-  buttercup: { armature: 'Buttercup', idle: 'Idle', costumes: 1, actions: lob },
+  buttercup: { armature: 'Buttercup', effectPacks: ['kernelpult'], effects: lobProjectiles.buttercup, idle: 'Idle', costumes: 1, actions: lob },
   splitpea: {
     armature: 'SplitPea', idle: 'Idle', costumes: 3, effects: peaProjectiles.splitpea,
     actions: { Food: [loopFood, { clip: 'ShootL', toFrame: 16 }], Water: 'Water', Shoot: 'ShootRL' },
@@ -179,13 +181,13 @@ export const plantAnimations = {
   melonpult: { armature: 'Melon-pult', idle: 'Idle', costumes: 4, effects: lobProjectiles.melonpult, actions: lob },
   wintermelon: { armature: 'Melon-pult', idle: 'Idle', costumes: 4, effects: lobProjectiles.wintermelon, actions: lob },
   electricpeashooter: { armature: 'ElectricPeashooter', idle: 'Idle', costumes: 1, effects: peaProjectiles.electricpeashooter, actions: shoot },
-  sapfling: { armature: 'Sapfling', idle: 'Idle', costumes: 1, actions: lob },
+  sapfling: { armature: 'Sapfling', effects: lobProjectiles.sapfling, foodEndFrame: 50, idle: 'Idle', costumes: 1, actions: lob },
   marigold: {
     armature: 'MariGold', idle: 'Idle', costumes: 2,
     actions: { Food: 'Attack', Water: 'Water', Coin: 'Produce' },
   },
   laser_bean: {
-    armature: 'LaserBean', idle: 'Idle', costumes: 3, effects: plantActionEffects.laser_bean, previewLift: 0.17, bodyOffset: [3.652, 0],
+    armature: 'LaserBean', effectPacks: ['water-splash'], idle: 'Idle', costumes: 3, effects: plantActionEffects.laser_bean, previewLift: 0.17, bodyOffset: [3.652, 0],
     bodySlots: ['eyes_lit', 'eyeR_lit', 'eyeL_lit', 'teeth_U', 'teeth_D'],
     actions: { Food: [{ clip: 'FoodStart', toFrame: 26 }, { clip: 'Food', toFrame: 55 }], Water: 'Water', Shoot: 'Shoot' },
     recoverAfter: { Food: ['FoodEnd'] },
@@ -207,8 +209,10 @@ export const plantAnimations = {
   shootingstarfruit: { armature: 'ShootingStarfruit', idle: 'Idle', costumes: 0, actions: shoot },
   holonut: { armature: 'InfiNut', idle: 'Idle', costumes: 3, foodShield: { frame: 20, positions: [0], scale: 0.72 }, actions: defend },
   magnifyinggrass: {
-    armature: 'MagnifyingGrass', idle: 'Idle', costumes: 3, effects: plantActionEffects.magnifyinggrass,
-    actions: { Food: stagedFood, Water: 'Water', Shoot: 'Shoot0' },
+    armature: 'MagnifyingGrass', idle: 'Idle', costumes: 3, effects: { ...plantActionEffects.magnifyinggrass, Shoot: prismShot },
+    alternateShot: { clip: 'Shoot1', chance: 0.5, effects: prismShot },
+    recoverAfter: { Food: ['FoodEnd'] },
+    actions: { Food: [{ clip: 'FoodStart', toFrame: 9 }, { clip: 'Fooding', seconds: 2.7 }], Water: 'Water', Shoot: 'Shoot0' },
   },
   applemortar: {
     armature: 'AppleMortar', idle: 'Idle', costumes: 1, effects: lobProjectiles.applemortar, previewLift: 0.09,
@@ -216,7 +220,7 @@ export const plantAnimations = {
   },
   pumpkin: { armature: 'PumpkinHead', idle: 'Idle1', costumes: 1, previewLift: 0.11, foodSlots: armor, actions: { Food: { clip: 'Idle1', seconds: 1.5, foodAppearance: true } } },
   hollyknight: {
-    armature: 'HollyKnight', idle: 'Idle', costumes: 1, previewLift: 0.09,
+    armature: 'HollyKnight', effects: lobProjectiles.hollyknight, idle: 'Idle', costumes: 1, previewLift: 0.09,
     actions: { Food: 'Food', Water: 'Water', Shoot: ['Ready', 'Shoot'] },
   },
   sunshroom: { armature: 'SunShroom', idle: 'Idle', costumes: 4, actions: sun },
@@ -233,11 +237,11 @@ export const plantAnimations = {
   },
   homingthistle: { armature: 'HomingThistle', idle: 'Idle', costumes: 1, actions: shootStagedFood },
   guacodile: {
-    armature: 'Guacodile', idle: 'Idle', costumes: 1,
-    actions: { Food: 'FoodLoop', Water: 'Water', Shoot: 'Shoot' },
+    armature: 'Guacodile', effectPacks: ['water-splash'], effects: cannonProjectiles.guacodile, idle: 'Idle', costumes: 1,
+    actions: { Food: { clip: 'FoodLoop', repeats: 2 }, Water: 'Water', Shoot: 'Shoot' },
   },
   seashroom: { armature: 'SeaShroom', idle: 'Idle', costumes: 0, actions: sporeVolley, recoverAfter: finishVolley, effects: shortSporeEffects(46.188, 46.752, 11) },
-  seashooter: { armature: 'SeaShooter', idle: 'Idle', costumes: 0, actions: shootLoopFood },
+  seashooter: { armature: 'SeaShooter', effectPacks: ['pea-projectiles'], effects: peaProjectiles.seashooter, idle: 'Idle', costumes: 0, actions: shootLoopFood },
   aquavine: { armature: 'Aquavine', idle: 'Idle', costumes: 0, previewLift: 0.045, actions: shoot },
   stickybombrice: {
     armature: 'StickyBombRice', idle: 'Idle', costumes: 1,
@@ -286,7 +290,7 @@ export const plantAnimations = {
     actions: { ...shoot, Food: upgradeAt(17) },
   },
   garlic: { armature: 'Garlic', idle: 'Idle00', costumes: 2, actions: defend, effects: plantActionEffects.garlic },
-  sporeshroom: { armature: 'SporeShroom', idle: 'Idle', costumes: 2, previewLift: 0.09, actions: shoot },
+  sporeshroom: { armature: 'SporeShroom', effects: lobProjectiles.sporeshroom, idle: 'Idle', costumes: 2, previewLift: 0.09, actions: shoot },
   bloominghearts: { armature: 'BloomingHearts', idle: 'Idle', costumes: 2, actions: lob, effects: lobProjectiles.bloominghearts, foodEndFrame: 55 },
   mirrornut: {
     armature: 'MirrorNut', idle: 'Idle00', costumes: 0, effects: plantActionEffects.mirrornut,
@@ -296,7 +300,7 @@ export const plantAnimations = {
   primalwallnut: { armature: 'Wall-nut', idle: 'Idle1', costumes: 2, foodSlots: armor, actions: wearArmor },
   primalsunflower: { armature: 'PrimalSunflower', idle: 'Idle', costumes: 2, actions: sun },
   explodeonut: { armature: 'ExplodeONut', idle: 'Idle1', costumes: 1, foodSlots: armor, actions: { Food: upgradeAt(13), Water: 'Water' } },
-  skyshooter: { armature: 'Skyshooter', idle: 'Idle', costumes: 1, actions: shootLoopFood },
+  skyshooter: { armature: 'Skyshooter', effects: peaProjectiles.skyshooter, idle: 'Idle', costumes: 1, actions: shootLoopFood },
   anthurium: {
     armature: 'Anthurium', idle: 'Idle', costumes: 1, actions: { ...shoot, ChargedShot: 'Shoot2' },
     effects: { ...plantActionEffects.anthurium, Shoot: [anthuriumBolt], ChargedShot: [{ ...anthuriumBolt, frame: 25, armature: 'Prj1' }] },
@@ -315,7 +319,7 @@ export const plantAnimations = {
   },
   shadowpeashooter: { armature: 'ShadowPeashooter', idle: 'Idle', costumes: 2, actions: shoot, effects: shadowPeaEffects(0), foodEndFrame: 50 },
   slingpea: {
-    armature: 'SlingPea', idle: 'Idle', costumes: 2,
+    armature: 'SlingPea', effects: lobProjectiles.slingpea, idle: 'Idle', costumes: 2,
     actions: {
       // At reload (48), return to frame 28 for the next volley. Finish the last recoil.
       Food: [{ clip: 'Attack', toFrame: 48 }, { clip: 'Attack', fromFrame: 28, toFrame: 48, repeats: 2 }, { clip: 'Attack', fromFrame: 28 }],

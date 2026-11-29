@@ -1,4 +1,4 @@
-import { peaPodShots } from './plant-pea-projectiles';
+import { peaPodShots, seaShooterEffects } from './plant-pea-projectiles';
 import { shadowPeaEffects } from './shadow-pea-effects';
 import { poweredDuskLob } from './plant-lob-projectiles';
 import { darkMatter, gloomShroomEffects, redStingerShots } from './plant-effect-cues';
@@ -66,8 +66,8 @@ const forms: Partial<Record<AnimatedPlant, Form[]>> = {
     { zh: '浮空', en: 'Airborne', idle: 'Idle_Sky', enter: 'Fly', actions: { Shoot: 'Shoot_Sky', Food: { clip: 'Food_Sky', seconds: 2 }, Water: null } },
   ],
   seashooter: [
-    { ...water, enter: 'Trans_H' },
-    { ...ground, idle: 'Idle_H', enter: 'Trans', actions: { Shoot: 'Shoot_H', Water: 'Water_H' } },
+    { ...water, enter: 'Trans' },
+    { ...ground, idle: 'Idle_H', enter: 'Trans_H', effects: seaShooterEffects(false), actions: { Shoot: 'Shoot_H', Water: 'Water_H' } },
   ],
   seashroom: [water, { ...ground, idle: 'Idle_Sad', actions: { Shoot: 'Shoot_Sad' } }],
   scaredyshroom: [

@@ -25,7 +25,19 @@ function coconutFood(bounds: PreviewBounds): LocalEffectCue[] {
   ];
 }
 
+export const prismShot = ({ right }: PreviewBounds) =>
+  [flight(8, 'prj0', { x: 39.826, y: -80.52, scale: 1, projectile: true }, right + 75, 8)];
+
 export const cannonProjectiles = {
+  guacodile: {
+    Shoot: ({ right }: PreviewBounds) => [{ ...flight(31, 'prj0',
+      { x: 25.827, y: -52.925, scale: 1, projectile: true }, right + 50, 8), clip: 'idle' }],
+    Food: ({ right }: PreviewBounds) => [35, 90].flatMap(frame => {
+      const runner = flight(frame, 'GuacodileShot', { x: 0, y: 0, scale: 1, projectile: true }, right + 100, 4.5);
+      return [runner, { ...runner, armature: 'plantWave', pack: 'water-splash', background: 'water',
+        scale: 0.5 / battleScale, ground: true }];
+    }),
+  },
   coconutcannon: {
     Shoot: ({ right }: PreviewBounds) => [flight(12, 'Prj0', coconut, right + 114.5 * coconut.scale, 17)],
     Food: coconutFood,
