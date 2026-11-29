@@ -7,6 +7,8 @@ type Round = {
   clip?: string;
   impactClip?: string;
   airburst?: boolean;
+  arc?: number;
+  frames?: number;
 };
 type Target = readonly [x: LocalEffectCue['x'], y: number];
 const forward = (fraction: number, y: number): Target => [{ rightEdgeFraction: fraction }, y];
@@ -45,11 +47,11 @@ function akeeTargets(bounds: PreviewBounds): Target[] {
 // Resolve flight and impact against the same landing spot for this throw.
 function lob(frame: number, height: number, round: Round, targets = ahead, x = 0, top = -Infinity): LocalEffectCue[] {
   return targets.flatMap(([toX, toY]) => {
-    const frames = typeof toX === 'number' ? 28 : 19 + Math.round(toX.rightEdgeFraction * 10);
+    const frames = round.frames ?? (typeof toX === 'number' ? 28 : 19 + Math.round(toX.rightEdgeFraction * 10));
     const burstY = round.airburst ? Math.max(top + 8, toY - 92) : toY;
     return [
       { frame, armature: round.armature, clip: round.clip ?? 'Idle', x, y: -height,
-        toX, toY: burstY, arc: 92, scale: round.scale, frames, projectile: true },
+        toX, toY: burstY, arc: round.arc ?? 92, scale: round.scale, frames, projectile: true },
       { frame: frame + frames, armature: round.impact, clip: round.impactClip ?? 'Play',
         x: toX, y: burstY, scale: round.scale, projectile: true },
       ...(round.airburst ? [
@@ -60,6 +62,7 @@ function lob(frame: number, height: number, round: Round, targets = ahead, x = 0
   });
 }
 
+const heart: Round = { armature: 'Prj0', clip: 'idle', impact: 'Hit', impactClip: 'Play0', scale: 1, frames: 30 };
 const cabbage: Round = { armature: 'Projectile1', impact: 'Particle1', impactClip: 'Pop', scale: 0.85 };
 const corn: Round = { armature: 'Projectile0', impact: 'Particle0', scale: 0.9 };
 const butter: Round = { armature: 'ProjectileButter0', impact: 'ParticleButter0', scale: 0.85 };
@@ -69,6 +72,17 @@ const pepperFood: Round = { armature: 'PrjFood', impact: 'ParFood', scale: 0.55 
 const akee: Round = { armature: 'Prj', clip: 'idle', impact: 'Par', impactClip: 'Play0', scale: 0.85 };
 const apple: Round = { armature: 'Prj0', impact: 'Par0', scale: 0.7 };
 const turkey: Round = { armature: '_chicken', clip: 'idle', impact: 'Par', impactClip: 'Pop', scale: 0.7 };
+
+function duskBuds(food: boolean, targets: Target[]) {
+  return targets.flatMap(target => lob(food ? 22 : 12, 130.802, {
+    armature: food ? 'PrjFood' : 'Prj0', clip: 'idle', impact: food ? 'ParFood' : 'Par0',
+    // Same 60 simulation ticks in the air. Food gravity is 2 versus 2/3;
+    // preserve the threefold arc on the compressed almanac lawn.
+    impactClip: Math.random() < 0.5 ? 'Play' : 'Play2', scale: 1, frames: 30, arc: food ? 276 : 92,
+  }, [target], -41.306));
+}
+
+export const poweredDuskLob = () => duskBuds(false, [-63, -15, 33].map(y => forward(0.93, y)));
 
 function melonVolley(impact: string, airburst = false) {
   const mega = { armature: 'ProjectileMega', impact, scale: 0.62, airburst };
@@ -85,6 +99,18 @@ function melonVolley(impact: string, airburst = false) {
 }
 
 export const lobProjectiles = {
+  bloominghearts: {
+    Lob: lob(18, 143.964, heart),
+    // One shot per enemy. Preview three separate zombies at random cells.
+    // Each fresh target receives all three debuff stacks from the food shot.
+    Food: (bounds: PreviewBounds) => lob(19, 143.964, {
+      ...heart, armature: 'PrjFood', impactClip: 'Play2',
+    }, drawCells(bounds, 3)),
+  },
+  dusklobber: {
+    Lob: () => duskBuds(false, [forward(0.93, -15)]),
+    Food: (bounds: PreviewBounds) => duskBuds(true, drawCells(bounds, 4)),
+  },
   cabbagepult: {
     Lob: lob(15, 155.324, cabbage),
     Food: (bounds: PreviewBounds) => lob(9, 155.324, { ...cabbage, armature: 'ProjectileMega', impact: 'ParticleMega', scale: 0.63 }, drawCells(bounds, 3)),

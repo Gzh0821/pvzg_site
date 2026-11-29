@@ -116,7 +116,8 @@ async function load() {
     player = await mountPlantAnimation(host.value, props.code, props.displayOffset, request.signal,
       (clip: string) => { action.value = clip; },
       (index: number) => { formIndex.value = index; },
-      (upgraded: boolean) => { foodUpgraded.value = upgraded; });
+      (upgraded: boolean) => { foodUpgraded.value = upgraded; },
+      () => background.value);
     if (!request.signal.aborted) status.value = 'ready';
   } catch (error) {
     if (request.signal.aborted) return;

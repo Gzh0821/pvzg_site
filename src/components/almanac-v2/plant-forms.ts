@@ -1,5 +1,7 @@
 import { peaPodShots } from './plant-pea-projectiles';
-import { darkMatter, duskBud, gloomShroomEffects, redStingerShots } from './plant-effect-cues';
+import { shadowPeaEffects } from './shadow-pea-effects';
+import { poweredDuskLob } from './plant-lob-projectiles';
+import { darkMatter, gloomShroomEffects, redStingerShots } from './plant-effect-cues';
 import type { AnimatedPlant, PlantAction, PlantAnimationConfig } from './plant-animations';
 
 type Form = {
@@ -13,6 +15,7 @@ type Form = {
   heads?: number;
   jelly?: boolean;
   effects?: PlantAnimationConfig['effects'];
+  recoverAfter?: PlantAnimationConfig['recoverAfter'];
   actions?: Partial<Record<PlantAction, PlantAnimationConfig['actions'][PlantAction] | null>>;
 };
 
@@ -31,12 +34,12 @@ const mine = [
 const forms: Partial<Record<AnimatedPlant, Form[]>> = {
   gloomshroom: [shadow[0], { ...shadow[1], effects: gloomShroomEffects('PlayDark') }],
   moonflower: shadow,
-  dusklobber: [shadow[0], { ...shadow[1], effects: {
-    Lob: [-63, -15, 33].map(toY => ({ ...duskBud, toY })),
-  } }],
-  shadowpeashooter: [shadow[0], { ...shadow[1], effects: {
-    Shoot: [{ frame: 12, armature: 'Ray0', clip: 'Play', x: 80, y: -88, scale: 0.55 }],
-  } }],
+  dusklobber: [shadow[0], { ...shadow[1], effects: { Lob: poweredDuskLob } }],
+  shadowpeashooter: [
+    shadow[0],
+    { ...shadow[1], zh: '一株月光花', en: 'One Moonflower', effects: shadowPeaEffects(1) },
+    { ...shadow[1], zh: '两株以上月光花', en: 'Two or more Moonflowers', effects: shadowPeaEffects(2) },
+  ],
   darkmatterdragonfruit: [shadow[0], { ...shadow[1], effects: {
     Shoot: [{ ...darkMatter, armature: 'PrjShadow', clip: 'i' }],
   } }],
@@ -69,7 +72,7 @@ const forms: Partial<Record<AnimatedPlant, Form[]>> = {
   seashroom: [water, { ...ground, idle: 'Idle_Sad', actions: { Shoot: 'Shoot_Sad' } }],
   scaredyshroom: [
     { ...normal, enter: 'HideEnd' },
-    { zh: '躲藏', en: 'Hiding', idle: 'Hiding', enter: 'HideStartR', actions: { Shoot: null, Water: null } },
+    { zh: '躲藏', en: 'Hiding', idle: 'Hiding', enter: 'HideStartR', recoverAfter: { Food: ['HideStartR'] }, actions: { Shoot: null, Water: null } },
   ],
   dandelion: [
     { ...normal, enter: 'Recover' },

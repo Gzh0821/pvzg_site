@@ -1,5 +1,6 @@
 import lightTextureUrl from './assets/plant-food-light/texture.png';
 import { createPlantEffects, createPlantFoodLight } from './plant-animation-effects';
+import { createLaserBeanSweep } from './laser-bean-sweep';
 import { createSnowPeaIce, loadSnowPeaIce } from './plant-snow-pea-ice';
 import { formActions, plantForms } from './plant-forms';
 import { plantAnimations } from './plant-animations';
@@ -29,11 +30,14 @@ async function readImage(url, signal) {
   return image;
 }
 
-export async function mountPlantAnimation(host, code, displayOffset, signal, onAction, onForm, onFoodUpgrade) {
+export async function mountPlantAnimation(host, code, displayOffset, signal, onAction, onForm, onFoodUpgrade, getBackground) {
   const config = plantAnimations[code];
   const forms = plantForms(code);
+  const alternate = config.alternateShot;
+  let nextAlternate = false;
   const packs = new Set();
-  for (const tracks of [config.effects, ...forms.map(form => form.effects)]) {
+  if (code === 'laser_bean') packs.add('water-splash');
+  for (const tracks of [config.effects, { Shoot: alternate?.effects ?? [] }, ...forms.map(form => form.effects)]) {
     for (const cues of Object.values(tracks ?? {})) {
       if (typeof cues === 'function') continue;
       for (const cue of cues) if (cue.pack) packs.add(cue.pack);
@@ -79,6 +83,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
   let secondsLeft = null;
   let effects;
   const foodEffects = [];
+  let foodLightActive = false;
 
   function destroy() {
     observer?.disconnect();
@@ -195,7 +200,8 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
           (config.bodySlots?.includes(slot.name) || foodSlots.has(slot.name) || visible(slot));
       }
       const steps = Object.values(formActions(config, poseForm)).filter(Boolean).flat();
-      steps.push(...Object.values(config.recoverAfter ?? {}).flat());
+      steps.push(...Object.values({ ...config.recoverAfter, ...poseForm?.recoverAfter }).flat());
+      if (alternate && formActions(config, poseForm).Shoot) steps.push(alternate.clip);
       if (poseForm?.enter) steps.push(poseForm.enter);
       for (const step of [undefined, ...steps]) {
         const state = startClip(probe, step, poseForm, upgraded);
@@ -271,6 +277,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
 
   function setForm(index) {
     shieldPending = false;
+    foodLightActive = false;
     for (const effect of foodEffects) effect.clear();
     effects?.clear();
     selectForm(index);
@@ -280,14 +287,19 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     playNextClip();
   }
 
+  function endFoodLight() {
+    if (!foodLightActive) return;
+    for (const effect of foodEffects) effect.end();
+    foodLightActive = false;
+  }
+
   function playNextClip() {
     let step = pendingClips.shift();
     const result = !step ? form?.afterAction?.[action] : undefined;
-    if (!step && action === 'Food') {
-      for (const effect of foodEffects) effect.end();
-    }
-    if (!step && config.recoverAfter?.[action]) {
-      pendingClips = [...config.recoverAfter[action]];
+    if (!step && action === 'Food') endFoodLight();
+    const recoveryClips = form?.recoverAfter?.[action] ?? config.recoverAfter?.[action];
+    if (!step && recoveryClips) {
+      pendingClips = [...recoveryClips];
       step = pendingClips.shift();
       action = 'Recover';
       onAction(action);
@@ -348,7 +360,8 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
 
   function play(name) {
     shieldPending = Boolean(config.foodShield && name === 'Food');
-    if (name === 'Food') {
+    foodLightActive = name === 'Food';
+    if (foodLightActive) {
       if (form?.jelly) {
         fullJelly = true;
         onFoodUpgrade(true);
@@ -358,12 +371,21 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     } else {
       for (const effect of foodEffects) effect.clear();
     }
-    effects?.play(name, form?.effects);
+    let clips = actions[name];
+    let tracks = form?.effects;
+    if (name === 'Shoot' && clips && alternate) {
+      const useAlternate = alternate.chance === undefined ? nextAlternate : Math.random() < alternate.chance;
+      if (alternate.chance === undefined) nextAlternate = !nextAlternate;
+      if (useAlternate) {
+        clips = alternate.clip;
+        tracks = { Shoot: alternate.effects };
+      }
+    }
     action = name;
-    const clips = actions[name];
     pendingClips = Array.isArray(clips) ? [...clips] : clips ? [clips] : [];
     if (clips) onAction(name);
     playNextClip();
+    effects?.play(name, tracks);
   }
 
   try {
@@ -426,6 +448,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     if (config.effects) {
       effects = createPlantEffects({ PIXI, dragonBones, factory, screen: app.screen, code, plant: armature, tracks: config.effects, applyCostume });
     }
+    const advanceSweep = code === 'laser_bean' ? createLaserBeanSweep(armature, app.screen, effects, getBackground) : null;
     host.appendChild(app.canvas);
     layout();
     play(config.idle);
@@ -441,6 +464,10 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
       dragonBones.PixiFactory.advanceTime(0);
       clock.advanceTime(dt);
       for (const effect of foodEffects) effect.advance(dt);
+      if (foodLightActive && config.foodEndFrame !== undefined &&
+          armature.animation.lastAnimationState.currentTime * armature.armatureData.frameRate >= config.foodEndFrame - 1e-6) {
+        endFoodLight();
+      }
       if (config.foodShield) updateFoodShields();
       if (recovery) {
         recovery.seconds -= dt;
@@ -450,6 +477,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
         }
       }
       effects?.advance(dt);
+      advanceSweep?.();
       if (action === config.idle) return;
       if (secondsLeft !== null) secondsLeft = Math.max(0, secondsLeft - dt);
       const done = secondsLeft === null ? armature.animation.isCompleted : secondsLeft === 0;

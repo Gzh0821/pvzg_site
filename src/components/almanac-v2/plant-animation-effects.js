@@ -106,7 +106,19 @@ export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, p
         continue;
       }
       clock.advanceTime(Math.max(0, time - Math.max(previous, start)));
-      const progress = age / duration;
+      const elapsed = age / duration;
+      let progress = elapsed;
+      if (cue.holdFrames) {
+        progress = Math.max(0, (age * fps - cue.holdFrames) / (cue.frames - cue.holdFrames));
+      } else if (cue.turnFrames) {
+        const leg = 2 * Math.min(elapsed, 1 - elapsed);
+        const ramp = Math.min(1, 2 * cue.turnFrames / cue.frames);
+        // Constant velocity until the return tween, then linear deceleration to rest.
+        progress = leg <= 1 - ramp ? leg : 1 - ramp / 2 - (1 - leg) ** 2 / (2 * ramp);
+        progress /= 1 - ramp / 2;
+      } else if (cue.speedRetention) {
+        progress = (1 - cue.speedRetention ** (60 * age)) / (1 - cue.speedRetention ** (60 * duration));
+      }
       rig.display.position.set(
         x + cue.x + ((cue.toX ?? cue.x) - cue.x) * progress,
         y + cue.y + ((cue.toY ?? cue.y) - cue.y) * progress - (cue.arc ?? 0) * 4 * progress * (1 - progress),
@@ -139,6 +151,10 @@ export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, p
 
   return {
     play, advance, clear, updateCostume,
+    emit(cue) {
+      pending.unshift({ ...cue, frame: time * fps, projectile: true });
+      advance(0);
+    },
     get holdsAction() {
       return pending.some(cue => !cue.projectile) || active.some(({ cue }) => !cue.projectile);
     },
