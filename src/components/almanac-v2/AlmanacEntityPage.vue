@@ -31,49 +31,62 @@
       :class="{ 'showcase--single': !entity.stats.length }"
       :aria-label="entity.name"
     >
-      <div class="entity-stage" :class="{ 'entity-stage--flight': animationConfig?.framing === 'flight' }">
-        <div
-          class="entity-stage__visual"
-          :style="{ backgroundImage: `url(${worldBackground})` }"
-        >
-          <button
-            v-if="animatedPlant" class="stage-switch" :class="{ 'stage-switch--play': !showAnimation }" type="button"
-            :aria-label="modeAction" :title="modeAction" @click="showAnimation = !showAnimation"
+      <div class="showcase-primary">
+        <div class="entity-stage" :class="{ 'entity-stage--flight': animationConfig?.framing === 'flight' }">
+          <div
+            class="entity-stage__visual"
+            :style="{ backgroundImage: `url(${worldBackground})` }"
           >
-            <img
-              :src="showAnimation ? '/assets/almanac-animation/controls/preview.webp' : '/assets/almanac-animation/controls/play.webp'"
-              alt=""
+            <button
+              v-if="animatedPlant" class="stage-switch" :class="{ 'stage-switch--play': !showAnimation }" type="button"
+              :aria-label="modeAction" :title="modeAction" @click="showAnimation = !showAnimation"
             >
-          </button>
-          <img
-            :class="{ 'card-hidden': showAnimation && animatedPlant }"
-            :aria-hidden="showAnimation && animatedPlant ? true : undefined"
-            :src="entity.image"
-            :alt="entity.name"
-            width="420"
-            height="330"
-            fetchpriority="high"
-          >
-          <PlantAnimation
-            v-if="showAnimation && animatedPlant" :key="animatedPlant"
-            :code="animatedPlant" :locale="entity.locale" :name="entity.name" :world="entity.world"
-            :display-offset="entity.displayOffset"
-          />
+              <img
+                :src="showAnimation ? '/assets/almanac-animation/controls/preview.webp' : '/assets/almanac-animation/controls/play.webp'"
+                alt=""
+              >
+            </button>
+            <img
+              :class="{ 'card-hidden': showAnimation && animatedPlant }"
+              :aria-hidden="showAnimation && animatedPlant ? true : undefined"
+              :src="entity.image"
+              :alt="entity.name"
+              width="420"
+              height="330"
+              fetchpriority="high"
+            >
+            <PlantAnimation
+              v-if="showAnimation && animatedPlant" :key="animatedPlant"
+              :code="animatedPlant" :locale="entity.locale" :name="entity.name" :world="entity.world"
+              :display-offset="entity.displayOffset"
+            />
+          </div>
+
+          <header class="entity-identity">
+            <div class="entity-identity__copy">
+              <h1>{{ entity.name }}</h1>
+              <p class="entity-codename">{{ labels.codename }}: {{ entity.codename }}</p>
+              <p v-if="entity.world" class="entity-world">{{ labels.world }}{{ entity.locale === 'zh' ? '：' : ': ' }}{{ worldLabel }}</p>
+              <p v-if="entity.summary" class="entity-summary">{{ entity.summary }}</p>
+            </div>
+
+            <div v-if="entity.family" class="family-mark">
+              <img :src="entity.family.icon" alt="" width="56" height="56">
+              <strong>{{ entity.family.name }}</strong>
+            </div>
+          </header>
         </div>
 
-        <header class="entity-identity">
-          <div class="entity-identity__copy">
-            <h1>{{ entity.name }}</h1>
-            <p class="entity-codename">{{ labels.codename }}: {{ entity.codename }}</p>
-            <p v-if="entity.world" class="entity-world">{{ labels.world }}{{ entity.locale === 'zh' ? '：' : ': ' }}{{ worldLabel }}</p>
-            <p v-if="entity.summary" class="entity-summary">{{ entity.summary }}</p>
-          </div>
-
-          <div v-if="entity.family" class="family-mark">
-            <img :src="entity.family.icon" alt="" width="56" height="56">
-            <strong>{{ entity.family.name }}</strong>
-          </div>
-        </header>
+        <nav v-if="activeView === 'user' && entity.previous && entity.next" class="sequence-nav" :aria-label="labels.nearby">
+          <RouterLink :to="entity.previous.path" rel="prev">
+            <span><span aria-hidden="true">←</span> {{ labels.previous }}</span>
+            <strong>{{ entity.previous.name }}</strong>
+          </RouterLink>
+          <RouterLink :to="entity.next.path" rel="next">
+            <span>{{ labels.next }} <span aria-hidden="true">→</span></span>
+            <strong>{{ entity.next.name }}</strong>
+          </RouterLink>
+        </nav>
       </div>
 
       <div v-if="entity.stats.length" class="stat-panel">
@@ -180,17 +193,6 @@
         </div>
       </section>
       </div>
-
-      <nav v-if="entity.previous && entity.next" class="sequence-nav" :aria-label="labels.nearby">
-      <RouterLink :to="entity.previous.path" rel="prev">
-        <span>{{ labels.previous }}</span>
-        <strong>← {{ entity.previous.name }}</strong>
-      </RouterLink>
-      <RouterLink :to="entity.next.path" rel="next">
-        <span>{{ labels.next }}</span>
-        <strong>{{ entity.next.name }} →</strong>
-      </RouterLink>
-      </nav>
 
       <section class="neighbor-section" :aria-labelledby="`nearby-${entity.codename}`">
       <h2 :id="`nearby-${entity.codename}`">{{ labels.nearby }}</h2>
@@ -311,6 +313,10 @@ watch(() => route.query.view, syncViewFromRoute);
   gap: 1rem;
   min-height: 3.25rem;
   padding: 0.45rem 0.55rem 0.45rem 1rem;
+}
+
+.almanac-toolbar,
+.sequence-nav a {
   color: #fff8dc;
   border: 3px solid var(--almanac-wood-dark);
   border-radius: 12px;
@@ -446,6 +452,12 @@ watch(() => route.query.view, syncViewFromRoute);
 
 .showcase--single {
   grid-template-columns: 1fr;
+}
+
+.showcase-primary {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
 }
 
 .entity-stage {
@@ -597,36 +609,36 @@ watch(() => route.query.view, syncViewFromRoute);
 
 .sequence-nav {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
-  margin: 1.2rem 0;
 }
 
 .sequence-nav a {
   display: grid;
+  align-content: center;
   gap: 0.15rem;
-  padding: 0.75rem 0.9rem;
-  color: var(--almanac-ink);
-  border: 2px solid #9d7a4e;
-  border-radius: 9px;
-  background: var(--almanac-paper);
+  padding: 0.55rem 0.9rem;
+  font-family: 'pvzgeFontEN', 'pvzgFont', 'Noto Sans SC', sans-serif;
+  line-height: 1.25;
   text-decoration: none;
+}
+
+.sequence-nav a:hover {
+  background: #60422c;
 }
 
 .sequence-nav a:last-child {
   text-align: right;
 }
 
-.sequence-nav span {
-  color: var(--almanac-muted);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.sequence-nav a > span {
+  color: #f2e7c4;
+  font-size: 0.85rem;
 }
 
 .sequence-nav strong {
   overflow: hidden;
+  font-size: 1.1rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -833,8 +845,7 @@ watch(() => route.query.view, syncViewFromRoute);
 [data-theme='dark'] .stat-panel,
 [data-theme='dark'] .neighbor-section,
 [data-theme='dark'] .relation-section,
-[data-theme='dark'] .lore-panel,
-[data-theme='dark'] .sequence-nav a {
+[data-theme='dark'] .lore-panel {
   border-color: #8a6949;
 }
 
@@ -938,10 +949,6 @@ watch(() => route.query.view, syncViewFromRoute);
 
   .sequence-nav {
     grid-template-columns: 1fr;
-  }
-
-  .sequence-nav a:last-child {
-    text-align: left;
   }
 
   .neighbor-rail {
