@@ -79,6 +79,36 @@ function electricFood(bounds: PreviewBounds): EffectCue[] {
   });
 }
 
+function gooFood(bounds: PreviewBounds): EffectCue[] {
+  // Fit the forward lane into the card while keeping the projectile and its
+  // 68-world-unit tiles on the same scale. The plant stays at its idle size.
+  const tileWidth = 68 / battleScale;
+  const scale = Math.min(1, bounds.right / (4.5 * tileWidth));
+  const cell = tileWidth * scale;
+  const start = 247 * scale;
+  const end = bounds.right + 160 * scale;
+  const travel = (distance: number) => flightFrames(distance / scale, 5);
+  const pea = { armature: 'PrjFood', x: start, y: 0, scale };
+  const cues = [
+    shot(15, { ...pea, clip: 'spawn', toX: start, frames: 15 }),
+    shot(30, { ...pea, clip: 'idle', toX: end, frames: travel(end - start) }),
+  ];
+  const first = Math.round(start / cell);
+  const last = Math.floor(bounds.right / cell);
+  for (let col = first; col <= last; col++) {
+    const x = col * cell;
+    const frame = col === first ? 15 : 30 + travel(x - cell / 2 - start);
+    const tile = { armature: 'Tile', ground: true, projectile: true, scale, x, y: 0,
+      slotDisplay: { name: 'MAIN', index: col === first ? 0 : col === last ? 2 : 1 } };
+    // Tile.Spawn is 10 frames at 24 fps; the plant clock runs at 30 fps.
+    const spawn = 10 * 30 / 24;
+    cues.push({ ...tile, frame, clip: 'Spawn', frames: spawn },
+      { ...tile, frame: frame + spawn, clip: 'Idle', frames: 150 - spawn },
+      { ...tile, frame: frame + 150, clip: 'Fade' });
+  }
+  return cues;
+}
+
 // Water heads aim at a target on each side of their lane from the middle
 // socket. On land all three sockets fire parallel ordinary peas.
 export function seaShooterEffects(swimming: boolean) {
@@ -142,10 +172,7 @@ export const peaProjectiles = {
   },
   poisonpeashooter: {
     Shoot: [shot(11, { armature: 'Prj0', clip: 'i', x: 90, y: -69.46 })],
-    Food: [
-      shot(15, { armature: 'PrjFood', clip: 'spawn', x: 247, y: 0, toX: 247, frames: 15 }),
-      shot(30, { armature: 'PrjFood', clip: 'idle', x: 247, y: 0, toX: 450, frames: 26 }),
-    ],
+    Food: gooFood,
   },
   firepeashooter: { Shoot: [shot(15, yellow)] },
   gatling: { Shoot: [16, 20, 24, 28].map(frame => shot(frame)), Food: gatlingFood },

@@ -91,6 +91,12 @@ export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, p
       clock.add(rig);
       const state = rig.animation.play(cue.clip, cue.frames ? 0 : 1);
       if (cue.armature === plant.name) applyCostume(rig);
+      if (cue.slotDisplay) rig.getSlot(cue.slotDisplay.name).displayIndex = cue.slotDisplay.index;
+      if (cue.hiddenSlotSuffixes) {
+        for (const slot of rig.getSlots()) {
+          if (cue.hiddenSlotSuffixes.some(suffix => slot.name.endsWith(suffix))) slot.visible = false;
+        }
+      }
       rig.display.scale.set(cue.scaleX ?? cue.scale, cue.scaleY ?? cue.scale);
       rig.display.angle = typeof cue.angle === 'number' ? cue.angle : 0;
       const parent = cue.ground ? getGroundLayer() : layer;
@@ -140,11 +146,14 @@ export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, p
         offsetY = dy * t * (2 - t);
         tangentY = dy * 2 * (1 - t) * cue.frames / cue.laneFrames;
       }
-      rig.display.position.set(x + cue.x + dx * progress, y + cue.y + offsetY);
-      if (cue.followRotation && (dx || tangentY)) {
-        const facing = dx < 0 ? -1 : 1;
+      const path = cue.trajectory?.(age * fps);
+      const tangentX = path?.dx ?? dx;
+      tangentY = path?.dy ?? tangentY;
+      rig.display.position.set(x + cue.x + (path?.x ?? dx * progress), y + cue.y + (path?.y ?? offsetY));
+      if (cue.followRotation && (tangentX || tangentY)) {
+        const facing = tangentX < 0 ? -1 : 1;
         rig.display.scale.x = facing * cue.scale;
-        rig.display.angle = Math.atan2(facing * tangentY, Math.abs(dx)) * 180 / Math.PI;
+        rig.display.angle = Math.atan2(facing * tangentY, Math.abs(tangentX)) * 180 / Math.PI;
       }
       if (cue.background) rig.display.visible = getBackground() === cue.background;
       if (typeof cue.angle === 'function') rig.display.angle = cue.angle(time);
@@ -153,14 +162,14 @@ export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, p
     plant.display.visible = !active.some(({ cue }) => cue.hidePlant);
   }
 
-  function play(action, formTracks) {
+  function play(action, formTracks, foodUpgraded) {
     clear();
     const track = formTracks?.[action] ?? tracks[action] ?? [];
     const { x: rightEdge, y: bottom } = layer.toLocal({ x: screen.width, y: screen.height });
     let cues = track;
     if (typeof track === 'function') {
       const { x: left, y: top } = layer.toLocal({ x: 0, y: 0 });
-      cues = track({ left, right: rightEdge, top, bottom });
+      cues = track({ left, right: rightEdge, top, bottom }, foodUpgraded, getBackground());
     }
     const resolveX = x => typeof x === 'object' ? x.rightEdgeFraction * rightEdge : x;
     pending = cues.map(cue => ({ ...cue, x: resolveX(cue.x), toX: resolveX(cue.toX) }))

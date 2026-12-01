@@ -330,7 +330,8 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
           const shield = factory.buildArmature('Shield', code);
           const size = setup.scale * armature.display.scale.x;
           shield.display.position.set(armature.display.x + x * armature.display.scale.x, armature.display.y);
-          shield.display.scale.set(x < 0 ? -size : size, size);
+          // Allied shields mirror the source rig. Moonflower turns its left shield back.
+          shield.display.scale.set(x < 0 ? size : -size, size);
           app.stage.addChild(shield.display);
           clock.add(shield);
           shields.push(shield);
@@ -384,7 +385,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     pendingClips = Array.isArray(clips) ? [...clips] : clips ? [clips] : [];
     if (clips) onAction(name);
     playNextClip();
-    effects?.play(name, tracks);
+    effects?.play(name, tracks, hasFoodAppearance);
   }
 
   try {

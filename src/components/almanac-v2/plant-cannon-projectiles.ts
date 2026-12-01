@@ -29,6 +29,24 @@ export const prismShot = ({ right }: PreviewBounds) =>
   [flight(8, 'prj0', { x: 39.826, y: -80.52, scale: 1, projectile: true }, right + 75, 8)];
 
 export const cannonProjectiles = {
+  aquavine: {
+    // Both prefab references point to root/prj_point. Food overrides the
+    // projectile height with zero at frame 45, where the socket is level.
+    Shoot: ({ right }: PreviewBounds) => [{ ...flight(10, 'Prj0',
+      { x: 0, y: 0, scale: 1, projectile: true }, right + 64, 8), bone: 'prj_point', clip: 'i' }],
+    Food: ({ right }: PreviewBounds) => [{ ...flight(45, 'PrjFood',
+      { x: 0, y: 0, scale: 1.2, projectile: true }, right + 160, 8), bone: 'prj_point', clip: 'idle' }],
+  },
+  cactus: {
+    Shoot: ({ right }: PreviewBounds, upgraded: boolean) => [flight(18, upgraded ? 'PrjFood' : 'Prj0',
+      { x: 53.48, y: -112.386, scale: 1, projectile: true }, right + 72, 11)],
+  },
+  mirrornut: {
+    ...plantActionEffects.mirrornut,
+    // ChargeStart0 lasts 26 frames. ChargeAttack0 emits the shot on frame 5.
+    Shoot: ({ right }: PreviewBounds) => [{ ...flight(31, 'prj0',
+      { x: 0, y: -87.526, scale: 1, projectile: true }, right + 75, 8), pack: 'magnifyinggrass' }],
+  },
   guacodile: {
     Shoot: ({ right }: PreviewBounds) => [{ ...flight(31, 'prj0',
       { x: 25.827, y: -52.925, scale: 1, projectile: true }, right + 50, 8), clip: 'idle' }],

@@ -28,19 +28,23 @@ export interface EffectCue {
   followRotation?: boolean;
   /** Time to reach the adjacent lane with constant lateral deceleration. */
   laneFrames?: number;
+  /** Displacement and tangent in plant-local coordinates at an animation frame. */
+  trajectory?: (frame: number) => { x: number; y: number; dx: number; dy: number };
   /** Frames spent slowing down on each side of a boomerang's turnaround. */
   turnFrames?: number;
   /** Keep the rig animating in place before releasing it toward its target. */
   holdFrames?: number;
   /** Fraction of speed kept on each 60 Hz simulation tick. */
   speedRetention?: number;
+  hiddenSlotSuffixes?: readonly string[];
+  slotDisplay?: { name: string; index: number };
   hidePlant?: boolean;
 }
 
 // Most per-play volleys use only the current plant atlas.
 export type LocalEffectCue = EffectCue & { pack?: never };
 export interface PreviewBounds { left: number; top: number; right: number; bottom: number }
-export type EffectTrack = readonly EffectCue[] | ((bounds: PreviewBounds) => readonly EffectCue[]);
+export type EffectTrack = readonly EffectCue[] | ((bounds: PreviewBounds, foodUpgraded: boolean, background: string) => readonly EffectCue[]);
 
 // Frame numbers follow the shipped armatures. Positions are in plant-local
 // coordinates, with neighboring tiles brought inside the almanac viewport.

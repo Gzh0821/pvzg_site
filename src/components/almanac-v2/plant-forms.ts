@@ -1,3 +1,4 @@
+import { mediumSunShroomProduce, poweredMoonflowerProduce, smallSunShroomProduce } from './plant-produce-effects';
 import { peaPodShots, seaShooterEffects } from './plant-pea-projectiles';
 import { shadowPeaEffects } from './shadow-pea-effects';
 import { poweredDuskLob } from './plant-lob-projectiles';
@@ -33,7 +34,7 @@ const mine = [
 
 const forms: Partial<Record<AnimatedPlant, Form[]>> = {
   gloomshroom: [shadow[0], { ...shadow[1], effects: gloomShroomEffects('PlayDark') }],
-  moonflower: shadow,
+  moonflower: [shadow[0], { ...shadow[1], effects: poweredMoonflowerProduce }],
   dusklobber: [shadow[0], { ...shadow[1], effects: { Lob: poweredDuskLob } }],
   shadowpeashooter: [
     shadow[0],
@@ -46,8 +47,8 @@ const forms: Partial<Record<AnimatedPlant, Form[]>> = {
   murkadamia: [{ ...shadow[0], jelly: false }, { ...shadow[1], jelly: true }],
   sunshroom: [
     { zh: '大型', en: 'Large', enter: 'Grow' },
-    { zh: '小型', en: 'Small', afterAction: mature, idle: 'Idle_Small', scale: 0.6, actions: { Produce: 'Produce_Small', Food: growFood } },
-    { zh: '中型', en: 'Medium', afterAction: mature, idle: 'Idle_Mid', scale: 0.8, enter: 'Grow', actions: { Produce: 'Produce_Mid', Food: growFood } },
+    { zh: '小型', en: 'Small', afterAction: mature, idle: 'Idle_Small', scale: 0.6, effects: smallSunShroomProduce, actions: { Produce: 'Produce_Small', Food: growFood } },
+    { zh: '中型', en: 'Medium', afterAction: mature, idle: 'Idle_Mid', scale: 0.8, effects: mediumSunShroomProduce, enter: 'Grow', actions: { Produce: 'Produce_Mid', Food: growFood } },
   ],
   potatomine: mine,
   primalpotatomine: mine,

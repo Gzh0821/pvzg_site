@@ -75,7 +75,49 @@ const pepper: Round = { armature: 'Prj0', impact: 'Par0', scale: 0.6 };
 const pepperFood: Round = { armature: 'PrjFood', impact: 'ParFood', scale: 0.55 };
 const akee: Round = { followRotation: true, armature: 'Prj', clip: 'idle', impact: 'Par', impactClip: 'Play0', scale: 0.85 };
 const apple: Round = { followRotation: true, armature: 'Prj0', impact: 'Par0', scale: 0.7 };
-const turkey: Round = { armature: '_chicken', clip: 'idle', impact: 'Par', impactClip: 'Pop', scale: 0.7 };
+
+function turkeyFlock(bounds: PreviewBounds, food: boolean): EffectCue[] {
+  const tileWidth = (bounds.right - bounds.left) / 9;
+  const tileHeight = (bounds.bottom - bounds.top) / 5;
+  const frame = food ? 23 : 18;
+  const scale = Math.min(0.7, tileHeight / 224);
+  const round = { armature: food ? '_chicken_big' : '_chicken', clip: 'idle', impact: 'Par', impactClip: 'Pop', scale, frames: 30 };
+  // The normal throw lands two columns short of its target. Food fills the empty lawn.
+  const landings = food ? drawCells(bounds, 15).map(([x, y]) => [x, y + 83 * scale]) : [[bounds.right - 2 * tileWidth, 0]];
+  return landings.flatMap(([x, y]) => {
+    const end = bounds.right + (food ? 221 : 138) * scale;
+    const speed = food ? 1 : 2; // Friendly big/small turkey WalkSPS, in tiles per second.
+    return [
+      ...lob(frame, 155.324, round, [[x, y]]),
+      { frame: frame + round.frames, armature: food ? 'ChickenBig' : 'Chicken', clip: 'IdleWalk',
+        x, y, toX: end, scale, scaleX: -scale, frames: 30 * (end - x) / (tileWidth * speed), projectile: true },
+    ];
+  });
+}
+
+function turnipChildren(bounds: PreviewBounds): EffectCue[] {
+  const tileWidth = (bounds.right - bounds.left) / 9;
+  const tileHeight = (bounds.bottom - bounds.top) / 5;
+  const scale = Math.min(1, tileWidth / 175, tileHeight / 212);
+  const cells: [number, number][] = [];
+  for (let column = 0; column < 9; column++) {
+    for (let lane = 0; lane < 5; lane++) {
+      const [x, centerY] = lawnTarget(bounds, column, lane);
+      // The rig origin is near the roots. Place its feet toward the bottom of the tile.
+      const y = centerY + 62 * scale;
+      if (Math.abs(x) > tileWidth / 2 || Math.abs(y) > tileHeight / 2) cells.push([x, y]);
+    }
+  }
+  return draw(cells, 2).flatMap(([x, y]) => {
+    const child = { armature: 'Turnip', scale, projectile: true };
+    // throw is frame 30. leapTo takes 0.8 seconds, then LeapEnd runs for 15 frames.
+    return [
+      { ...child, frame: 30, clip: 'Flying', x: 0, y: 0, toX: x, toY: y, arc: 200 * tileHeight / 80.77, frames: 24 },
+      { ...child, frame: 54, clip: 'LeapEnd', x, y, ground: y < 0 },
+      { ...child, frame: 69, clip: 'Idle0', x, y, frames: 60, ground: y < 0 },
+    ];
+  });
+}
 
 function duskBuds(food: boolean, targets: Target[]) {
   return targets.flatMap(target => lob(food ? 22 : 12, 130.802, {
@@ -189,7 +231,97 @@ function hollyLeaves(bounds: PreviewBounds, food: boolean): EffectCue[] {
   });
 }
 
+function stickyRiceVolley(bounds: PreviewBounds, food: boolean): EffectCue[] {
+  // The card demonstrates ShootR then ShootL. Food fires once at every
+  // zombie, represented by three distinct targets across the preview.
+  const targets = food
+    ? [lawnTarget(bounds, 1, 1), lawnTarget(bounds, 6, 2), lawnTarget(bounds, 3, 3)]
+    : [[bounds.right * 0.8, 0], [bounds.left * 0.8, 0]];
+  return targets.flatMap(([x, y], i) => {
+    const frame = food ? 26 : 24 + 55 * i;
+    const landing = frame + 30;
+    const cellHeight = (bounds.bottom - bounds.top) / 5;
+    const scale = Math.min(1, cellHeight / 94);
+    const rice = { x, y, armature: 'Rice', scale, projectile: true,
+      hiddenSlotSuffixes: food ? undefined : ['_L1', '_L2'] };
+    const lifespan = food ? 90 : 37.5;
+    return [
+      ...lob(frame, 123.86, { armature: food ? 'PrjFood' : 'Prj0', clip: 'i', impact: 'Par',
+        scale: 1.1, frames: 30, arc: cellHeight * 0.95, followRotation: true }, [[x, y - cellHeight * 0.3]]),
+      // Spawn switches to Idle on its own timeline.
+      { ...rice, frame: landing, clip: 'Spawn', frames: lifespan },
+      { ...rice, frame: landing + lifespan, clip: 'Explode' },
+    ];
+  });
+}
+
+function blastberries(bounds: PreviewBounds, food: boolean): EffectCue[] {
+  const frame = food ? 22 : 12;
+  const launchX = -49.388, launchY = -50.136;
+  const height = bounds.bottom - bounds.top;
+  const cell = Math.min((bounds.right - bounds.left) / 9, bounds.right * 0.14);
+  // Leave each lane visible through the five simultaneous burst effects.
+  const scale = Math.min(1, height / (5 * (food ? 245 : 100)));
+  return (food ? [0, 1, 2, 3, 4] : [2]).flatMap(lane => {
+    const targetY = food ? lawnTarget(bounds, 6, lane)[1] : 0;
+    const targetX = bounds.right * 0.43;
+    const x = (launchX + targetX) / 2;
+    // SelfExplodeCD interrupts the one-second throw halfway through its parabola.
+    const arc = height * 0.18;
+    const y = (launchY + targetY) / 2 - arc;
+    const burst = frame + 15;
+    const cues: EffectCue[] = [
+      { frame, armature: food ? 'PrjFood' : 'Prj0', clip: 'i', x: launchX, y: launchY,
+        toX: x, toY: y, arc: arc / 4, frames: 15, scale, projectile: true },
+      { frame: burst, armature: 'Par', clip: 'Play' + Math.floor(Math.random() * 4), x, y, scale, projectile: true },
+    ];
+    let toX = targetX;
+    for (let i = 0; i < 5; i++) {
+      const ticks = 60 * (0.18 + (0.25 - 0.18) * i / 5);
+      const toY = targetY - 10 * height / (5 * 80.77);
+      cues.push({ frame: burst, armature: food ? 'PrjSmallFood' : 'PrjSmall0', clip: 'i', x, y, toX, toY,
+        frames: ticks / 2, arc: 0.05 * ticks ** 2 / 8 * height / (5 * 80.77), scale, projectile: true },
+      { frame: burst + ticks / 2, armature: 'ParSmall', clip: 'Play', x: toX, y: targetY, scale, projectile: true });
+      toX += cell * (0.8 + 0.2 * Math.random());
+    }
+    return cues;
+  });
+}
+
+function lotusShot(bounds: PreviewBounds, food: boolean, water: boolean): EffectCue[] {
+  if (!water && !food) {
+    return lob(33, 172.782, { armature: 'prj0', clip: 'i', impact: 'par0', scale: 1, frames: 30 },
+      [[bounds.right * 0.83, 0]], -0.426);
+  }
+  const frame = food ? 34 : 33, x = 42.218;
+  const end = Math.max(x + 1, bounds.right * 0.85);
+  const unit = Math.min((bounds.right - bounds.left) / (9 * 68), (end - x) / 165);
+  // The torpedo starts at 0.5 world units/tick and accelerates by 0.1 each tick.
+  const travel = (age: number) => unit * (age + 0.2 * age ** 2);
+  const frames = (Math.sqrt(1 + 0.8 * (end - x) / unit) - 1) / 0.4;
+  const path = (age: number) => ({ x: travel(age), y: 0, dx: 1, dy: 0 });
+  const cues: EffectCue[] = [
+    { frame, armature: food ? 'prj_missile_pf' : 'prj_missile', clip: 'spawn', x, y: 0, scale: 1,
+      frames, trajectory: path, projectile: true },
+    { frame: frame + frames, armature: food ? 'par_missile_pf' : 'par_missile', clip: 'Play', x: end, y: 0,
+      scale: 1, projectile: true },
+  ];
+  if (water) {
+    cues.push({ frame: frame + 21, armature: 'MowerWater', pack: 'torpedo-wake', clip: 'Idle',
+      x: x - 47.984, y: 8.884, scale: 0.7, scaleY: 0.3, frames: frames - 21,
+      trajectory: age => path(age + 21), projectile: true, ground: true },
+    { frame: frame + frames, armature: 'par_water', clip: 'Play', x: end, y: 0, scale: 1, projectile: true });
+  }
+  return cues;
+}
+
 export const lobProjectiles = {
+  blastberry: { Lob: (bounds: PreviewBounds) => blastberries(bounds, false), Food: (bounds: PreviewBounds) => blastberries(bounds, true) },
+  lotorpedo: {
+    Shoot: (bounds: PreviewBounds, _upgraded: boolean, background: string) => lotusShot(bounds, false, background === 'water'),
+    Food: (bounds: PreviewBounds, _upgraded: boolean, background: string) => lotusShot(bounds, true, background === 'water'),
+  },
+  stickybombrice: { Lob: (bounds: PreviewBounds) => stickyRiceVolley(bounds, false), Food: (bounds: PreviewBounds) => stickyRiceVolley(bounds, true) },
   slingpea: { Lob: (bounds: PreviewBounds) => slingVolley(bounds, false), Food: (bounds: PreviewBounds) => slingVolley(bounds, true) },
   hollyknight: { Shoot: (bounds: PreviewBounds) => hollyLeaves(bounds, false), Food: (bounds: PreviewBounds) => hollyLeaves(bounds, true) },
   dandelion: {
@@ -265,7 +397,8 @@ export const lobProjectiles = {
     Food: (bounds: PreviewBounds) => lob(52, 161.946, { ...apple, followRotation: false, armature: 'PrjFood', impact: 'ParFood' }, drawCells(bounds, 3), 8.514),
   },
   turkeypult: {
-    Lob: lob(18, 155.324, turkey),
-    Food: (bounds: PreviewBounds) => lob(23, 155.324, { ...turkey, armature: '_chicken_big', scale: 0.61 }, drawCells(bounds, 15)),
+    Lob: (bounds: PreviewBounds) => turkeyFlock(bounds, false),
+    Food: (bounds: PreviewBounds) => turkeyFlock(bounds, true),
   },
+  turnip: { Food: turnipChildren },
 };

@@ -1,5 +1,5 @@
 import { battleScale } from './projectile-motion';
-import type { EffectCue } from './plant-effect-cues';
+import type { EffectCue, EffectTrack, PreviewBounds } from './plant-effect-cues';
 
 // The phases share the plant's action clock. A sustained beam ends when the
 // short almanac version of FoodLoop/Fooding moves on to FoodEnd.
@@ -41,6 +41,12 @@ const asparagusFood = [
 }));
 
 export const plantActionEffects = {
+  lychee: {
+    Shoot: (_bounds: PreviewBounds, upgraded: boolean) => [{
+      armature: upgraded ? 'ThrowMetal' : 'Throw', clip: 'Play' + Math.floor(Math.random() * 4),
+      frame: 0, x: 0, y: 0, scale: 0.7 / battleScale,
+    }],
+  },
   garlic: { Food: [{ frame: 36, pack: 'garlic-fart', armature: 'FartParticle', clip: 'Play', x: 60, y: 0, scale: 1 }] },
   fumeshroom: {
     Shoot: [{ ...fume, frame: 13, armature: 'AttackParticle' }],
@@ -66,4 +72,4 @@ export const plantActionEffects = {
   mirrornut: { Food: sustained(mirrorShield, 35, 51, 81, 'Spawn', 'Die') },
   // Food also strikes empty lawn tiles. Bring three of them into the preview.
   anthurium: { Food: [-106, 62, 170].map(x => ({ frame: 17, armature: 'FoodLightning', clip: 'Play', x, y: 0, scale: 0.65 })) },
-} satisfies Record<string, Partial<Record<'Shoot' | 'Food', EffectCue[]>>>;
+} satisfies Record<string, Partial<Record<'Shoot' | 'Food', EffectTrack>>>;
