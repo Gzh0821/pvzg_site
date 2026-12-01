@@ -82,6 +82,42 @@ const mine = {
 };
 
 export const plantAnimations = {
+  cherry_bomb: {
+    armature: 'CherryBomb', idle: 'Idle', costumes: 3, actions: { Attack: 'Attack' },
+    effects: { Attack: [
+      { frame: 20, armature: 'Rear', clip: 'Play', x: 0, y: 0, scale: 0.7, ground: true, hidePlant: true },
+      { frame: 20, armature: 'Explosion-CHA-BOOF', clip: 'Play', x: 0, y: 0, scale: 0.7, hidePlant: true },
+    ] },
+  },
+  blover: {
+    armature: 'Blover', idle: 'Idle', costumes: 3, framing: 'flight',
+    actions: { Attack: ['BlowStart', { clip: 'Blowing', seconds: 3 }, 'Death'] },
+  },
+  chomper: {
+    armature: 'Chomper', idle: 'Idle', costumes: 1, previewLift: 0.12,
+    actions: {
+      Food: ['FoodPullStart', { clip: 'FoodPulling', seconds: 3 }, 'FoodPullEndPushStart', { clip: 'FoodPushing', seconds: 3 }, 'FoodPushEnd'],
+      Water: 'Water', Attack: ['Attack', 'AttackEmpty'],
+    },
+  },
+  springbean: {
+    armature: 'SpringBean', idle: 'Idle', costumes: 3, framing: 'flight',
+    actions: { ...attack, Attack: ['Ready', 'Bounce', { clip: 'Sleep', seconds: 1.5 }, 'Recover'] },
+  },
+  stunion: {
+    armature: 'Stunion', idle: 'Idle', costumes: 2, framing: 'flight', actions: attack, foodEndFrame: 90,
+    effects: { Food: ({ top, bottom, right }) => {
+      const lane = (bottom - top) / 5;
+      const scale = Math.min(1, right / 420, lane / 126);
+      return [-lane, 0, lane].flatMap(y => ['GasPush', 'GasExpl'].map(armature => ({
+        frame: 31, armature, clip: 'Play', x: 0, y, scale, ground: y < 0, projectile: true,
+      })));
+    } },
+  },
+  goldbloom: {
+    armature: 'GoldBloom', idle: 'Idle', costumes: 2, previewLift: 0.1, actions: { Produce: 'Attack' },
+    effects: produceEffects.goldbloom, effectPacks: ['sun-drop'],
+  },
   bonkchoy: {
     armature: 'BonkChoy', idle: 'Idle', costumes: 10,
     actions: { Food: ['FoodStart', { clip: 'Food', seconds: 2.4 }], Water: 'Water', Attack: 'Attack' },

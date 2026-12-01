@@ -42,6 +42,21 @@ function shineVineSun(bounds: PreviewBounds) {
   return [drop(bounds, 12, 'Sun', 0.42, -76.827, 30 / battleScale, vx * factor, vy * factor)];
 }
 
+// The PRODUCE socket moves between bursts. The game launches each sun away
+// from the body's shadow at that frame, splitting 100 / 125 / 150 by value.
+function goldBloomSuns(bounds: PreviewBounds) {
+  const bursts = [
+    { frame: 24, x: -111, height: 143, shadowX: -12, sizes: [1, 1] },
+    { frame: 31, x: 57, height: 180, shadowX: -8, sizes: [1.15, 1] },
+    { frame: 42, x: 23, height: 235, shadowX: 0, sizes: [1.15, 1.15] },
+  ];
+  return bursts.flatMap(({ frame, x, height, shadowX, sizes }) => sizes.map(size => {
+    const dx = x - shadowX;
+    const speed = (7 + 6 * Math.random()) / Math.hypot(dx, height);
+    return drop(bounds, frame, 'Sun', 0.42 * size, x, height, dx * speed, height * speed);
+  }));
+}
+
 function coins(count: number) {
   return (bounds: PreviewBounds) => Array.from({ length: count }, () =>
     drop(bounds, 17, Math.random() < 0.1 ? 'CoinGolden' : 'CoinSilver', 0.42 * 0.7,
@@ -55,6 +70,7 @@ export const mediumSunShroomProduce = { Produce: suns([15], 50, 109.834 * 0.8), 
 export const poweredMoonflowerProduce = { Produce: suns([22], 100, 109.834), Food: suns([31], 100, 109.834) };
 
 export const produceEffects = {
+  goldbloom: { Produce: goldBloomSuns },
   sunflower: { Produce: suns([23], 50, 109.834), Food: suns([4, 12, 20], 50, 109.834) },
   twinsunflower: { Produce: suns([23], 100, 87.216), Food: suns([4, 12, 20], 100, 87.216) },
   primalsunflower: { Produce: suns([20], 75, 100.818), Food: suns([25, 30, 35], 75, 100.818) },
