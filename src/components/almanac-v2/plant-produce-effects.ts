@@ -70,6 +70,9 @@ export const mediumSunShroomProduce = { Produce: suns([15], 50, 109.834 * 0.8), 
 export const poweredMoonflowerProduce = { Produce: suns([22], 100, 109.834), Food: suns([31], 100, 109.834) };
 
 export const produceEffects = {
+  // The appear event requests 150 sun with the +25 production bonus.
+  enlightenmint: { Produce: (bounds: PreviewBounds) => [1.15, 1.15, 0.7].map((size, i) =>
+    drop(bounds, 20, 'Sun', 0.42 * size, (i - 1) * 15 / battleScale, 0, 6 * Math.random() - 3, 10)) },
   goldbloom: { Produce: goldBloomSuns },
   sunflower: { Produce: suns([23], 50, 109.834), Food: suns([4, 12, 20], 50, 109.834) },
   twinsunflower: { Produce: suns([23], 100, 87.216), Food: suns([4, 12, 20], 100, 87.216) },

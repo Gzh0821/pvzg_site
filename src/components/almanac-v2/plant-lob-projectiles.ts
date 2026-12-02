@@ -19,7 +19,7 @@ const ahead = [forward(0.93, -12)];
 
 // Project cell centers into the card in plant-local coordinates. Zero is the
 // actual plant origin, which can move off center with the prefab and layout.
-function lawnTarget(bounds: PreviewBounds, column: number, lane: number): [number, number] {
+export function lawnTarget(bounds: PreviewBounds, column: number, lane: number): [number, number] {
   return [
     bounds.left + (column + 0.5) / 9 * (bounds.right - bounds.left),
     bounds.top + (lane + 0.5) / 5 * (bounds.bottom - bounds.top),

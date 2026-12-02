@@ -1,14 +1,15 @@
 import { thistleEffects, shootingStarEffects } from './plant-guided-projectiles';
 import { produceEffects } from './plant-produce-effects';
+import { mintEffects } from './plant-mint-effects';
 import { peaProjectiles } from './plant-pea-projectiles';
 import { lobProjectiles } from './plant-lob-projectiles';
-import { citronFoodSpeed, citronShootSpeed } from './projectile-motion';
+import { battleScale, citronFoodSpeed, citronShootSpeed } from './projectile-motion';
 import { shadowPeaEffects } from './shadow-pea-effects';
 import { cannonProjectiles, prismShot } from './plant-cannon-projectiles';
 import { bloomerangEffects, pinkForwardStars, pinkStarEffects, rotoEffects, starfruitEffects } from './plant-directional-projectiles';
 import { knockbackSpore, scaredyEffects, shortSporeEffects } from './plant-spore-projectiles';
 import { plantActionEffects } from './plant-action-effects';
-import { firePeashooterFood, pyreVineEffects } from './ground-fire-cues';
+import { firePeashooterFood, jalapenoFire, pyreVineEffects } from './ground-fire-cues';
 import {
   anthuriumBolt, coldSnapdragonEffects, darkMatter, gloomShroomEffects, groundSpikes,
   infernoEffects, lightningReedAttack, mineEffects, parsnipFood, redStingerShots,
@@ -81,7 +82,61 @@ const mine = {
   Food: 'Food', Water: 'Water', Attack: 'Charging',
 };
 
+// Shorten the boost interval between the original entrance and exit clips.
+const mintActivation = ['Spawn', { clip: 'Idle', seconds: 2 }, 'Death'] as const;
+const mint = { idle: 'Idle', costumes: 0, previewLift: 0.1, actions: { Attack: mintActivation } } as const;
+
 export const plantAnimations = {
+  appeasemint: { ...mint, armature: 'AppeaseMint', effectPacks: ['pea-projectiles'], effects: { Attack: mintEffects.appeasemint } },
+  armamint: { ...mint, armature: 'ArmaMint', effects: { Attack: mintEffects.armamint } },
+  bombardmint: { ...mint, armature: 'BombardMint', effectPacks: ['cherry_bomb'], effects: { Attack: mintEffects.bombardmint } },
+  peppermint: { ...mint, armature: 'PepperMint', effectPacks: ['ground-fire'], effects: { Attack: mintEffects.peppermint } },
+  spearmint: { ...mint, armature: 'SpearMint', effects: { Attack: mintEffects.spearmint } },
+  ailmint: { ...mint, armature: 'AilMint' },
+  concealmint: { ...mint, armature: 'ConcealMint' },
+  containmint: { ...mint, armature: 'ContainMint' },
+  enchantmint: { ...mint, armature: 'EnchantMint' },
+  enforcemint: { ...mint, armature: 'EnforceMint' },
+  filamint: { ...mint, armature: 'FilaMint' },
+  reinforcemint: { ...mint, armature: 'ReinforceMint', framing: 'flight' },
+  wintermint: { ...mint, armature: 'WinterMint', framing: 'flight' },
+  enlightenmint: {
+    ...mint, armature: 'EnlightenMint', framing: 'flight', actions: { Produce: mintActivation },
+    effectPacks: ['sun-drop'], effects: produceEffects.enlightenmint,
+  },
+  gravebuster: {
+    armature: 'GraveBuster', idle: 'Idle', costumes: 3, bodyOffset: [3.652, 0],
+    actions: { Attack: [{ clip: 'Spawn', toFrame: 21 }, 'Busting'] },
+  },
+  hotpotato: {
+    armature: 'HotPotato', idle: 'Idle', costumes: 1, bodyOffset: [3.652, 0], framing: 'flight',
+    actions: { Attack: 'Attack' },
+    effects: { Attack: ({ top }) => {
+      const height = Math.min(60 / battleScale, Math.max(0, -top - 90));
+      return [
+        { frame: 0, armature: 'HotPotato', clip: 'Attack', x: 0, y: -height, scale: 1, hidePlant: true,
+          trajectory(age: number) {
+            const t = Math.min(1, Math.max(0, (age - 30) / 75));
+            const eased = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2;
+            return { x: 0, y: height * eased, dx: 0, dy: 0 };
+          } },
+        { frame: 30, armature: 'Vapour', clip: 'Play', x: 0, y: 0, scale: 1 },
+        { frame: 105, armature: 'Water', clip: 'Play', x: 0, y: 0, scale: 1, ground: true, hidePlant: true },
+      ];
+    } },
+  },
+  hurrikale: {
+    armature: 'Hurrikale', idle: 'Idle', costumes: 1, actions: { Attack: 'Attack' },
+    effects: { Attack: [
+      { frame: 16, armature: 'WindBottom', clip: 'Play', x: 0, y: 0, scale: 1, ground: true },
+      { frame: 16, armature: 'WindUpper', clip: 'Play', x: 0, y: 0, scale: 1 },
+    ] },
+  },
+  thymewarp: { armature: 'ThymeWarp', idle: 'Idle', costumes: 2, actions: { Attack: 'Play' } },
+  jalapeno: {
+    armature: 'Jalapeno', idle: 'Idle', costumes: 1, actions: { Attack: 'Attack' },
+    effectPacks: ['ground-fire'], effects: { Attack: jalapenoFire },
+  },
   cherry_bomb: {
     armature: 'CherryBomb', idle: 'Idle', costumes: 3, actions: { Attack: 'Attack' },
     effects: { Attack: [
