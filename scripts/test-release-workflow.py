@@ -56,7 +56,7 @@ elif args[0] == 'api':
             next(a for a in state['assets'] if a['id'] == identity)['name'] = args[args.index('-f') + 1].split('=', 1)[1]
     elif '/releases?' in endpoint:
         if os.environ.get('MOCK_EXISTING'):
-            print(json.dumps(dict(tag_name='0.16.26', name='0.16.26', draft=False)))
+            print(json.dumps(dict(tag_name='0.16.26(gpnl-1.6.4)', name='0.16.26(gpnl-1.6.4)', draft=False)))
     elif endpoint.endswith('/assets?per_page=100'):
         name = re.search(r'select\(\.name == "(.*?)"\)', query).group(1)
         for asset in state['assets']:
@@ -66,7 +66,7 @@ elif args[0] == 'api':
         asset = next(a for a in state['assets'] if a['id'] == int(endpoint.rsplit('/', 1)[1]))
         print(asset[query[1:]])
     elif endpoint.endswith('/releases/22'):
-        print('0.16.26')
+        print('0.16.26(gpnl-1.6.4)')
     else:
         raise SystemExit('Unexpected API endpoint: ' + endpoint)
 else:
@@ -84,7 +84,8 @@ class PublisherShellTest(unittest.TestCase):
         (self.root / 'gh').chmod(0o700)
         (self.root / 'state.json').write_text(json.dumps({'assets': []}))
         self.env = dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ['PATH'],
-                        MOCK_ROOT=str(self.root), VERSION='0.16.26', LINUX_RUN_ID='', RELEASE_NOTES_INPUT='',
+                        MOCK_ROOT=str(self.root), VERSION='0.16.26', GP_NEXT_VERSION='1.6.4',
+                        RELEASE_VERSION='0.16.26(gpnl-1.6.4)', LINUX_RUN_ID='', RELEASE_NOTES_INPUT='',
                         RELEASE_REPOSITORY='test/fixture', GH_TOKEN='fixture-token', RUNNER_TEMP=str(self.root),
                         GITHUB_ENV=str(self.root / 'github-env'), GITHUB_RUN_ID='123', GITHUB_RUN_ATTEMPT='1')
 
@@ -119,6 +120,21 @@ class PublisherShellTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.root / 'calls.jsonl').exists())
 
+    def test_gp_next_version_is_required_before_github(self):
+        for version in ('', '../wrong'):
+            result = self.run_block('Validate version and Release identity', GP_NEXT_VERSION=version)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse((self.root / 'calls.jsonl').exists())
+
+    def test_release_identity_is_separate_from_package_version(self):
+        result = self.run_block('Validate version and Release identity', MOCK_EXISTING='yes')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = [json.loads(line) for line in (self.root / 'calls.jsonl').read_text().splitlines()]
+        self.assertIn('select(.tag_name == "0.16.26(gpnl-1.6.4)")', calls[-1][-1])
+        manifest = (self.root / 'release-assets.tsv').read_text()
+        self.assertIn('pvzge-0.16.26.zip', manifest)
+        self.assertNotIn('gpnl', manifest)
+
     def replace(self, bad=False):
         names = ['pvzge-lite_0.16.26_amd64.deb', 'pvzge-lite_0.16.26_amd64.AppImage']
         manifest = []
@@ -141,6 +157,10 @@ class PublisherShellTest(unittest.TestCase):
         self.assertEqual({a['name'] for a in state['assets']}, set(names))
         self.assertTrue(all(a['digest'] != 'old' for a in state['assets']))
         self.assertEqual(state['notes'], '- Bug fixes.\n')
+        calls = [json.loads(line) for line in (self.root / 'calls.jsonl').read_text().splitlines()]
+        for args in calls:
+            if args[0] == 'release':
+                self.assertEqual(args[2], '0.16.26(gpnl-1.6.4)')
 
     def test_digest_failure_keeps_all_formal_assets_and_removes_own_temporary_assets(self):
         result, state, names = self.replace(bad=True)

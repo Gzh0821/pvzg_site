@@ -4,7 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version shared by the Release and all platform ZIPs (for example, 0.13.0)
+        description: Game version used by platform ZIPs (for example, 0.16.31)
+        required: true
+        type: string
+
+      gp_next_version:
+        description: GP-Next version used in the Release tag (for example, 1.6.4)
         required: true
         type: string
 
@@ -26,16 +31,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: publish-release-${{ inputs.version }}
+  group: publish-release-${{ inputs.version }}-gpnl-${{ inputs.gp_next_version }}
   cancel-in-progress: false
 
 jobs:
   publish:
-    name: Publish ${{ inputs.version }}
+    name: Publish ${{ inputs.version }}(gpnl-${{ inputs.gp_next_version }})
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
       VERSION: ${{ inputs.version }}
+      GP_NEXT_VERSION: ${{ inputs.gp_next_version }}
+      RELEASE_VERSION: ${{ format('{0}(gpnl-{1})', inputs.version, inputs.gp_next_version) }}
       LINUX_RUN_ID: ${{ inputs.linux_run_id }}
       RELEASE_NOTES_INPUT: ${{ inputs.release_notes }}
       RELEASE_REPOSITORY: leogp4343/gp-next-leoremake
@@ -54,6 +61,11 @@ jobs:
 
           if [[ ! "$VERSION" =~ ^[0-9A-Za-z][0-9A-Za-z._-]{0,63}$ ]]; then
             echo "Invalid version: $VERSION" >&2
+            exit 1
+          fi
+
+          if [[ ! "$GP_NEXT_VERSION" =~ ^[0-9A-Za-z][0-9A-Za-z._-]{0,63}$ ]]; then
+            echo "Invalid GP-Next version: $GP_NEXT_VERSION" >&2
             exit 1
           fi
 
@@ -84,14 +96,14 @@ jobs:
           # visible to this workflow token and also supports interrupted reruns.
           gh api --paginate \
             "repos/${RELEASE_REPOSITORY}/releases?per_page=100" \
-            --jq ".[] | select(.tag_name == \"$VERSION\")" >"$response_file"
+            --jq ".[] | select(.tag_name == \"$RELEASE_VERSION\")" >"$response_file"
 
           if [[ -s "$response_file" ]]; then
             release_tag=$(jq -r '.tag_name' "$response_file")
             release_name=$(jq -r '.name' "$response_file")
             release_draft=$(jq -r '.draft' "$response_file")
-            if [[ "$release_tag" != "$VERSION" || "$release_name" != "$VERSION" ]]; then
-              echo "Existing Release must use name and tag '$VERSION'" >&2
+            if [[ "$release_tag" != "$RELEASE_VERSION" || "$release_name" != "$RELEASE_VERSION" ]]; then
+              echo "Existing Release must use name and tag '$RELEASE_VERSION'" >&2
               echo "Found name='$release_name', tag='$release_tag'" >&2
               exit 1
             fi
@@ -304,10 +316,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          gh release create "$VERSION" \
+          gh release create "$RELEASE_VERSION" \
             --repo "$RELEASE_REPOSITORY" \
             --target main \
-            --title "$VERSION" \
+            --title "$RELEASE_VERSION" \
             --notes-file "$RELEASE_NOTES_FILE" \
             --draft \
             --prerelease
@@ -318,7 +330,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          release_id=$(gh release view "$VERSION" \
+          release_id=$(gh release view "$RELEASE_VERSION" \
             --repo "$RELEASE_REPOSITORY" \
             --json databaseId --jq '.databaseId')
 
@@ -373,7 +385,7 @@ jobs:
 
             uploaded=false
             for attempt in 1 2 3; do
-              if gh release upload "$VERSION" "$temp_name" \
+              if gh release upload "$RELEASE_VERSION" "$temp_name" \
                 --repo "$RELEASE_REPOSITORY"; then
                 uploaded=true
                 break
@@ -464,28 +476,28 @@ jobs:
           release_tag=$(gh api \
             "repos/${RELEASE_REPOSITORY}/releases/${release_id}" \
             --jq '.tag_name')
-          if [[ "$release_name" != "$VERSION" || "$release_tag" != "$VERSION" ]]; then
-            echo "Final Release name or tag does not match $VERSION" >&2
+          if [[ "$release_name" != "$RELEASE_VERSION" || "$release_tag" != "$RELEASE_VERSION" ]]; then
+            echo "Final Release name or tag does not match $RELEASE_VERSION" >&2
             exit 1
           fi
 
-          gh release edit "$VERSION" --repo "$RELEASE_REPOSITORY" --notes-file "$RELEASE_NOTES_FILE"
+          gh release edit "$RELEASE_VERSION" --repo "$RELEASE_REPOSITORY" --notes-file "$RELEASE_NOTES_FILE"
 
           if [[ "$RELEASE_WAS_DRAFT" == true ]]; then
-            gh release edit "$VERSION" \
+            gh release edit "$RELEASE_VERSION" \
               --repo "$RELEASE_REPOSITORY" \
               --draft=false \
               --prerelease
           fi
 
-          echo "Verified Release $VERSION with all selected assets and release notes"
+          echo "Verified Release $RELEASE_VERSION with all selected assets and release notes"
 
       - name: Report validation-only result
         if: inputs.dry_run
         shell: bash
         run: |
           set -euo pipefail
-          printf 'Validated packages for %s; no Release changes were made.\n\n' "$VERSION" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Validated packages for %s; no Release changes were made.\n\n' "$RELEASE_VERSION" >> "$GITHUB_STEP_SUMMARY"
           cat "$ASSET_METADATA" >> "$GITHUB_STEP_SUMMARY"
           printf '\nRelease notes:\n\n' >> "$GITHUB_STEP_SUMMARY"
           cat "$RELEASE_NOTES_FILE" >> "$GITHUB_STEP_SUMMARY"
