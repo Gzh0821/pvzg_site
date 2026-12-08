@@ -247,6 +247,8 @@ jobs:
                 ;;
             esac
 
+            python3 scripts/validate-release-privacy.py "$asset_name"
+
             printf '%s|%s|%s\n' \
               "$asset_name" \
               "$asset_size" \
