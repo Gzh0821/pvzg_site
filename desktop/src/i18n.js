@@ -47,6 +47,34 @@ function translate(lang, key) {
   return table?.[lang]?.[key] ?? table?.[DEFAULT_LANG]?.[key] ?? key;
 }
 
+const ALLOWED_HTML_TAGS = new Set(["br", "strong", "code", "span"]);
+
+function sanitizeNode(node) {
+  if (node.nodeType === Node.TEXT_NODE) {
+    return document.createTextNode(node.nodeValue);
+  }
+  if (node.nodeType !== Node.ELEMENT_NODE) {
+    return null;
+  }
+
+  const tag = node.tagName.toLowerCase();
+  if (!ALLOWED_HTML_TAGS.has(tag)) {
+    const fragment = document.createDocumentFragment();
+    for (const child of [...node.childNodes]) {
+      const sanitized = sanitizeNode(child);
+      if (sanitized) fragment.appendChild(sanitized);
+    }
+    return fragment;
+  }
+
+  const element = document.createElement(tag);
+  for (const child of [...node.childNodes]) {
+    const sanitized = sanitizeNode(child);
+    if (sanitized) element.appendChild(sanitized);
+  }
+  return element;
+}
+
 function applyTranslations(lang) {
   currentLang = normalizeLang(lang);
   document.documentElement.lang = HTML_LANG[currentLang] ?? DEFAULT_LANG;
@@ -56,7 +84,15 @@ function applyTranslations(lang) {
     element.textContent = translate(currentLang, element.dataset.i18n);
   }
   for (const element of document.querySelectorAll("[data-i18n-html]")) {
-    element.innerHTML = translate(currentLang, element.dataset.i18nHtml);
+    const parsed = new DOMParser().parseFromString(
+      translate(currentLang, element.dataset.i18nHtml),
+      "text/html",
+    );
+    element.replaceChildren();
+    for (const child of [...parsed.body.childNodes]) {
+      const sanitized = sanitizeNode(child);
+      if (sanitized) element.appendChild(sanitized);
+    }
   }
   for (const element of document.querySelectorAll("[data-i18n-title]")) {
     element.setAttribute("title", translate(currentLang, element.dataset.i18nTitle));

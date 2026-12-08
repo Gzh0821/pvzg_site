@@ -1,10 +1,11 @@
 use std::{
     fs,
+    io::Write,
     net::{SocketAddr, TcpStream},
     path::{Path, PathBuf},
-    process::Command,
+    process::{Command, Stdio},
     sync::Mutex,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use pvzge_i18n::{t as tr, Lang};
@@ -12,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{
     menu::{Menu, MenuBuilder, MenuItemBuilder, SubmenuBuilder},
     webview::{DownloadEvent, NewWindowResponse, PageLoadEvent, WebviewWindowBuilder},
-    AppHandle, Manager, Webview, WebviewUrl, WebviewWindow, Wry,
+    AppHandle, Emitter, Manager, Webview, WebviewUrl, WebviewWindow, Wry,
 };
 use url::{Host, Url};
 
@@ -26,6 +27,10 @@ const GAME_HOST: &str = "play.pvzge.com";
 const DEFAULT_LOCAL_URL: &str = "http://localhost:8080";
 const DOCKER_CONTAINER: &str = "pvzge";
 const DEFAULT_LANGUAGE: &str = "en";
+
+/// Serializes settings persistence so `save_settings` and `set_language`
+/// never interleave and overwrite each other's snapshot.
+static SETTINGS_WRITE_LOCK: Mutex<()> = Mutex::new(());
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -59,17 +64,46 @@ struct LocalInstallation {
     message: String,
 }
 
+fn loopback_key(host: Host<&str>) -> Option<&'static str> {
+    match host {
+        Host::Domain(host) if host.eq_ignore_ascii_case("localhost") => Some("loopback"),
+        Host::Ipv4(address) if address.is_loopback() => Some("loopback"),
+        Host::Ipv6(address) if address.is_loopback() => Some("loopback"),
+        _ => None,
+    }
+}
+
 fn is_loopback_url(url: &Url) -> bool {
-    if !matches!(url.scheme(), "http" | "https") {
+    matches!(url.scheme(), "http" | "https") && url.host().and_then(loopback_key).is_some()
+}
+
+fn port_or_default(url: &Url) -> u16 {
+    url.port_or_known_default().unwrap_or(0)
+}
+
+/// Two loopback URLs match when scheme, port and the loopback host family match.
+/// "localhost", "127.0.0.1" and "[::1]" are treated as the same host.
+fn same_loopback_origin(a: &Url, b: &Url) -> bool {
+    if !matches!(a.scheme(), "http" | "https") || a.scheme() != b.scheme() {
         return false;
     }
-
-    match url.host() {
-        Some(Host::Domain(host)) => host.eq_ignore_ascii_case("localhost"),
-        Some(Host::Ipv4(address)) => address.is_loopback(),
-        Some(Host::Ipv6(address)) => address.is_loopback(),
+    match (
+        a.host().and_then(loopback_key),
+        b.host().and_then(loopback_key),
+    ) {
+        (Some(a_key), Some(b_key)) => a_key == b_key && port_or_default(a) == port_or_default(b),
         _ => false,
     }
+}
+
+/// Compare two URLs ignoring only the fragment; identical navigations are skipped.
+fn same_navigation_target(a: &Url, b: &Url) -> bool {
+    a.scheme() == b.scheme()
+        && a.host_str().map(|h| h.to_ascii_lowercase())
+            == b.host_str().map(|h| h.to_ascii_lowercase())
+        && port_or_default(a) == port_or_default(b)
+        && a.path() == b.path()
+        && a.query() == b.query()
 }
 
 fn normalize_language(value: &str) -> &'static str {
@@ -172,7 +206,16 @@ fn write_settings(app: &AppHandle, settings: &Settings) -> Result<(), String> {
     let mut contents = serde_json::to_string_pretty(settings)
         .map_err(|error| tr(lang, "err_serialize").replace("{error}", &error.to_string()))?;
     contents.push('\n');
-    fs::write(&path, &contents)
+
+    // Write to a temp file first, then atomically rename over the target so
+    // an interrupted write never leaves a truncated settings file behind.
+    let temporary = path.with_file_name("settings.json.tmp");
+    fs::write(&temporary, &contents)
+        .map_err(|error| tr(lang, "err_write").replace("{error}", &error.to_string()))?;
+    if let Ok(file) = fs::File::open(&temporary) {
+        let _ = file.sync_all();
+    }
+    fs::rename(&temporary, &path)
         .map_err(|error| tr(lang, "err_write").replace("{error}", &error.to_string()))?;
     Ok(())
 }
@@ -190,6 +233,9 @@ fn apply_language(app: &AppHandle) -> tauri::Result<()> {
             let _ = window.set_menu(menu.clone());
         }
     }
+
+    // Let open webviews refresh their localized strings.
+    let _ = app.emit("language-changed", lang.code());
 
     Ok(())
 }
@@ -271,7 +317,7 @@ fn resolve_url(settings: &Settings, kind: &str) -> Url {
 }
 
 fn is_allowed_target(url: &Url, settings: &Settings) -> bool {
-    if is_allowed_url(url) {
+    if is_allowed_url(url) || is_allowed_embed(url) {
         return true;
     }
 
@@ -283,7 +329,43 @@ fn is_allowed_target(url: &Url, settings: &Settings) -> bool {
         return false;
     };
 
-    matches!(url.scheme(), "http" | "https") && url.origin() == local.origin()
+    same_loopback_origin(url, &local)
+}
+
+/// Third-party services the site legitimately embeds (YouTube guides).
+fn is_allowed_embed(url: &Url) -> bool {
+    if url.scheme() != "https" {
+        return false;
+    }
+    let Some(host) = url.host_str() else {
+        return false;
+    };
+    let host = host.to_ascii_lowercase();
+    ["youtube.com", "youtube-nocookie.com", "googlevideo.com"]
+        .iter()
+        .any(|domain| host == *domain || host.ends_with(&format!(".{domain}")))
+}
+
+/// Ad / analytics hosts we silently block instead of opening in the browser.
+fn is_ad_host(url: &Url) -> bool {
+    const AD_HOSTS: &[&str] = &[
+        "doubleclick.net",
+        "googlesyndication.com",
+        "googleadservices.com",
+        "google-analytics.com",
+        "analytics.google.com",
+        "googletagmanager.com",
+        "fundingchoicesmessages.google.com",
+        "adservice.google.com",
+    ];
+    url.host_str()
+        .map(|host| {
+            let host = host.to_ascii_lowercase();
+            AD_HOSTS
+                .iter()
+                .any(|domain| host == *domain || host.ends_with(&format!(".{domain}")))
+        })
+        .unwrap_or(false)
 }
 
 // Sanitizes an untrusted download filename suggested by the page: keeps only
@@ -315,12 +397,10 @@ fn sanitize_download_name(name: &str) -> String {
     }
 }
 
-fn unique_download_path(directory: &Path, file_name: &str) -> PathBuf {
-    let candidate = directory.join(file_name);
-    if !candidate.exists() {
-        return candidate;
-    }
-
+/// Reserve a unique destination atomically so concurrent downloads of the
+/// same suggested name never clobber each other. The returned path is
+/// created empty; the webview truncates/overwrites it with the content.
+fn unique_download_path(directory: &Path, file_name: &str) -> Option<PathBuf> {
     let stem = Path::new(file_name)
         .file_stem()
         .and_then(|stem| stem.to_str())
@@ -332,14 +412,32 @@ fn unique_download_path(directory: &Path, file_name: &str) -> PathBuf {
         .map(|extension| format!(".{extension}"))
         .unwrap_or_default();
 
-    for counter in 1..1000 {
-        let candidate = directory.join(format!("{stem} ({counter}){extension}"));
-        if !candidate.exists() {
-            return candidate;
+    for counter in 0..1000u32 {
+        let name = if counter == 0 {
+            file_name.to_owned()
+        } else {
+            format!("{stem} ({counter}){extension}")
+        };
+        let candidate = directory.join(name);
+        match fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+        {
+            Ok(_) => return Some(candidate),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(_) => return None,
         }
     }
 
-    directory.join(format!("{stem}-{}{extension}", std::process::id()))
+    None
+}
+
+fn toast_script(message: &str) -> String {
+    let payload = serde_json::to_string(message).unwrap_or_else(|_| "\"download\"".to_string());
+    format!(
+        r#"(() => {{ const existing = document.getElementById('pvzge-download-toast'); if (existing) existing.remove(); const box = document.createElement('div'); box.id = 'pvzge-download-toast'; box.textContent = {payload}; box.style.cssText = 'position:fixed;bottom:28px;right:28px;z-index:2147483647;max-width:min(420px,80vw);padding:10px 14px;border-radius:10px;background:rgba(9,24,15,0.94);color:#dff5cb;font:13px/1.45 system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,0.35);pointer-events:none;white-space:pre-wrap;word-break:break-word'; document.body.appendChild(box); setTimeout(() => box.remove(), 6000); }})();"#
+    )
 }
 
 fn show_download_toast(webview: &Webview<Wry>, lang: Lang, success: bool, path: Option<PathBuf>) {
@@ -350,11 +448,7 @@ fn show_download_toast(webview: &Webview<Wry>, lang: Lang, success: bool, path: 
         (true, None) => tr(lang, "download_done"),
         (false, _) => tr(lang, "download_failed"),
     };
-    let payload = serde_json::to_string(&message).unwrap_or_else(|_| "\"download\"".to_string());
-    let js = format!(
-        r#"(() => {{ const existing = document.getElementById('pvzge-download-toast'); if (existing) existing.remove(); const box = document.createElement('div'); box.id = 'pvzge-download-toast'; box.textContent = {payload}; box.style.cssText = 'position:fixed;bottom:28px;right:28px;z-index:2147483647;max-width:min(420px,80vw);padding:10px 14px;border-radius:10px;background:rgba(9,24,15,0.94);color:#dff5cb;font:13px/1.45 system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,0.35);pointer-events:none;white-space:pre-wrap;word-break:break-word'; document.body.appendChild(box); setTimeout(() => box.remove(), 6000); }})();"#
-    );
-    let _ = webview.eval(&js);
+    let _ = webview.eval(&toast_script(&message));
 }
 
 fn handle_download(webview: Webview<Wry>, event: DownloadEvent<'_>) -> bool {
@@ -370,8 +464,20 @@ fn handle_download(webview: Webview<Wry>, event: DownloadEvent<'_>) -> bool {
                 .map(sanitize_download_name)
                 .unwrap_or_else(|| "download".to_owned());
 
-            if let Ok(directory) = webview.app_handle().path().download_dir() {
-                *destination = unique_download_path(&directory, &name);
+            let mut directory = webview.app_handle().path().download_dir().ok();
+            if let Some(dir) = directory.as_ref() {
+                if fs::create_dir_all(dir).is_err() {
+                    directory = None;
+                }
+            }
+            let directory = directory.unwrap_or_else(std::env::temp_dir);
+            match unique_download_path(&directory, &name) {
+                Some(path) => {
+                    *destination = path;
+                }
+                None => {
+                    *destination = directory.join(&name);
+                }
             }
             true
         }
@@ -386,8 +492,14 @@ fn handle_download(webview: Webview<Wry>, event: DownloadEvent<'_>) -> bool {
 
 // Keep embedded content (YouTube, ads and other third-party iframes) working.
 // Top-level navigation is constrained in the click handler and checked again
-// after each page load.
-const EXTERNAL_LINK_GUARD: &str = r#"
+// after each page load. The configured local origin is injected so only that
+// origin (and equivalent loopback spellings) is treated as internal.
+fn external_link_guard(local_url: &Url) -> String {
+    let local_origin = serde_json::to_string(local_url.as_str())
+        .unwrap_or_else(|_| "\"http://localhost:8080/\"".to_owned());
+    r#"
+const LOCAL_ORIGIN = PLACEHOLDER;
+
 (() => {
   const isPvzge = (hostname) =>
     hostname === "pvzge.com" || hostname.endsWith(".pvzge.com");
@@ -397,7 +509,17 @@ const EXTERNAL_LINK_GUARD: &str = r#"
     hostname === "127.0.0.1" ||
     hostname === "[::1]";
 
-  const onLoopback = isLoopback(window.location.hostname);
+  const localUrl = new URL(LOCAL_ORIGIN);
+  const loopbackKey = (hostname) =>
+    hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]"
+      ? "loopback"
+      : null;
+  const sameLocalOrigin = (url) =>
+    (url.protocol === "http:" || url.protocol === "https:") &&
+    loopbackKey(url.hostname) !== null &&
+    loopbackKey(localUrl.hostname) !== null &&
+    url.protocol === localUrl.protocol &&
+    url.port === localUrl.port;
 
   const isInternal = (url) => {
     if (url.protocol === "https:" && isPvzge(url.hostname)) {
@@ -407,15 +529,7 @@ const EXTERNAL_LINK_GUARD: &str = r#"
       );
     }
 
-    if (
-      onLoopback &&
-      (url.protocol === "http:" || url.protocol === "https:") &&
-      isLoopback(url.hostname)
-    ) {
-      return true;
-    }
-
-    return false;
+    return sameLocalOrigin(url);
   };
 
   const routeLink = (event) => {
@@ -452,7 +566,9 @@ const EXTERNAL_LINK_GUARD: &str = r#"
   document.addEventListener("click", routeLink, true);
   document.addEventListener("auxclick", routeLink, true);
 })();
-"#;
+"#
+    .replace("PLACEHOLDER", &local_origin)
+}
 
 // Cloudflare Rocket Loader executes the game's inline bootstrap in a context
 // where relative import() specifiers do not resolve on WebKitGTK, so the game
@@ -623,56 +739,118 @@ fn is_allowed_url(url: &Url) -> bool {
     url.scheme() == "https" && url.host_str().map(is_pvzge_host).unwrap_or(false)
 }
 
-fn open_external(url: &Url) {
+fn try_spawn(command: &str, url: &str) -> bool {
+    Command::new(command)
+        .arg(url)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|status| status.success())
+        .unwrap_or(false)
+}
+
+fn open_external(url: &Url) -> bool {
     if !matches!(url.scheme(), "http" | "https" | "mailto") {
-        return;
+        return false;
     }
 
-    if Command::new("xdg-open").arg(url.as_str()).spawn().is_err() {
-        let _ = Command::new("gio").args(["open", url.as_str()]).spawn();
-    }
+    try_spawn("xdg-open", url.as_str()) || try_spawn("gio", url.as_str())
 }
 
 fn docker_output(args: &[&str]) -> Option<String> {
-    let output = Command::new("docker").args(args).output().ok()?;
-    if !output.status.success() {
-        return None;
+    let mut child = Command::new("docker")
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+
+    let deadline = Instant::now() + Duration::from_secs(3);
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                if !status.success() {
+                    return None;
+                }
+                let mut output = String::new();
+                use std::io::Read as _;
+                child.stdout.take()?.read_to_string(&mut output).ok()?;
+                return Some(output);
+            }
+            Ok(None) => {
+                if Instant::now() >= deadline {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return None;
+                }
+                std::thread::sleep(Duration::from_millis(25));
+            }
+            Err(_) => return None,
+        }
     }
-    String::from_utf8(output.stdout).ok()
+}
+
+/// Pick the pvzge container from a `docker ps -a` listing, if any.
+fn select_container(listing: &str) -> Option<String> {
+    let mut fallback = None;
+    for line in listing.lines() {
+        let mut columns = line.split('\t');
+        let name = columns.next().unwrap_or_default().trim();
+        let image = columns.next().unwrap_or_default().trim();
+        if name == DOCKER_CONTAINER {
+            return Some(name.to_owned());
+        }
+        if fallback.is_none() && (image.contains("pvzge") || name.contains("pvzge")) {
+            fallback = Some(name.to_owned());
+        }
+    }
+    fallback
+}
+
+fn http_probe(port: u16) -> bool {
+    let address = SocketAddr::from(([127, 0, 0, 1], port));
+    let Ok(mut stream) = TcpStream::connect_timeout(&address, Duration::from_millis(600)) else {
+        return false;
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(600)));
+    let _ = stream.set_write_timeout(Some(Duration::from_millis(600)));
+
+    if stream
+        .write_all(b"GET / HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+        .is_err()
+    {
+        return false;
+    }
+
+    use std::io::Read as _;
+    let mut body = Vec::new();
+    let mut chunk = [0u8; 2048];
+    loop {
+        match stream.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(n) => {
+                body.extend_from_slice(&chunk[..n]);
+                if body.len() >= 16 * 1024 {
+                    break;
+                }
+            }
+            Err(_) => break,
+        }
+    }
+
+    let text = String::from_utf8_lossy(&body).to_lowercase();
+    text.contains("gardendless") || text.contains("pvzge")
 }
 
 fn probe_local_ports(ports: &[u16]) -> Option<u16> {
-    for &port in ports {
-        let address = SocketAddr::from(([127, 0, 0, 1], port));
-        if TcpStream::connect_timeout(&address, Duration::from_millis(350)).is_ok() {
-            return Some(port);
-        }
-    }
-    None
+    ports.iter().copied().find(|&port| http_probe(port))
 }
 
 fn detect_local_installation_impl(lang: Lang) -> LocalInstallation {
     let listing = docker_output(&["ps", "-a", "--format", "{{.Names}}\t{{.Image}}"]);
-    let mut container = None;
-
-    if let Some(listing) = listing {
-        let mut fallback = None;
-        for line in listing.lines() {
-            let mut columns = line.split('\t');
-            let name = columns.next().unwrap_or_default().trim();
-            let image = columns.next().unwrap_or_default().trim();
-            if name == DOCKER_CONTAINER {
-                container = Some(name.to_owned());
-                break;
-            }
-            if fallback.is_none() && (image.contains("pvzge") || name.contains("pvzge")) {
-                fallback = Some(name.to_owned());
-            }
-        }
-        if container.is_none() {
-            container = fallback;
-        }
-    }
+    let container = listing.as_deref().and_then(select_container);
 
     if let Some(name) = container {
         let Some(inspect) = docker_output(&["inspect", &name]) else {
@@ -824,7 +1002,7 @@ fn show_settings(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-fn open_remote(app: &AppHandle, kind: &str) -> tauri::Result<()> {
+fn open_remote(app: &AppHandle, kind: &str, navigate_to: Option<Url>) -> tauri::Result<()> {
     let label = match kind {
         SITE_LABEL => SITE_LABEL,
         GAME_LABEL => GAME_LABEL,
@@ -836,12 +1014,14 @@ fn open_remote(app: &AppHandle, kind: &str) -> tauri::Result<()> {
     );
 
     let settings = current_settings(app);
-    let url = resolve_url(&settings, label);
+    let url = navigate_to
+        .filter(|candidate| is_allowed_target(candidate, &settings))
+        .unwrap_or_else(|| resolve_url(&settings, label));
 
     if let Some(window) = app.get_webview_window(label) {
         if window
             .url()
-            .map(|current| current.origin() != url.origin())
+            .map(|current| !same_navigation_target(&current, &url))
             .unwrap_or(true)
         {
             let _ = window.navigate(url);
@@ -852,13 +1032,16 @@ fn open_remote(app: &AppHandle, kind: &str) -> tauri::Result<()> {
         return Ok(());
     }
 
+    let nav_app = app.clone();
     let new_window_app = app.clone();
     let load_app = app.clone();
     let load_label = label.to_string();
 
     // The bootstrap is harmless on regular pages: it only runs when the
     // document base points at a game release directory.
-    let mut init_script = String::from(EXTERNAL_LINK_GUARD);
+    let local_origin = Url::parse(&settings.local_url)
+        .unwrap_or_else(|_| Url::parse(DEFAULT_LOCAL_URL).expect("default local URL is valid"));
+    let mut init_script = external_link_guard(&local_origin);
     init_script.push_str(GAME_BOOTSTRAP);
 
     let window = WebviewWindowBuilder::new(app, label, WebviewUrl::External(url))
@@ -883,6 +1066,17 @@ fn open_remote(app: &AppHandle, kind: &str) -> tauri::Result<()> {
             }
         })
         .on_download(handle_download)
+        .on_navigation(move |url| {
+            let settings = current_settings(&nav_app);
+            if is_allowed_target(url, &settings) {
+                true
+            } else {
+                if !is_ad_host(url) {
+                    open_external(url);
+                }
+                false
+            }
+        })
         .on_new_window(move |url, _features| {
             let settings = current_settings(&new_window_app);
             if is_allowed_target(&url, &settings) {
@@ -898,8 +1092,9 @@ fn open_remote(app: &AppHandle, kind: &str) -> tauri::Result<()> {
                     SITE_LABEL
                 };
                 let handle = new_window_app.clone();
+                let requested = url.clone();
                 let _ = new_window_app.run_on_main_thread(move || {
-                    let _ = open_remote(&handle, kind);
+                    let _ = open_remote(&handle, kind, Some(requested));
                 });
             } else {
                 open_external(&url);
@@ -925,7 +1120,7 @@ fn sync_remote_windows(app: &AppHandle) {
         let target = resolve_url(&settings, kind);
         if window
             .url()
-            .map(|current| current.origin() != target.origin())
+            .map(|current| !same_navigation_target(&current, &target))
             .unwrap_or(false)
         {
             let _ = window.navigate(target);
@@ -939,10 +1134,10 @@ fn on_menu_event(app: &AppHandle, id: &str) {
             let _ = open_hub(app);
         }
         "site" => {
-            let _ = open_remote(app, SITE_LABEL);
+            let _ = open_remote(app, SITE_LABEL, None);
         }
         "game" => {
-            let _ = open_remote(app, GAME_LABEL);
+            let _ = open_remote(app, GAME_LABEL, None);
         }
         "settings" => {
             let _ = show_settings(app);
@@ -971,7 +1166,10 @@ fn on_menu_event(app: &AppHandle, id: &str) {
         "browser" => {
             if let Some(window) = active_remote_window(app) {
                 if let Ok(url) = window.url() {
-                    open_external(&url);
+                    if !open_external(&url) {
+                        let lang = current_lang(app);
+                        let _ = window.eval(&toast_script(&tr(lang, "open_failed")));
+                    }
                 }
             }
         }
@@ -991,8 +1189,8 @@ fn on_menu_event(app: &AppHandle, id: &str) {
 #[tauri::command]
 fn open_section(app: AppHandle, section: String) -> Result<(), String> {
     match section.as_str() {
-        SITE_LABEL => open_remote(&app, SITE_LABEL).map_err(|error| error.to_string()),
-        GAME_LABEL => open_remote(&app, GAME_LABEL).map_err(|error| error.to_string()),
+        SITE_LABEL => open_remote(&app, SITE_LABEL, None).map_err(|error| error.to_string()),
+        GAME_LABEL => open_remote(&app, GAME_LABEL, None).map_err(|error| error.to_string()),
         _ => Err(tr(current_lang(&app), "err_unknown_section").replace("{section}", &section)),
     }
 }
@@ -1023,6 +1221,9 @@ fn save_settings(
     state: tauri::State<'_, Mutex<Settings>>,
     settings: Settings,
 ) -> Result<Settings, String> {
+    let _guard = SETTINGS_WRITE_LOCK
+        .lock()
+        .map_err(|error| error.to_string())?;
     let settings = normalize_settings(settings)?;
     write_settings(&app, &settings)?;
 
@@ -1030,7 +1231,7 @@ fn save_settings(
         *guard = settings.clone();
     }
     sync_remote_windows(&app);
-    apply_language(&app).map_err(|error| error.to_string())?;
+    let _ = apply_language(&app);
 
     Ok(settings)
 }
@@ -1041,14 +1242,20 @@ fn set_language(
     state: tauri::State<'_, Mutex<Settings>>,
     language: String,
 ) -> Result<(), String> {
-    let language = normalize_language(&language).to_owned();
-    let settings = {
-        let mut guard = state.lock().map_err(|error| error.to_string())?;
-        guard.language = language;
-        guard.clone()
-    };
+    let _guard = SETTINGS_WRITE_LOCK
+        .lock()
+        .map_err(|error| error.to_string())?;
+    let mut settings = current_settings(&app);
+    settings.language = normalize_language(&language).to_owned();
+
+    // Persist first; only apply in-memory if the write succeeds so the UI
+    // never shows a language that was not saved.
     write_settings(&app, &settings)?;
-    apply_language(&app).map_err(|error| error.to_string())
+    if let Ok(mut guard) = state.lock() {
+        *guard = settings.clone();
+    }
+    let _ = apply_language(&app);
+    Ok(())
 }
 
 #[tauri::command]
@@ -1132,6 +1339,56 @@ mod tests {
     }
 
     #[test]
+    fn selects_pzvge_container_from_listing() {
+        let listing = "other\tlexx/other:latest\npvzge\tgaozih/pvzge:latest\n";
+        assert_eq!(select_container(listing).as_deref(), Some("pvzge"));
+
+        let fallback = "sidecar\tregistry/pvzge-sidecar:latest\nother\tnope:latest\n";
+        assert_eq!(select_container(fallback).as_deref(), Some("sidecar"));
+
+        assert_eq!(select_container("alpha\text/a:latest\n"), None);
+    }
+
+    #[test]
+    fn sanitizes_download_names() {
+        assert_eq!(sanitize_download_name("../../etc/passwd"), "passwd");
+        assert_eq!(
+            sanitize_download_name("C:\\Users\\me\\export.json"),
+            "export.json"
+        );
+        assert_eq!(
+            sanitize_download_name("profile (1).json"),
+            "profile _1_.json"
+        );
+        assert_eq!(sanitize_download_name("..."), "download");
+        assert_eq!(sanitize_download_name(""), "download");
+        assert_eq!(
+            sanitize_download_name("weird <>:|?.json"),
+            "weird _____.json"
+        );
+    }
+
+    #[test]
+    fn loopback_origins_match_across_spellings() {
+        let a = Url::parse("http://localhost:1607/").unwrap();
+        let b = Url::parse("http://127.0.0.1:1607/x").unwrap();
+        let c = Url::parse("http://localhost:9999/").unwrap();
+        let d = Url::parse("http://example.com:1607/").unwrap();
+        assert!(same_loopback_origin(&a, &b));
+        assert!(!same_loopback_origin(&a, &c));
+        assert!(!same_loopback_origin(&a, &d));
+    }
+
+    #[test]
+    fn navigation_targets_ignore_fragment() {
+        let a = Url::parse("https://pvzge.com/en/#section").unwrap();
+        let b = Url::parse("https://pvzge.com/en/").unwrap();
+        let c = Url::parse("https://pvzge.com/en/other").unwrap();
+        assert!(same_navigation_target(&a, &b));
+        assert!(!same_navigation_target(&a, &c));
+    }
+
+    #[test]
     fn allows_configured_local_origin_only_when_enabled() {
         let online = Settings::default();
         let local = Settings {
@@ -1196,14 +1453,14 @@ fn main() {
 
             match initial_section {
                 Some(section) => {
-                    open_remote(app.handle(), section)?;
+                    open_remote(app.handle(), section, None)?;
                 }
                 None => match startup_settings.startup.as_str() {
                     SITE_LABEL => {
-                        open_remote(app.handle(), SITE_LABEL)?;
+                        open_remote(app.handle(), SITE_LABEL, None)?;
                     }
                     GAME_LABEL => {
-                        open_remote(app.handle(), GAME_LABEL)?;
+                        open_remote(app.handle(), GAME_LABEL, None)?;
                     }
                     _ => {
                         open_hub(app.handle())?;

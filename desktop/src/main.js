@@ -4,6 +4,8 @@ const toast = document.querySelector("#toast");
 const settingsButton = document.querySelector("#open-settings");
 const buttons = [...document.querySelectorAll("[data-section]")];
 
+let currentSettings = null;
+
 const invoke =
   window.__TAURI__?.core?.invoke ??
   window.__TAURI_INTERNALS__?.invoke;
@@ -34,7 +36,12 @@ function updateConnection() {
 }
 
 async function openSection(section) {
-  if (!navigator.onLine) {
+  const source =
+    section === "game"
+      ? currentSettings?.gameSource
+      : currentSettings?.siteSource;
+  const isLocal = source === "local";
+  if (!navigator.onLine && !isLocal) {
     showToast(t("toast_offline"), true);
     return;
   }
@@ -100,6 +107,7 @@ async function initLanguage() {
     await i18n?.ready;
     if (typeof invoke === "function") {
       const settings = await invoke("get_settings");
+      currentSettings = settings;
       if (i18n) {
         await i18n.apply(settings?.language);
       }
@@ -118,4 +126,17 @@ async function initLanguage() {
 
 window.addEventListener("online", updateConnection);
 window.addEventListener("offline", updateConnection);
+
+const tauriEvent = window.__TAURI__?.event;
+tauriEvent?.listen?.("language-changed", async (event) => {
+  if (typeof invoke === "function") {
+    try {
+      currentSettings = await invoke("get_settings");
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  i18n?.apply(event.payload).then(updateConnection).catch(console.error);
+});
+
 initLanguage();

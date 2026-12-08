@@ -6,6 +6,7 @@ const i18n = window.PVZGE_I18N;
 const t = (key) => (i18n ? i18n.t(key) : key);
 
 const form = document.querySelector("#settings-form");
+form.inert = true;
 const localUrl = document.querySelector("#local-url");
 const detectButton = document.querySelector("#detect");
 const detectStatus = document.querySelector("#detect-status");
@@ -77,17 +78,21 @@ async function loadSettings() {
     setRadio("siteSource", settings.siteSource);
     setRadio("gameSource", settings.gameSource);
     localUrl.value = settings.localUrl;
+    form.inert = false;
   } catch (error) {
     setStatus(saveStatus, describeError(error), "error");
+    form.inert = false;
   }
 }
 
 async function persistLanguage(lang) {
-  if (typeof invoke !== "function") return;
+  if (typeof invoke !== "function") return false;
   try {
     await invoke("set_language", { language: lang });
+    return true;
   } catch (error) {
     console.error(error);
+    return false;
   }
 }
 
@@ -157,10 +162,17 @@ cancelButton.addEventListener("click", () => {
   }
 });
 
-languageSelect?.addEventListener("change", () => {
+languageSelect?.addEventListener("change", async () => {
+  const previous = i18n ? i18n.current() : "en";
   const lang = languageSelect.value;
-  applyLanguage(lang).catch(console.error);
-  persistLanguage(lang);
+  const ok = await persistLanguage(lang);
+  if (ok) {
+    await applyLanguage(lang);
+  } else {
+    languageSelect.value = previous;
+    await applyLanguage(previous);
+    setStatus(saveStatus, t("settings_save_failed"), "error");
+  }
 });
 
 window.addEventListener("keydown", (event) => {
@@ -168,6 +180,13 @@ window.addEventListener("keydown", (event) => {
     event.preventDefault();
     invoke("close_settings").catch(() => {});
   }
+});
+
+const tauriEvent = window.__TAURI__?.event;
+tauriEvent?.listen?.("language-changed", (event) => {
+  const lang = i18n ? i18n.normalizeLang(event.payload) : "en";
+  if (languageSelect) languageSelect.value = lang;
+  applyLanguage(lang).catch(console.error);
 });
 
 loadSettings();

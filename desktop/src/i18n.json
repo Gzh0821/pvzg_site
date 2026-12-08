@@ -97,7 +97,9 @@
     "local_none": "No local installation found. Make sure Docker is running and the pvzge container exists.",
     "download_saved": "Download saved to {path}",
     "download_done": "Download finished.",
-    "download_failed": "Download failed."
+    "download_failed": "Download failed.",
+    "language_label": "Language",
+    "open_failed": "Could not open the browser."
   },
   "pt": {
     "brand_subtitle": "Cliente desktop para Linux",
@@ -197,7 +199,9 @@
     "local_none": "Nenhuma instalação local encontrada. Verifique se o Docker está em execução e se o container pvzge existe.",
     "download_saved": "Download salvo em {path}",
     "download_done": "Download concluído.",
-    "download_failed": "Falha no download."
+    "download_failed": "Falha no download.",
+    "language_label": "Idioma",
+    "open_failed": "Não foi possível abrir no navegador."
   },
   "es": {
     "brand_subtitle": "Cliente de escritorio para Linux",
@@ -297,7 +301,9 @@
     "local_none": "No se encontró ninguna instalación local. Asegúrate de que Docker está en ejecución y de que existe el contenedor pvzge.",
     "download_saved": "Descarga guardada en {path}",
     "download_done": "Descarga completada.",
-    "download_failed": "Error en la descarga."
+    "download_failed": "Error en la descarga.",
+    "language_label": "Idioma",
+    "open_failed": "No se pudo abrir el navegador."
   },
   "zh": {
     "download_saved": "已保存下载至 {path}",
@@ -397,7 +403,9 @@
     "docker_not_running": "容器 {name} 正在运行，但端口 {port} 未响应。",
     "docker_no_port": "找到容器 {name}，但未发布端口。请用以下命令重新创建：docker run --name pvzge -d -p 8080:80 gaozih/pvzge:latest",
     "local_found": "检测到本地服务 {url}，但未找到 pvzge 容器。",
-    "local_none": "未找到本地安装。请确认 Docker 正在运行且存在 pvzge 容器。"
+    "local_none": "未找到本地安装。请确认 Docker 正在运行且存在 pvzge 容器。",
+    "language_label": "语言",
+    "open_failed": "无法打开浏览器。"
   },
   "hi": {
     "download_saved": "डाउनलोड सहेजा गया: {path}",
@@ -497,7 +505,9 @@
     "docker_not_running": "कंटेनर {name} चल रहा है, लेकिन पोर्ट {port} जवाब नहीं दे रहा।",
     "docker_no_port": "कंटेनर {name} मिला, लेकिन कोई पोर्ट प्रकाशित नहीं है। इसे इससे दोबारा बनाएं: docker run --name pvzge -d -p 8080:80 gaozih/pvzge:latest",
     "local_found": "{url} पर लोकल सेवा मिली, लेकिन pvzge कंटेनर नहीं मिला।",
-    "local_none": "कोई लोकल इंस्टॉलेशन नहीं मिली। सुनिश्चित करें कि Docker चल रहा है और pvzge कंटेनर मौजूद है।"
+    "local_none": "कोई लोकल इंस्टॉलेशन नहीं मिली। सुनिश्चित करें कि Docker चल रहा है और pvzge कंटेनर मौजूद है।",
+    "language_label": "भाषा",
+    "open_failed": "ब्राउज़र नहीं खुल सका।"
   },
   "ar": {
     "download_saved": "تم حفظ التنزيل في {path}",
@@ -597,6 +607,8 @@
     "docker_not_running": "الحاوية {name} تعمل، لكن المنفذ {port} لا يستجيب.",
     "docker_no_port": "تم العثور على الحاوية {name}، لكن لا يوجد منفذ منشور. أعد إنشاءها بالأمر: docker run --name pvzge -d -p 8080:80 gaozih/pvzge:latest",
     "local_found": "تم اكتشاف خدمة محلية في {url}، لكن تعذر العثور على حاوية pvzge.",
-    "local_none": "لم يتم العثور على تثبيت محلي. تأكد من تشغيل Docker ومن وجود حاوية pvzge."
+    "local_none": "لم يتم العثور على تثبيت محلي. تأكد من تشغيل Docker ومن وجود حاوية pvzge.",
+    "language_label": "اللغة",
+    "open_failed": "تعذر فتح المتصفح."
   }
 }
