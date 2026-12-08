@@ -42,6 +42,8 @@ elif args[:2] == ['release', 'upload']:
         name=package.name, size=package.stat().st_size, digest=digest))
 elif args[:2] == ['release', 'edit']:
     state['notes'] = pathlib.Path(args[args.index('--notes-file') + 1]).read_text()
+elif args[:2] == ['api', 'user']:
+    print(os.environ.get('MOCK_LOGIN', 'leogp4343'))
 elif args[0] == 'api':
     endpoint = next(a for a in args if a.startswith('repos/'))
     query = args[args.index('--jq') + 1] if '--jq' in args else ''
@@ -83,7 +85,7 @@ class PublisherShellTest(unittest.TestCase):
         (self.root / 'state.json').write_text(json.dumps({'assets': []}))
         self.env = dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ['PATH'],
                         MOCK_ROOT=str(self.root), VERSION='0.16.26', LINUX_RUN_ID='', RELEASE_NOTES_INPUT='',
-                        RELEASE_REPOSITORY='test/fixture', RUNNER_TEMP=str(self.root),
+                        RELEASE_REPOSITORY='test/fixture', GH_TOKEN='fixture-token', RUNNER_TEMP=str(self.root),
                         GITHUB_ENV=str(self.root / 'github-env'), GITHUB_RUN_ID='123', GITHUB_RUN_ATTEMPT='1')
 
     def run_block(self, name, **extra):
@@ -95,7 +97,15 @@ class PublisherShellTest(unittest.TestCase):
             result = self.run_block('Validate version and Release identity', MOCK_EXISTING=existing)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual((self.root / 'release-notes.md').read_text(),
-                             '- Bug fixes.\n---\nMore info see [here](https://pvzge.com/en/download/)\n')
+                             '- Windows / macOS.\n- Standard / Lite.\n')
+
+    def test_missing_or_wrong_account_token_cannot_publish(self):
+        result = self.run_block('Validate version and Release identity', GH_TOKEN='')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.root / 'calls.jsonl').exists())
+        result = self.run_block('Validate version and Release identity', MOCK_LOGIN='different-account')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(json.loads((self.root / 'calls.jsonl').read_text()), ['api', 'user', '--jq', '.login'])
 
     def test_feature_notes_preserve_literal_shell_characters(self):
         notes = 'Feature release\n`literal code` and $(touch SHOULD_NOT_EXIST)\n'

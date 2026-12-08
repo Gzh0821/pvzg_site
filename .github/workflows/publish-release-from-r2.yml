@@ -13,7 +13,7 @@ on:
         required: false
         type: string
       release_notes:
-        description: Optional Markdown for a feature release; blank uses the short bug-fix note
+        description: Optional Markdown; blank uses the short platform and edition note
         required: false
         type: string
       dry_run:
@@ -23,7 +23,7 @@ on:
         type: boolean
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: publish-release-${{ inputs.version }}
@@ -38,9 +38,9 @@ jobs:
       VERSION: ${{ inputs.version }}
       LINUX_RUN_ID: ${{ inputs.linux_run_id }}
       RELEASE_NOTES_INPUT: ${{ inputs.release_notes }}
-      RELEASE_REPOSITORY: ${{ github.repository }}
+      RELEASE_REPOSITORY: leogp4343/gp-next-leoremake
       R2_PUBLIC_BASE_URL: https://storage.pvzge.com
-      GH_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ secrets.COMMUNITY_RELEASE_TOKEN }}
 
     steps:
       - uses: actions/checkout@v4
@@ -61,11 +61,19 @@ jobs:
             echo "linux_run_id must be a numeric workflow run ID" >&2
             exit 1
           fi
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "Missing COMMUNITY_RELEASE_TOKEN" >&2
+            exit 1
+          fi
+          if [[ "$(gh api user --jq '.login')" != leogp4343 ]]; then
+            echo "COMMUNITY_RELEASE_TOKEN must belong to the release account" >&2
+            exit 1
+          fi
           notes_file="$RUNNER_TEMP/release-notes.md"
           if [[ -n "$RELEASE_NOTES_INPUT" ]]; then
             printf '%s\n' "$RELEASE_NOTES_INPUT" > "$notes_file"
           else
-            printf '%s\n' '- Bug fixes.' '---' 'More info see [here](https://pvzge.com/en/download/)' > "$notes_file"
+            printf '%s\n' '- Windows / macOS.' '- Standard / Lite.' > "$notes_file"
           fi
           echo "RELEASE_NOTES_FILE=$notes_file" >> "$GITHUB_ENV"
 
