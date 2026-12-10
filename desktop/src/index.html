@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>PvZ2 Gardendless</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="i18n.js" defer></script>
+    <script src="main.js" defer></script>
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    <div class="garden-grid" aria-hidden="true"></div>
+
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <img
+            class="brand-logo"
+            src="assets/game-icon.png"
+            alt=""
+            width="48"
+            height="48"
+          />
+          <div class="brand-copy">
+            <span class="brand-name">PvZ2 Gardendless</span>
+            <span class="brand-subtitle" data-i18n="brand_subtitle">Linux desktop client</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            class="settings-button"
+            type="button"
+            id="open-settings"
+            title="Settings (Ctrl+,)"
+            data-i18n-title="settings_button_title"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"
+                stroke="currentColor"
+                stroke-width="1.7"
+              />
+              <path
+                d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3 1a8 8 0 0 0-2.6-1.5L14.2 2h-4.4l-.3 2.5A8 8 0 0 0 6.9 6L4.6 5l-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-1a8 8 0 0 0 2.6 1.5l.3 2.5h4.4l.3-2.5a8 8 0 0 0 2.6-1.5l2.3 1 2-3.4-2-1.5Z"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span data-i18n="settings_button">Settings</span>
+          </button>
+
+          <div class="connection" id="connection" role="status">
+            <span class="connection-dot" aria-hidden="true"></span>
+            <span id="connection-label" data-i18n="connection_checking">Checking connection…</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow" data-i18n="eyebrow">Linux desktop client</p>
+          <h1 data-i18n-html="hero_html">Your garden,<br /><span>in a window of its own.</span></h1>
+          <p class="lede" data-i18n="lede">
+            Access the guides, downloads and online game of PvZ2 Gardendless without
+            leaving the app. The game and the site open in separate windows.
+          </p>
+
+          <div class="shortcuts" aria-label="App shortcuts" data-i18n-aria-label="shortcuts_label">
+            <span><kbd>Ctrl</kbd><kbd>1</kbd> <span data-i18n="shortcut_site">Site</span></span>
+            <span><kbd>Ctrl</kbd><kbd>2</kbd> <span data-i18n="shortcut_game">Game</span></span>
+            <span><kbd>Ctrl</kbd><kbd>,</kbd> <span data-i18n="shortcut_settings">Settings</span></span>
+            <span><kbd>F11</kbd> <span data-i18n="shortcut_fullscreen">Full screen</span></span>
+          </div>
+        </div>
+
+        <div class="hero-mark" aria-hidden="true">
+          <div class="orbit orbit-outer"></div>
+          <div class="orbit orbit-inner"></div>
+          <img
+            src="assets/game-icon.png"
+            alt=""
+            width="250"
+            height="250"
+          />
+        </div>
+      </section>
+
+      <section class="choices" aria-label="Choose what to open" data-i18n-aria-label="choices_label">
+        <article class="choice choice-site">
+          <div class="choice-heading">
+            <span class="choice-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5A2.5 2.5 0 0 1 17.5 21H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                />
+                <path
+                  d="M8 7h8M8 10.5h8M8 14h5"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <span class="tag" data-i18n="tag_guides">Guides &amp; downloads</span>
+          </div>
+          <div class="choice-copy">
+            <h2 data-i18n="shortcut_site">Site</h2>
+            <p data-i18n="card_site_text">
+              Browse the almanac, guides, community levels and all the download options.
+            </p>
+          </div>
+          <button class="action action-secondary" type="button" data-section="site">
+            <span data-i18n="btn_open_site">Open site</span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </article>
+
+        <article class="choice choice-game">
+          <div class="choice-heading">
+            <span class="choice-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M7.5 8.5h9a4 4 0 0 1 3.9 3.1l1 4a3.1 3.1 0 0 1-5.3 2.8l-1.2-1.2H9.1l-1.2 1.2a3.1 3.1 0 0 1-5.3-2.8l1-4a4 4 0 0 1 3.9-3.1Z"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                />
+                <path
+                  d="M8 10.5v3M6.5 12h3M15.8 11.5h.1M17.4 13.1h.1"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <span class="tag tag-warm" data-i18n="tag_online">Online game</span>
+          </div>
+          <div class="choice-copy">
+            <h2 data-i18n="shortcut_game">Game</h2>
+            <p data-i18n="card_game_text">
+              Open PvZ2 Gardendless in a window built for the game, with fullscreen support.
+            </p>
+          </div>
+          <button class="action action-primary" type="button" data-section="game">
+            <span data-i18n="btn_play_now">Play now</span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <span data-i18n="footer_requires">Requires an internet connection.</span>
+        <span>v0.1.0 · Tauri</span>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -15,7 +15,10 @@
     "docs:dev": "vuepress-vite dev src",
     "docs:update-package": "pnpm dlx vp-update",
     "deploy": "pnpm docs:build && wrangler deploy",
-    "preview": "pnpm docs:build && wrangler dev"
+    "preview": "pnpm docs:build && wrangler dev",
+    "desktop:dev": "npm --prefix desktop run dev",
+    "desktop:build": "npm --prefix desktop run build:linux",
+    "desktop:package": "npm --prefix desktop run package"
   },
   "devDependencies": {
     "@vuepress/bundler-vite": "2.0.0-rc.30",
