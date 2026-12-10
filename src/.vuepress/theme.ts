@@ -185,15 +185,18 @@ export default hopeTheme({
 
     docsearch: {
       apiKey: "f1d18929d11103995bfbdf406605349a",
-      indexName: "pvzge",
+      indices: ["pvzge"],
       appId: "F8XF44AIE6",
     },
     components: {
-      components: ["Badge", "BiliBili", "VPCard", "VidStack"],
+      components: ["Badge", "VPCard"],
+    },
+    media: {
+      embeds: ["bilibili"],
     },
 
     icon: {
-      assets: ["https://cdn.bootcdn.net/ajax/libs/font-awesome/6.7.2/js/all.min.js", "fontawesome-with-brands"],
+      assets: "https://cdn.bootcdn.net/ajax/libs/font-awesome/6.7.2/js/all.min.js",
       type: "fontawesome"
     },
 

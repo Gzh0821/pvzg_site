@@ -1,7 +1,7 @@
 ---
 title: Guía de Gardenest
 icon: seedling
-order: 2
+order: 2.5
 pageInfo: false
 comment: false
 ---

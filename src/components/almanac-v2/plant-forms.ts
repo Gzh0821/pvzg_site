@@ -1,8 +1,8 @@
 import { mediumSunShroomProduce, poweredMoonflowerProduce, smallSunShroomProduce } from './plant-produce-effects';
 import { peaPodShots, seaShooterEffects } from './plant-pea-projectiles';
 import { shadowPeaEffects } from './shadow-pea-effects';
-import { poweredDuskLob } from './plant-lob-projectiles';
-import { darkMatter, gloomShroomEffects, redStingerShots } from './plant-effect-cues';
+import { dandelionBlow, poweredDuskLob } from './plant-lob-projectiles';
+import { darkMatter, gloomShroomEffects, redStingerShots, type EffectTrack } from './plant-effect-cues';
 import type { AnimatedPlant, PlantAction, PlantAnimationConfig } from './plant-animations';
 
 type Form = {
@@ -15,7 +15,7 @@ type Form = {
   powered?: boolean;
   heads?: number;
   jelly?: boolean;
-  effects?: PlantAnimationConfig['effects'];
+  effects?: Partial<Record<PlantAction | 'Form', EffectTrack>>;
   recoverAfter?: PlantAnimationConfig['recoverAfter'];
   actions?: Partial<Record<PlantAction, PlantAnimationConfig['actions'][PlantAction] | null>>;
 };
@@ -77,7 +77,8 @@ const forms: Partial<Record<AnimatedPlant, Form[]>> = {
   ],
   dandelion: [
     { ...normal, enter: 'Recover' },
-    { zh: '已吹散', en: 'Dispersed', afterAction: { Food: { index: 0 } }, idle: 'Idle_Blew', enter: 'Blow', actions: { Shoot: null, Water: null } },
+    { zh: '已吹散', en: 'Dispersed', afterAction: { Food: { index: 0 } }, idle: 'Idle_Blew', enter: 'Blow',
+      effects: { Form: dandelionBlow }, actions: { Shoot: null, Water: null } },
   ],
   coconutcannon: [
     { zh: '就绪', en: 'Ready', afterAction: { Shoot: cannonRest, Food: cannonRest }, enter: 'Wake' },

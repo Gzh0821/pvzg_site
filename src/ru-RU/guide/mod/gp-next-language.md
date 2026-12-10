@@ -3,7 +3,7 @@ title: Языковые пакеты
 icon: language
 pageInfo: false
 index: true
-order: 5
+order: 5.5
 ---
 
 Создайте `jsons/lang/lang.json` или `.json5` в пакете. Используйте ключи исходной языковой таблицы и укажите заменяемые языковые поля.

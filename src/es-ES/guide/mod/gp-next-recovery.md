@@ -3,7 +3,7 @@ title: Diagnóstico y recuperación
 icon: toolbox
 pageInfo: false
 index: true
-order: 8
+order: 8.5
 ---
 
 ## Diagnóstico

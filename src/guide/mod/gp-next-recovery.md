@@ -3,7 +3,7 @@ title: 诊断与启动恢复
 icon: toolbox
 pageInfo: false
 index: true
-order: 8
+order: 8.5
 ---
 
 ## 诊断

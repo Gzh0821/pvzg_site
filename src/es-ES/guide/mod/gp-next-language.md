@@ -3,7 +3,7 @@ title: Paquetes de idioma
 icon: language
 pageInfo: false
 index: true
-order: 5
+order: 5.5
 ---
 
 Crea `jsons/lang/lang.json` o `.json5` en un paquete. Usa las claves de la tabla original y los campos de idioma que quieras sustituir.

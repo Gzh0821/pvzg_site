@@ -278,12 +278,12 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     shieldPending = false;
     foodLightActive = false;
     for (const effect of foodEffects) effect.clear();
-    effects?.clear();
     selectForm(index);
     action = 'Form';
     onAction(action);
     pendingClips = form.enter ? [form.enter] : [];
     playNextClip();
+    effects?.play('Form', form.effects, hasFoodAppearance);
   }
 
   function endFoodLight() {

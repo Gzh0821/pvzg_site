@@ -3,7 +3,7 @@ title: ЧаВо
 icon: question
 pageInfo: false
 index: true
-order: 2
+order: 2.5
 ---
 
 ## Загрузка и обновление

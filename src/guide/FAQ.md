@@ -3,7 +3,7 @@ title: 常见问题FAQ
 icon: question
 pageInfo: false
 index: true
-order: 2
+order: 2.5
 ---
 
 <script setup>

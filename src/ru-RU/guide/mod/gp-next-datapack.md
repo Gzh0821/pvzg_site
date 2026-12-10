@@ -3,7 +3,7 @@ title: Файлы и pack.json
 icon: toolbox
 pageInfo: false
 index: true
-order: 4
+order: 4.5
 ---
 
 JSON-моду нужен `pack.json` в корне и патчи в `jsons/features/`, `jsons/objects/`, `jsons/levels/` или `jsons/lang/`.

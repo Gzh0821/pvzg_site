@@ -38,6 +38,7 @@ const getPageTitle = (entity, entityLabel) => entity.catalogRole === 'derived'
 
 const stripBuildOnlyFields = ({ imageExists: _imageExists, similarity: _similarity, ...entity }) => entity;
 
+/** @returns {import('vuepress/core').Plugin} */
 export const almanacPagesPlugin = () => (app) => ({
   name: 'pvzge-almanac-pages',
 

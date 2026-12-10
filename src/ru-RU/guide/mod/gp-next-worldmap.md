@@ -3,7 +3,7 @@ title: Карта
 icon: map-location-dot
 pageInfo: false
 index: true
-order: 6
+order: 6.5
 ---
 
 Включите скрипты в **Настройки → Экспериментальные функции → JS Modding**, установите и включите [World Map](https://nest.pvzge.com/projects/gp-extension-worldmap) и пакет карты, затем перезапустите игру. На вкладке **Расширения** можно посмотреть установленные расширения.

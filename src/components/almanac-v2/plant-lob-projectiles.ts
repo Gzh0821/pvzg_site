@@ -171,6 +171,19 @@ function liquidLob(bounds: PreviewBounds, isButter: boolean, food: boolean) {
 
 const seedFluff = { armature: 'shoot_throw', clip: 'Play', bone: 'hair_threw', x: 0, y: 0, scale: 1 };
 
+function dandelionSeed(bounds: PreviewBounds, frame: number, armature: string): EffectCue {
+  const distance = bounds.right + 100;
+  const lane = Math.floor(Math.random() * 3) - 1;
+  const { frames, laneFrames, laneOffset } = laneFlight(bounds.bottom - bounds.top, distance, lane, 2.2, 4.5);
+  return { ...seedFluff, frame, armature, clip: 'Idle', toX: distance, toY: laneOffset, laneFrames, frames, projectile: true };
+}
+
+export function dandelionBlow(bounds: PreviewBounds): EffectCue[] {
+  // Blow starts at frame 7. The 1.1-second countdown releases one seed per integer crossed.
+  const seeds = Array.from({ length: 12 }, (_, i) => dandelionSeed(bounds, 7 + i * 33 / 12, 'PrjSmall'));
+  return [...seeds, { ...seedFluff, frame: 52 }];
+}
+
 function dandelionRain(bounds: PreviewBounds): EffectCue[] {
   const cellWidth = (bounds.right - bounds.left) / 9;
   const heightScale = (bounds.bottom - bounds.top) / (5 * 80.77);
@@ -325,13 +338,7 @@ export const lobProjectiles = {
   slingpea: { Lob: (bounds: PreviewBounds) => slingVolley(bounds, false), Food: (bounds: PreviewBounds) => slingVolley(bounds, true) },
   hollyknight: { Shoot: (bounds: PreviewBounds) => hollyLeaves(bounds, false), Food: (bounds: PreviewBounds) => hollyLeaves(bounds, true) },
   dandelion: {
-    Shoot: (bounds: PreviewBounds) => {
-      const distance = bounds.right + 100;
-      const { frames, laneFrames, laneOffset } = laneFlight(bounds.bottom - bounds.top, distance,
-        Math.floor(Math.random() * 3) - 1, 2.2, 4.5);
-      return [{ ...seedFluff, frame: 30, armature: 'Prj0', clip: 'Idle', toX: distance, toY: laneOffset,
-        laneFrames, frames, projectile: true }, { ...seedFluff, frame: 31 }];
-    },
+    Shoot: (bounds: PreviewBounds) => [dandelionSeed(bounds, 30, 'Prj0'), { ...seedFluff, frame: 31 }],
     Food: dandelionRain,
   },
   sapfling: {

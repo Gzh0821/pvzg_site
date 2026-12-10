@@ -3,7 +3,7 @@ title: Diagnostics and startup recovery
 icon: toolbox
 pageInfo: false
 index: true
-order: 8
+order: 8.5
 ---
 
 ## Diagnostics

@@ -3,7 +3,7 @@ title: 工具、数据与日志
 icon: toolbox
 pageInfo: false
 index: true
-order: 6
+order: 6.5
 ---
 
 ## 工具

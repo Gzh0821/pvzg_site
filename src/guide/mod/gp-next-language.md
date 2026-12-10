@@ -3,7 +3,7 @@ title: 语言包
 icon: language
 pageInfo: false
 index: true
-order: 5
+order: 5.5
 ---
 
 在数据包中创建 `jsons/lang/lang.json` 或 `.json5`，以原始语言表中的文本节点为键，提供需要覆盖的语言字段。

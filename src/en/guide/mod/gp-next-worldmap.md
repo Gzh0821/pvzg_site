@@ -3,7 +3,7 @@ title: World Map
 icon: map-location-dot
 pageInfo: false
 index: true
-order: 6
+order: 6.5
 ---
 
 Enable scripts in **Settings → Experimental features → JS Modding**, install and enable [World Map](https://nest.pvzge.com/projects/gp-extension-worldmap) and the map pack, then restart the game. Open **Extensions** to view installed extensions.

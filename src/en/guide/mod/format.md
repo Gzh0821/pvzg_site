@@ -3,7 +3,7 @@ title: Types & Fields
 icon: file-invoice
 pageInfo: false
 index: true
-order: 4
+order: 4.5
 ---
 
 <script setup>

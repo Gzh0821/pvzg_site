@@ -4,6 +4,8 @@ icon: toolbox
 pageInfo: false
 index: true
 order: 0
+dir:
+  order: 6
 ---
 
 ## 玩家使用
