@@ -92,20 +92,6 @@
 
       <div v-if="activeOptions.length" class="download-option-grid">
         <a
-          v-if="activeOs === 'windows'"
-          class="download-option"
-          :href="beta.href"
-          download
-          @click="trackDownload(beta.href, 'windows', 'beta')"
-        >
-          <span class="download-option__icon"><VPIcon icon="download" /></span>
-          <span class="download-option__body">
-            <strong>{{ t('windowsBeta') }}</strong>
-            <small>{{ beta.version }}</small>
-          </span>
-          <span class="download-option__action">{{ t('download') }}</span>
-        </a>
-        <a
           v-for="option in activeOptions"
           :key="option.title + option.href"
           class="download-option"
@@ -123,6 +109,20 @@
             <small v-if="option.description">{{ option.description }}</small>
           </span>
           <span class="download-option__action">{{ option.action }}</span>
+        </a>
+        <a
+          v-if="activeOs === 'windows'"
+          class="download-option"
+          :href="beta.href"
+          download
+          @click="trackDownload(beta.href, 'windows', 'beta')"
+        >
+          <span class="download-option__icon"><VPIcon icon="download" /></span>
+          <span class="download-option__body">
+            <strong>{{ t('windowsBeta') }} <span class="download-beta-tag">BETA</span></strong>
+            <small>{{ beta.version }}</small>
+          </span>
+          <span class="download-option__action">{{ t('download') }}</span>
         </a>
       </div>
       <p v-else class="download-muted">{{ t('noOptions') }}</p>
@@ -765,6 +765,18 @@ function detectOs(): DetectedOs {
 .download-option__body strong,
 .download-option__body small {
   overflow-wrap: anywhere;
+}
+
+.download-beta-tag {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  border-radius: 0.35rem;
+  background: #ffcd70;
+  color: #432600;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  vertical-align: middle;
 }
 
 .download-option__action {
