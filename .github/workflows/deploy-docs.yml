@@ -5,17 +5,51 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  refresh-beta:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      revision: ${{ steps.refresh.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: refresh
+        name: 同步 Windows 测试版
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/refresh-windows-beta.mjs
+          snapshot=src/components/download-page/windows-beta.json
+          if git diff --quiet -- "$snapshot"; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$snapshot"
+          git commit -m 'Refresh Windows beta download'
+          git push origin HEAD:main
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
   deploy-gh-pages:
+    needs: refresh-beta
+    if: >-
+      ${{ !cancelled() && (github.event_name == 'push' || needs.refresh-beta.outputs.revision != '') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v3
         with:
+          ref: ${{ needs.refresh-beta.outputs.revision || github.sha }}
           fetch-depth: 0
           # 如果你文档需要 Git 子模块，取消注释下一行
           # submodules: true
