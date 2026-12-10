@@ -11,3 +11,5 @@ Shared almanac and tool inputs are refreshed from the verified 0.16.44 game payl
 Validation: 85 component tests passed, including decoder stress and save-editor fixtures; three new pool/local-lawn/roundtrip regressions passed. Almanac, board-object and wave-roundtrip checks passed. VuePress rendered 1,447 pages. Browser checks covered the Zaptail page and a sixth-row mold edit/export/reimport. The upstream missing child feature `summer_bug_armor4` remains reported by the almanac audit.
 
 Download metadata is unchanged; the independent desktop release uses its own GitHub repository.
+
+Deployment: source `3781c637b8` passed the existing Cloudflare Pages and GitHub Pages checks. Cloudflare deployment `1509de5f-83b3-4664-89d5-74b05f0fe37a` serves the production site. Live checks confirmed the Zaptail page and its image, and the 54-cell pool board at a 390px viewport without page overflow.
