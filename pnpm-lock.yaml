@@ -33,6 +33,9 @@ importers:
         specifier: ^11.4.27
         version: 11.4.27(vue@3.5.47)
     devDependencies:
+      '@fortawesome/fontawesome-free':
+        specifier: 6.7.2
+        version: 6.7.2
       '@vuepress/bundler-vite':
         specifier: 2.0.0-rc.32
         version: 2.0.0-rc.32(@types/node@26.6.11)(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1)
@@ -353,6 +356,10 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fortawesome/fontawesome-free@6.7.2':
+    resolution: {integrity: sha512-JUOtgFW6k9u4Y+xeIaEiLr3+cjoUPiAuLXoyKOJSia6Duzb7pq+A76P9ZdPDoAoxHdHzq6gE9/jKBGXlZT8FbA==}
+    engines: {node: '>=6'}
 
   '@iconify/types@2.0.0':
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
@@ -3356,6 +3363,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fortawesome/fontawesome-free@6.7.2': {}
 
   '@iconify/types@2.0.0': {}
 

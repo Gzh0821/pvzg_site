@@ -196,7 +196,8 @@ export default hopeTheme({
     },
 
     icon: {
-      assets: "https://cdn.bootcdn.net/ajax/libs/font-awesome/6.7.2/js/all.min.js",
+      // The client imports the Font Awesome stylesheet and fonts from the site bundle.
+      assets: [],
       type: "fontawesome"
     },
 
