@@ -13,7 +13,7 @@
             <span>{{ t('buildName') }}</span>
             <strong>{{ gameInfo.Name }}</strong>
           </div>
-          <div v-if="beta?.version" class="download-fact">
+          <div class="download-fact">
             <span>{{ t('latestBetaVersion') }}</span>
             <strong>{{ beta.version }}</strong>
           </div>
@@ -92,7 +92,7 @@
 
       <div v-if="activeOptions.length" class="download-option-grid">
         <a
-          v-if="activeOs === 'windows' && beta?.href"
+          v-if="activeOs === 'windows'"
           class="download-option"
           :href="beta.href"
           download
@@ -126,8 +126,6 @@
         </a>
       </div>
       <p v-else class="download-muted">{{ t('noOptions') }}</p>
-
-      <p v-if="activeOs === 'windows' && betaUnavailable" class="download-muted">{{ t('betaUnavailable') }}</p>
 
       <div v-if="activeOs === 'mac'" class="download-note download-note--warning">
         <strong>{{ t('macNoticeTitle') }}</strong>
@@ -170,6 +168,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { trackEvent } from '../analytics';
+import beta from './windows-beta.json';
 
 type LocaleKey = 'zh' | 'en' | 'es' | 'ru';
 type OsKey = 'windows' | 'mac' | 'linux';
@@ -226,8 +225,6 @@ const nestProjects = {
   linux: { name: 'PvZ2 Gardendless Linux Edition', href: 'https://nest.pvzge.com/projects/prj_d1e16a2b-4291-4044-89da-38a9ac90d6d5' }
 };
 
-const beta = ref<{ version: string; href?: string } | null>(null);
-const betaUnavailable = ref(false);
 const gameInfo = ref<GameInfo | null>(null);
 const loading = ref(true);
 const error = ref('');
@@ -411,7 +408,6 @@ onMounted(() => {
   }
 
   void loadDownloadInfo();
-  void loadWindowsBeta();
 });
 
 function localDownloadHref(os: OsKey) {
@@ -469,37 +465,6 @@ function trackDownload(href: string, os: DetectedOs, source: 'quick' | 'option' 
     download_provider: provider,
     site_locale: localeKey.value
   });
-}
-
-type GitHubRelease = {
-  draft: boolean;
-  prerelease: boolean;
-  tag_name: string;
-  assets: { name: string; state: string; browser_download_url: string }[];
-};
-
-async function loadWindowsBeta() {
-  const releasesUrl = 'https://api.github.com/repos/NanGarden31415926/PvZ2-Gardendless-GitHubLevels/releases';
-  try {
-    for (let page = 1; ; page++) {
-      const response = await fetch(`${releasesUrl}?per_page=30&page=${page}`);
-      if (!response.ok) break;
-
-      const releases: GitHubRelease[] = await response.json();
-      const latest = releases.find(release => release.prerelease && !release.draft);
-      if (latest) {
-        const installer = latest.assets.find(asset =>
-          asset.state === 'uploaded' && /^PvZ2_GE[ .]Setup[ .].*\.exe$/i.test(asset.name)
-        );
-        beta.value = { version: latest.tag_name, href: installer?.browser_download_url };
-        break;
-      }
-      if (releases.length < 30) break;
-    }
-  } catch {
-    // The GitHub API can be unreachable while the other downloads are available.
-  }
-  betaUnavailable.value = !beta.value?.href;
 }
 
 async function loadDownloadInfo() {
