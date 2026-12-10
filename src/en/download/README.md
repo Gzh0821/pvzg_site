@@ -21,9 +21,13 @@ onMounted(() => {
 </script>
 
 > [!important]
-> For FAQs related to downloading and playing, please see [here](../guide/FAQ.md), and for system requirements and recommended configurations, please see [here](../guide/requirement.md)
+> The official tauri build (created via Tauri, including F9 gp-next) **may** be discontinued in the future, with download access potentially being removed. If necessary, please consider migrating to the community-provided solutions available on Nest:
 >
-> The website version and QQ group/Chinese netdisk version of this game use different packaging methods, and the archive files will not be automatically inherited.
+> - [GP Next LeoRemake (GPNL)](https://nest.pvzge.com/projects/gp-next-l)
+> - [GP-Next/GPN for Windows (Electron)](https://nest.pvzge.com/projects/gp-next-w)
+> - [PvZ2 Gardendless Linux Edition](https://nest.pvzge.com/projects/prj_d1e16a2b-4291-4044-89da-38a9ac90d6d5)
+>
+> For FAQs related to downloading and playing, please see [here](../guide/FAQ.md), and for system requirements and recommended configurations, please see [here](../guide/requirement.md)
 >
 > You can also visit [Nest (Gardenest)](https://nest.pvzge.com/) to download third-party builds for other platforms, modified versions, levels, mods, and other community resources.
 

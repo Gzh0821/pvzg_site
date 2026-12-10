@@ -5,17 +5,17 @@
         <h2 id="download-panel-title">{{ t('title') }}</h2>
 
         <div class="download-facts" :aria-label="t('releaseInfo')">
-          <div v-if="gameInfo?.Version" class="download-fact">
-            <span>{{ t('version') }}</span>
+          <div v-if="gameInfo?.Version && !gameInfo.IsBeta" class="download-fact">
+            <span>{{ t('stableVersion') }}</span>
             <strong>{{ gameInfo.Version }}</strong>
           </div>
           <div v-if="gameInfo?.Name" class="download-fact">
             <span>{{ t('buildName') }}</span>
             <strong>{{ gameInfo.Name }}</strong>
           </div>
-          <div v-if="gpNextInfo?.version" class="download-fact">
-            <span>{{ t('gpNext') }}</span>
-            <strong>{{ gpNextInfo.version }}</strong>
+          <div v-if="beta?.version" class="download-fact">
+            <span>{{ t('latestBetaVersion') }}</span>
+            <strong>{{ beta.version }}</strong>
           </div>
         </div>
       </div>
@@ -56,98 +56,112 @@
       <span>{{ error }}</span>
     </div>
 
-    <template v-else>
-      <section class="download-changelog" :aria-labelledby="changelogHeadingId">
-        <div class="download-section-head">
-          <h3 :id="changelogHeadingId">{{ t('changelog') }}</h3>
-        </div>
-        <ul v-if="changes.length">
-          <li v-for="item in changes" :key="item">{{ item }}</li>
-        </ul>
-        <p v-else class="download-muted">{{ t('noChangelog') }}</p>
-      </section>
-
-      <nav id="download-options" class="download-os-switch" :aria-label="t('choosePlatform')">
-        <button
-          v-for="os in osTabs"
-          :key="os.key"
-          class="download-os-tab"
-          :class="{ 'download-os-tab--active': activeOs === os.key }"
-          type="button"
-          :aria-pressed="activeOs === os.key"
-          @click="activeOs = os.key"
-        >
-          <VPIcon :icon="os.icon" />
-          <span>
-            <strong>{{ os.label }}</strong>
-          </span>
-        </button>
-      </nav>
-
-      <section class="download-platform" :aria-labelledby="platformHeadingId">
-        <div class="download-section-head">
-          <h3 :id="platformHeadingId">{{ activePlatformTitle }}</h3>
-        </div>
-
-        <p v-if="activeOs === 'windows'" class="download-muted">{{ t('windowsNotice') }}</p>
-
-        <div v-if="activeOptions.length" class="download-option-grid">
-          <a
-            v-for="option in activeOptions"
-            :key="option.title + option.href"
-            class="download-option"
-            :class="{ 'download-option--recommended': option.recommended }"
-            :href="option.href"
-            target="_blank"
-            rel="noopener noreferrer"
-            @click="trackDownload(option.href, activeOs, 'option')"
-          >
-            <span class="download-option__icon">
-              <VPIcon :icon="option.icon" />
-            </span>
-            <span class="download-option__body">
-              <strong>{{ option.title }}</strong>
-              <small v-if="option.description">{{ option.description }}</small>
-            </span>
-            <span class="download-option__action">{{ option.action }}</span>
-          </a>
-        </div>
-        <p v-else class="download-muted">{{ t('noOptions') }}</p>
-
-        <div v-if="activeOs === 'mac'" class="download-note download-note--warning">
-          <strong>{{ t('macNoticeTitle') }}</strong>
-          <p>{{ t('macNotice') }}</p>
-          <ol>
-            <li>{{ t('macStepType') }} <code>sudo xattr -r -d com.apple.quarantine </code></li>
-            <li>{{ t('macStepDrag') }}</li>
-            <li>{{ t('macStepRun') }}</li>
-          </ol>
-          <p>{{ t('macSecurity') }}</p>
-        </div>
-
-        <div v-if="activeOs === 'linux'" class="download-note">
-          <strong>{{ t('linuxNoticeTitle') }}</strong>
-          <p>{{ t('linuxNotice') }}</p>
-        </div>
-      </section>
-
-      <section v-if="gameInfo?.Hash?.MD5 || gameInfo?.Hash?.SHA256" class="download-hash" :aria-label="t('hashes')">
-        <div v-if="gameInfo?.Hash?.MD5">
-          <span>MD5</span>
-          <code>{{ gameInfo.Hash.MD5 }}</code>
-        </div>
-        <div v-if="gameInfo?.Hash?.SHA256">
-          <span>SHA256</span>
-          <code>{{ gameInfo.Hash.SHA256 }}</code>
-        </div>
-      </section>
-
-      <div class="download-history">
-        <VPIcon icon="clock-rotate-left" />
-        <span>{{ t('historyText') }}</span>
-        <a :href="historyLink.href" target="_blank" rel="noopener noreferrer">{{ historyLink.label }}</a>
+    <section v-else class="download-changelog" :aria-labelledby="changelogHeadingId">
+      <div class="download-section-head">
+        <h3 :id="changelogHeadingId">{{ t('changelog') }}</h3>
       </div>
-    </template>
+      <ul v-if="changes.length">
+        <li v-for="item in changes" :key="item">{{ item }}</li>
+      </ul>
+      <p v-else class="download-muted">{{ t('noChangelog') }}</p>
+    </section>
+
+    <nav id="download-options" class="download-os-switch" :aria-label="t('choosePlatform')">
+      <button
+        v-for="os in osTabs"
+        :key="os.key"
+        class="download-os-tab"
+        :class="{ 'download-os-tab--active': activeOs === os.key }"
+        type="button"
+        :aria-pressed="activeOs === os.key"
+        @click="activeOs = os.key"
+      >
+        <VPIcon :icon="os.icon" />
+        <span>
+          <strong>{{ os.label }}</strong>
+        </span>
+      </button>
+    </nav>
+
+    <section class="download-platform" :aria-labelledby="platformHeadingId">
+      <div class="download-section-head">
+        <h3 :id="platformHeadingId">{{ activePlatformTitle }}</h3>
+      </div>
+
+      <p v-if="activeOs === 'windows'" class="download-muted">{{ t('windowsNotice') }}</p>
+
+      <div v-if="activeOptions.length" class="download-option-grid">
+        <a
+          v-if="activeOs === 'windows' && beta?.href"
+          class="download-option"
+          :href="beta.href"
+          download
+          @click="trackDownload(beta.href, 'windows', 'beta')"
+        >
+          <span class="download-option__icon"><VPIcon icon="download" /></span>
+          <span class="download-option__body">
+            <strong>{{ t('windowsBeta') }}</strong>
+            <small>{{ beta.version }}</small>
+          </span>
+          <span class="download-option__action">{{ t('download') }}</span>
+        </a>
+        <a
+          v-for="option in activeOptions"
+          :key="option.title + option.href"
+          class="download-option"
+          :class="{ 'download-option--recommended': option.recommended }"
+          :href="option.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          @click="trackDownload(option.href, activeOs, 'option')"
+        >
+          <span class="download-option__icon">
+            <VPIcon :icon="option.icon" />
+          </span>
+          <span class="download-option__body">
+            <strong>{{ option.title }}</strong>
+            <small v-if="option.description">{{ option.description }}</small>
+          </span>
+          <span class="download-option__action">{{ option.action }}</span>
+        </a>
+      </div>
+      <p v-else class="download-muted">{{ t('noOptions') }}</p>
+
+      <p v-if="activeOs === 'windows' && betaUnavailable" class="download-muted">{{ t('betaUnavailable') }}</p>
+
+      <div v-if="activeOs === 'mac'" class="download-note download-note--warning">
+        <strong>{{ t('macNoticeTitle') }}</strong>
+        <p>{{ t('macNotice') }}</p>
+        <ol>
+          <li>{{ t('macStepType') }} <code>sudo xattr -r -d com.apple.quarantine </code></li>
+          <li>{{ t('macStepDrag') }}</li>
+          <li>{{ t('macStepRun') }}</li>
+        </ol>
+        <p>{{ t('macSecurity') }}</p>
+      </div>
+
+      <div v-if="activeOs === 'linux'" class="download-note">
+        <strong>{{ t('linuxNoticeTitle') }}</strong>
+        <p>{{ t('linuxNotice') }}</p>
+      </div>
+    </section>
+
+    <section v-if="gameInfo?.Hash?.MD5 || gameInfo?.Hash?.SHA256" class="download-hash" :aria-label="t('hashes')">
+      <div v-if="gameInfo?.Hash?.MD5">
+        <span>MD5</span>
+        <code>{{ gameInfo.Hash.MD5 }}</code>
+      </div>
+      <div v-if="gameInfo?.Hash?.SHA256">
+        <span>SHA256</span>
+        <code>{{ gameInfo.Hash.SHA256 }}</code>
+      </div>
+    </section>
+
+    <div class="download-history">
+      <VPIcon icon="clock-rotate-left" />
+      <span>{{ t('historyText') }}</span>
+      <a :href="historyLink.href" target="_blank" rel="noopener noreferrer">{{ historyLink.label }}</a>
+    </div>
   </section>
 </template>
 
@@ -174,6 +188,7 @@ type ProviderLinks = {
 type GameInfo = {
   Name?: string;
   Version?: string;
+  IsBeta?: boolean;
   NewFeatures?: string[];
   EnNewFeatures?: string[];
   Hash?: {
@@ -185,10 +200,6 @@ type GameInfo = {
     Storage?: string;
     StorageLite?: string;
   };
-};
-
-type GpNextInfo = {
-  version?: string;
 };
 
 type DownloadOption = {
@@ -210,8 +221,14 @@ const messages = Object.fromEntries(
     .filter(([locale]) => locale)
 ) as Record<LocaleKey, Record<string, string>>;
 
+const nestProjects = {
+  leo: { name: 'GP Next LeoRemake (GPNL)', href: 'https://nest.pvzge.com/projects/gp-next-l' },
+  linux: { name: 'PvZ2 Gardendless Linux Edition', href: 'https://nest.pvzge.com/projects/prj_d1e16a2b-4291-4044-89da-38a9ac90d6d5' }
+};
+
+const beta = ref<{ version: string; href?: string } | null>(null);
+const betaUnavailable = ref(false);
 const gameInfo = ref<GameInfo | null>(null);
-const gpNextInfo = ref<GpNextInfo | null>(null);
 const loading = ref(true);
 const error = ref('');
 const detectedOs = ref<DetectedOs>('unknown');
@@ -271,13 +288,19 @@ const changes = computed(() => {
 });
 
 const activeOptions = computed<DownloadOption[]>(() => {
-  if (!gameInfo.value) {
-    return [];
-  }
+  const project = activeOs.value === 'linux' ? nestProjects.linux : nestProjects.leo;
+  const community = {
+    title: t('communityBuild'),
+    description: project.name,
+    action: t('openNest'),
+    href: project.href,
+    icon: 'download'
+  };
 
   if (activeOs.value === 'mac') {
-    const links = gameInfo.value.MacOSDownload || {};
+    const links = gameInfo.value?.MacOSDownload || {};
     return compact([
+      community,
       optionFromHref({
         title: t('standardTitle'),
         description: t('standardDescription'),
@@ -296,7 +319,7 @@ const activeOptions = computed<DownloadOption[]>(() => {
       optionFromHref({
         title: t('githubTitle'),
         action: t('open'),
-        href: gameInfo.value.Download?.Github,
+        href: gameInfo.value?.Download?.Github,
         icon: 'brands:github'
       })
     ]);
@@ -304,6 +327,7 @@ const activeOptions = computed<DownloadOption[]>(() => {
 
   if (activeOs.value === 'linux') {
     return [
+      community,
       {
         title: t('dockerTitle'),
         description: t('dockerDescription'),
@@ -315,8 +339,9 @@ const activeOptions = computed<DownloadOption[]>(() => {
     ];
   }
 
-  const links = gameInfo.value.Download || {};
+  const links = gameInfo.value?.Download || {};
   return compact([
+    community,
     optionFromHref({
       title: t('standardTitle'),
       description: t('standardDescription'),
@@ -386,6 +411,7 @@ onMounted(() => {
   }
 
   void loadDownloadInfo();
+  void loadWindowsBeta();
 });
 
 function localDownloadHref(os: OsKey) {
@@ -429,7 +455,7 @@ function compact<T>(items: Array<T | null | undefined>): T[] {
   return items.filter(Boolean) as T[];
 }
 
-function trackDownload(href: string, os: DetectedOs, source: 'quick' | 'option') {
+function trackDownload(href: string, os: DetectedOs, source: 'quick' | 'option' | 'beta') {
   let provider = 'unknown';
   try {
     provider = new URL(href, window.location.href).hostname.replace(/^www\./, '');
@@ -445,23 +471,48 @@ function trackDownload(href: string, os: DetectedOs, source: 'quick' | 'option')
   });
 }
 
+type GitHubRelease = {
+  draft: boolean;
+  prerelease: boolean;
+  tag_name: string;
+  assets: { name: string; state: string; browser_download_url: string }[];
+};
+
+async function loadWindowsBeta() {
+  const releasesUrl = 'https://api.github.com/repos/NanGarden31415926/PvZ2-Gardendless-GitHubLevels/releases';
+  try {
+    for (let page = 1; ; page++) {
+      const response = await fetch(`${releasesUrl}?per_page=30&page=${page}`);
+      if (!response.ok) break;
+
+      const releases: GitHubRelease[] = await response.json();
+      const latest = releases.find(release => release.prerelease && !release.draft);
+      if (latest) {
+        const installer = latest.assets.find(asset =>
+          asset.state === 'uploaded' && /^PvZ2_GE[ .]Setup[ .].*\.exe$/i.test(asset.name)
+        );
+        beta.value = { version: latest.tag_name, href: installer?.browser_download_url };
+        break;
+      }
+      if (releases.length < 30) break;
+    }
+  } catch {
+    // The GitHub API can be unreachable while the other downloads are available.
+  }
+  betaUnavailable.value = !beta.value?.href;
+}
+
 async function loadDownloadInfo() {
   loading.value = true;
   error.value = '';
   try {
-    const [gameInfoResponse, gpNextInfoResponse] = await Promise.all([
-      fetch('/jsons/gameinfo.json'),
-      fetch('/jsons/gp-next-info.json')
-    ]);
+    const gameInfoResponse = await fetch('/jsons/gameinfo.json');
 
     if (!gameInfoResponse.ok) {
       throw new Error(`gameinfo.json ${gameInfoResponse.status}`);
     }
 
     gameInfo.value = await gameInfoResponse.json();
-    if (gpNextInfoResponse.ok) {
-      gpNextInfo.value = await gpNextInfoResponse.json();
-    }
   } catch (err) {
     error.value = err instanceof Error ? err.message : String(err);
   } finally {

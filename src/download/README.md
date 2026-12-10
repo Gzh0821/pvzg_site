@@ -21,9 +21,13 @@ onMounted(() => {
 </script>
 
 > [!important]
-> 下载游玩时的相关问题 FAQ 请查看[这里](../guide/FAQ.md)，系统要求和推荐配置请查看[这里](../guide/requirement.md)
+> 官方 Tauri 构建（含 F9 GP-Next）未来**可能**停止维护，下载入口也可能移除。如有需要，请考虑迁移到 Nest 上的社区项目：
 >
-> 本游戏的官网版本与 QQ 群/国内网盘版本使用了不同的打包方式，存档不会自动继承。
+> - [GP Next LeoRemake (GPNL)](https://nest.pvzge.com/projects/gp-next-l)
+> - [GP-Next/GPN for Windows (Electron)](https://nest.pvzge.com/projects/gp-next-w)
+> - [PvZ2 Gardendless Linux Edition](https://nest.pvzge.com/projects/prj_d1e16a2b-4291-4044-89da-38a9ac90d6d5)
+>
+> 下载游玩时的相关问题 FAQ 请查看[这里](../guide/FAQ.md)，系统要求和推荐配置请查看[这里](../guide/requirement.md)
 >
 > 您也可以前往 [Nest 创意苗圃](https://nest.pvzge.com/) 下载第三方构建的其他平台版本、修改版、关卡、模组等社区资源。
 
