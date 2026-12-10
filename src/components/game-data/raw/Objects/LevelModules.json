@@ -52,7 +52,7 @@
 					},
 					"CausticProps": {
 						"Scale": 0.6,
-						"RGBSplit": 0.00001,
+						"RGBSplit": 1e-05,
 						"Depth": 1,
 						"Strength": 0.07,
 						"Speed": 0.1,
@@ -137,6 +137,66 @@
 			"objdata": {
 				"LawnBaseOn": "TutorialStage",
 				"Properties": "RTID(FrontLawnStage@LawnProps)"
+			}
+		},
+		{
+			"objclass": "LawnType",
+			"aliases": [
+				"PoolStage"
+			],
+			"objdata": {
+				"LawnBaseOn": "PoolStage",
+				"Properties": "RTID(PoolStage@LawnProps)"
+			}
+		},
+		{
+			"objclass": "LawnType",
+			"aliases": [
+				"PoolWateryStage"
+			],
+			"objdata": {
+				"LawnBaseOn": "PoolWateryStage",
+				"Properties": "RTID(PoolStage@LawnProps)"
+			}
+		},
+		{
+			"objclass": "LawnType",
+			"aliases": [
+				"PoolWideStage"
+			],
+			"objdata": {
+				"LawnBaseOn": "PoolWideStage",
+				"Properties": "RTID(PoolStage@LawnProps)"
+			}
+		},
+		{
+			"objclass": "LawnType",
+			"aliases": [
+				"PoolNightStage"
+			],
+			"objdata": {
+				"LawnBaseOn": "PoolNightStage",
+				"Properties": "RTID(PoolNightStage@LawnProps)"
+			}
+		},
+		{
+			"objclass": "LawnType",
+			"aliases": [
+				"PoolNightWateryStage"
+			],
+			"objdata": {
+				"LawnBaseOn": "PoolNightWateryStage",
+				"Properties": "RTID(PoolNightStage@LawnProps)"
+			}
+		},
+		{
+			"objclass": "LawnType",
+			"aliases": [
+				"PoolNightWideStage"
+			],
+			"objdata": {
+				"LawnBaseOn": "PoolNightWideStage",
+				"Properties": "RTID(PoolNightStage@LawnProps)"
 			}
 		},
 		{
@@ -587,6 +647,16 @@
 			"objdata": {
 				"LawnBaseOn": "PersuitStage",
 				"Properties": "RTID(PersuitStage@LawnProps)"
+			}
+		},
+		{
+			"objclass": "LawnType",
+			"aliases": [
+				"PvPStage"
+			],
+			"objdata": {
+				"LawnBaseOn": "PvPStage",
+				"Properties": "RTID(FrontLawnStage@LawnProps)"
 			}
 		},
 		{

@@ -55,7 +55,7 @@ export const STAR_OBJECTIVE_KINDS = Object.keys(STAR_DEFINITIONS);
 function normalizeSquare(square) {
   const col = Number(square?.GridX);
   const row = Number(square?.GridY);
-  if (!Number.isInteger(col) || !Number.isInteger(row) || col < 0 || col > 8 || row < 0 || row > 4) return null;
+  if (!Number.isInteger(col) || !Number.isInteger(row) || col < 0 || col > 8 || row < 0) return null;
   return { GridX: col, GridY: row };
 }
 
@@ -69,7 +69,7 @@ function addSquares(target, squares) {
 function squaresFromMatrix(matrix) {
   if (!Array.isArray(matrix)) return [];
   const result = [];
-  matrix.slice(0, 5).forEach((row, rowIndex) => {
+  matrix.forEach((row, rowIndex) => {
     String(row || '')
       .slice(0, 9)
       .split('')

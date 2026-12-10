@@ -29,6 +29,7 @@ export default defineComponent({
   props: {
     system: { type: Object as PropType<any>, required: true },
     expertMode: Boolean,
+    rowCount: { type: Number, default: 5 },
     tool: { type: String, required: true },
     selectedId: { type: String, default: '' },
     powerGroup: { type: String, default: 'alpha' },
@@ -114,11 +115,11 @@ export default defineComponent({
                       rail.Column = value;
                       markBoardRuleEdited(rule);
                     }),
-                    renderBoardCoordinateField(t('boardRuleRowStart'), rail.RowStart, 4, (value) => {
+                    renderBoardCoordinateField(t('boardRuleRowStart'), rail.RowStart, props.rowCount - 1, (value) => {
                       rail.RowStart = value;
                       markBoardRuleEdited(rule);
                     }),
-                    renderBoardCoordinateField(t('boardRuleRowEnd'), rail.RowEnd, 4, (value) => {
+                    renderBoardCoordinateField(t('boardRuleRowEnd'), rail.RowEnd, props.rowCount - 1, (value) => {
                       rail.RowEnd = value;
                       markBoardRuleEdited(rule);
                     }),
@@ -146,7 +147,7 @@ export default defineComponent({
                       cart.Column = value;
                       markBoardRuleEdited(rule);
                     }),
-                    renderBoardCoordinateField(t('rowShort'), cart.Row, 4, (value) => {
+                    renderBoardCoordinateField(t('rowShort'), cart.Row, props.rowCount - 1, (value) => {
                       cart.Row = value;
                       markBoardRuleEdited(rule);
                     }),
@@ -190,7 +191,7 @@ export default defineComponent({
         h(
           'div',
           { class: 'plank-row-toggles', role: 'group', 'aria-label': t('boardRulePlankRows') },
-          Array.from({ length: 5 }, (_, row) =>
+          Array.from({ length: props.rowCount }, (_, row) =>
             h(
               'button',
               {

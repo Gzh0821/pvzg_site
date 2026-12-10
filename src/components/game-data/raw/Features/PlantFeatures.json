@@ -5917,6 +5917,153 @@
 				"Disabled": "HeadbutterLettuce",
 				"Plant": "HeadbutterLettuce"
 			}
+		},
+		{
+			"ID": 236,
+			"_CARDSPRITENAME": "lightningreedbaby",
+			"CODENAME": "lightningreedbaby",
+			"COSTUME": 3,
+			"OBTAINWORLD": "market",
+			"BOOST": 2,
+			"ALMANAC": "RTID(lightningreedbaby@PlantAlmanac)",
+			"PROPS": "RTID(lightningreedbaby@PlantProps)",
+			"NAME": {
+				"en": "Zaptail",
+				"zh": "电尾草"
+			},
+			"TAGS": [
+				"plant"
+			],
+			"OFFSETPOOL": [
+				{
+					"x": 0,
+					"y": -0.1
+				},
+				{
+					"x": -0.35,
+					"y": -1e-05
+				},
+				{
+					"x": 0.35,
+					"y": -1e-05
+				},
+				{
+					"x": 0.25,
+					"y": 0.25
+				},
+				{
+					"x": -0.25,
+					"y": 0.25
+				}
+			],
+			"ZENGARDEN": {
+				"PlantPlace": "dirt"
+			},
+			"RES": {
+				"Disabled": "LightningReedBaby",
+				"Plant": "LightningReedBaby"
+			}
+		},
+		{
+			"ID": 237,
+			"_CARDSPRITENAME": "brainflower",
+			"CODENAME": "brainflower",
+			"COSTUME": 0,
+			"OBTAINWORLD": "",
+			"BOOST": 0,
+			"ALMANAC": "RTID(empty@PlantAlmanac)",
+			"PROPS": "RTID(brainflower@PlantProps)",
+			"NAME": {
+				"en": "Brain Sunflower",
+				"zh": "大脑向日葵"
+			},
+			"TAGS": [
+				"plant",
+				"sunProducer"
+			],
+			"ZENGARDEN": {
+				"PlantPlace": "none"
+			},
+			"RES": {
+				"Disabled": "Brainflower",
+				"Plant": "Brainflower"
+			}
+		},
+		{
+			"ID": 238,
+			"_CARDSPRITENAME": "twinbrainflower",
+			"CODENAME": "twinbrainflower",
+			"COSTUME": 0,
+			"OBTAINWORLD": "",
+			"BOOST": 0,
+			"ALMANAC": "RTID(empty@PlantAlmanac)",
+			"PROPS": "RTID(twinbrainflower@PlantProps)",
+			"NAME": {
+				"en": "Brain Twin Sunflower",
+				"zh": "大脑双胞向日葵"
+			},
+			"TAGS": [
+				"plant",
+				"sunProducer"
+			],
+			"ZENGARDEN": {
+				"PlantPlace": "none"
+			},
+			"RES": {
+				"Disabled": "BrainflowerTwin",
+				"Plant": "BrainflowerTwin"
+			}
+		},
+		{
+			"ID": 239,
+			"_CARDSPRITENAME": "brainbean",
+			"CODENAME": "brainbean",
+			"OBTAINWORLD": "",
+			"BOOST": 0,
+			"COSTUME": 0,
+			"ALMANAC": "RTID(empty@PlantAlmanac)",
+			"PROPS": "RTID(sunbean@PlantProps)",
+			"NAME": {
+				"en": "Brain Bean",
+				"zh": "大脑豆"
+			},
+			"TAGS": [
+				"plant",
+				"sunProducer",
+				"losingPlant"
+			],
+			"ZENGARDEN": {
+				"PlantPlace": "dirt"
+			},
+			"RES": {
+				"Disabled": "BrainBean",
+				"Plant": "BrainBean"
+			}
+		},
+		{
+			"ID": 240,
+			"_CARDSPRITENAME": "primalbrainflower",
+			"CODENAME": "primalbrainflower",
+			"COSTUME": 0,
+			"OBTAINWORLD": "",
+			"BOOST": 0,
+			"ALMANAC": "RTID(empty@PlantAlmanac)",
+			"PROPS": "RTID(primalbrainflower@PlantProps)",
+			"NAME": {
+				"en": "Brain Primal Sunflower",
+				"zh": "大脑原始向日葵"
+			},
+			"TAGS": [
+				"plant",
+				"sunProducer"
+			],
+			"ZENGARDEN": {
+				"PlantPlace": "none"
+			},
+			"RES": {
+				"Disabled": "PrimalBrainflower",
+				"Plant": "PrimalBrainflower"
+			}
 		}
 	],
 	"SEEDCHOOSERDEFAULTORDER": [
@@ -5949,6 +6096,7 @@
 		"splitpea",
 		"chilibean",
 		"lightningreed",
+		"lightningreedbaby",
 		"tallnut",
 		"jalapeno",
 		"chillypepper",
@@ -6147,6 +6295,7 @@
 		"splitpea",
 		"chilibean",
 		"lightningreed",
+		"lightningreedbaby",
 		"tallnut",
 		"peapod",
 		"melonpult",

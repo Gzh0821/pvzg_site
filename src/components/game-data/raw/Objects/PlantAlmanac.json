@@ -3595,6 +3595,74 @@
 		{
 			"objclass": "PlantAlmanacProperties",
 			"aliases": [
+				"lightningreedbaby"
+			],
+			"objdata": {
+				"Elements": [
+					{
+						"TYPE": "SUNCOST"
+					},
+					{
+						"TYPE": "RECHARGE"
+					},
+					{
+						"TYPE": "TOUGHNESS"
+					},
+					{
+						"TYPE": "DAMAGE",
+						"VALUE": 5
+					},
+					{
+						"TYPE": "RANGE",
+						"SORT": {
+							"en": "Multi-hit",
+							"zh": "多个目标"
+						}
+					},
+					{
+						"TYPE": "SPECIAL",
+						"SORT": {
+							"en": "Zombies Zapped",
+							"zh": "电击僵尸"
+						}
+					},
+					{
+						"TYPE": "FAMILY"
+					}
+				],
+				"Introduction": {
+					"en": "Zaptails zaps several zombies and can be planted together.",
+					"zh": "电尾草电击几个僵尸，能被种在一起。"
+				},
+				"Special": [
+					{
+						"NAME": {
+							"en": "Special",
+							"zh": "特点"
+						},
+						"DESCRIPTION": {
+							"en": "can be planted 5 times in a square",
+							"zh": "可以在一格内最多种植 5 株"
+						}
+					}
+				],
+				"Chat": {
+					"en": "Zaptail may be the culprit behind the static noise in Lightning Reed's broadcast.",
+					"zh": "电尾草也许是导致闪电芦苇广播里有沙沙声的罪魁祸首。"
+				},
+				"BriefIntroduction": {
+					"en": "Zaps several enemies and can be planted 5 times in a square",
+					"zh": "电击连续的几个敌人，可以种植在一起"
+				},
+				"DisplayOffset": {
+					"x": 0,
+					"y": 0
+				}
+			}
+		},
+		{
+			"objclass": "PlantAlmanacProperties",
+			"aliases": [
 				"witchhazel"
 			],
 			"objdata": {

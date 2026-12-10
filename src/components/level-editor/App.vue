@@ -150,7 +150,7 @@
       </a-modal>
       <a-drawer v-model:open="specialModeEditorOpen" :title="t(`specialKind_${specialModeState.kind}`)" placement="right"
         :mask="false" width="min(640px, 96vw)" root-class-name="level-editor-drawer-root">
-        <SpecialModePanel v-if="specialModeEditorOpen" :bindings="specialBindings" :objects="draft.unsupportedRawObjects"
+        <SpecialModePanel :row-count="getStageRows(draft)" v-if="specialModeEditorOpen" :bindings="specialBindings" :objects="draft.unsupportedRawObjects"
           :options="specialModeOptions" :state="specialModeState" :plant-options="plantOptions" :zombie-options="zombieOptions"
           :translate="t" @localize="localizeSpecial" @remove="removeSpecialMode" />
       </a-drawer>
@@ -231,6 +231,7 @@ const {
 
 import EndlessSettingsPanel from './endless-settings-panel';
 import SpecialModePanel from './special-mode-panel';
+import { getStageRows } from './board-layout.mjs';
 import ObjectivesPanel from './objectives-panel';
 import { defineAsyncComponent } from 'vue';
 const NarrativePanel = defineAsyncComponent(() => import('./narrative-panel'));

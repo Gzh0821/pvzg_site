@@ -120,7 +120,7 @@
 .level-editor-shell .board-header { align-items: start; gap: 16px; }
 .level-editor-shell .board-tool-strip { gap: 4px; margin: 20px 0; }
 .level-editor-shell .board-coordinate-frame { min-width: 428px; }
-.level-editor-shell .lawn-grid { min-width: 0; grid-template-columns: repeat(9, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 0; padding: 0; border: 1px solid var(--editor-border); border-radius: 7px; background: transparent; overflow: hidden; }
+.level-editor-shell .lawn-grid { min-width: 0; grid-template-columns: repeat(9, minmax(0, 1fr)); grid-template-rows: repeat(var(--board-rows, 5), minmax(0, 1fr)); gap: 0; padding: 0; border: 1px solid var(--editor-border); border-radius: 7px; background: transparent; overflow: hidden; }
 .level-editor-shell .lawn-cell, .level-editor-shell .lawn-cell:nth-child(odd) { background: transparent; border: 0; border-inline-end: 1px solid var(--editor-border); border-bottom: 1px solid var(--editor-border); border-radius: 0; color: var(--editor-text); }
 .level-editor-shell .lawn-cell:nth-child(9n) { border-inline-end: 0; }
 .level-editor-shell .lawn-cell:nth-child(n+37) { border-bottom: 0; }
@@ -172,7 +172,7 @@
 .level-editor-shell .special-mode-shortcuts { padding: 8px 20px; margin: 0; border-bottom: 1px solid var(--editor-border); }
 .board-coordinate-frame { display: grid; grid-template-columns: 24px minmax(0, 1fr); grid-template-rows: 24px auto; gap: 4px; }
 .board-column-axis { padding-inline: 1px; grid-column: 2; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); align-items: center; text-align: center; font-size: 13px; color: var(--editor-muted); font-variant-numeric: tabular-nums; }
-.board-row-axis { padding-block: 1px; grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); align-items: center; text-align: center; font-size: 13px; color: var(--editor-muted); font-variant-numeric: tabular-nums; }
+.board-row-axis { padding-block: 1px; grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(var(--board-rows, 5), minmax(0, 1fr)); align-items: center; text-align: center; font-size: 13px; color: var(--editor-muted); font-variant-numeric: tabular-nums; }
 .board-coordinate-frame .lawn-grid { grid-column: 2; grid-row: 2; }
 @media (min-width: 1001px) {
   #level-workspace-waves .has-inspector:not(.focused) .workbench-columns {

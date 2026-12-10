@@ -1,3 +1,4 @@
+import { getStageRows } from '../../board-layout.mjs';
 import { createEventEditors } from './event-editors';
 
 import { getAirDropSummary, getChiHoleSummary, getDropShipSummary, getFrostWindSummary, getGridItemSpawnSummary, getGravestoneSummary, getMissileLocateSummary, getQigongSummary, getThunderSummary, getWaveWarningSummary, getWaveActionDefinitionByClass, parseZombieTypeReference } from '../../wave-action-codec.mjs';
@@ -243,7 +244,7 @@ export function createWaveView(bindings: Bindings, expandedEvent: Ref<boolean>) 
   }
 
   function renderLanePreview(wave: WaveDraft) {
-    const rows = ['1', '2', '3', '4', '5', ''];
+    const rows = [...Array.from({ length: getStageRows(draft.value) }, (_, row) => String(row + 1)), ''];
     const extraRows = [...new Set(wave.zombies.map((zombie) => zombie.row).filter((row) => !rows.includes(row)))];
     return h('div', { class: 'lane-preview direct-wave-board', 'aria-label': t('lanePreview') },
       [...rows, ...extraRows].map((row) => {
@@ -356,7 +357,7 @@ export function createWaveView(bindings: Bindings, expandedEvent: Ref<boolean>) 
     if (!zombies.length) return h('small', { class: 'seed-mode-hint' }, t('emptyList'));
     return zombies.map((zombie, index) => {
       const name = getZombieDisplayName(zombie.code, zombie.label);
-      const standardRows = ['', '1', '2', '3', '4', '5'];
+      const standardRows = ['', ...Array.from({ length: getStageRows(draft.value) }, (_, row) => String(row + 1))];
       const rowOptions = standardRows.includes(zombie.row) ? standardRows : [...standardRows, zombie.row];
       return h('div', { class: 'zombie-row' }, [
         h('span', { class: 'zombie-identity' }, [h('strong', name), h('small', zombie.code)]),
@@ -373,7 +374,7 @@ export function createWaveView(bindings: Bindings, expandedEvent: Ref<boolean>) 
                 h(
                   'option',
                   { value: row },
-                  row === '' ? t('randomRow') : ['1', '2', '3', '4', '5'].includes(row) ? t('rowNumber', { row }) : row
+                  row === '' ? t('randomRow') : Array.from({ length: getStageRows(draft.value) }, (_, index) => String(index + 1)).includes(row) ? t('rowNumber', { row }) : row
                 )
               )
             )
@@ -464,7 +465,7 @@ export function createWaveView(bindings: Bindings, expandedEvent: Ref<boolean>) 
   function getWaveActionEntrySummary(wave: WaveDraft, waveIndex: number, entry: WaveActionOrderEntry) {
     if (entry.kind === 'zombies') {
       const count = wave.zombies.reduce((sum, zombie) => sum + zombie.count, 0);
-      const lanes = new Set(wave.zombies.map((zombie) => zombie.row).filter((row) => ['1', '2', '3', '4', '5'].includes(row))).size;
+      const lanes = new Set(wave.zombies.map((zombie) => zombie.row).filter((row) => Array.from({ length: getStageRows(draft.value) }, (_, index) => String(index + 1)).includes(row))).size;
       return t('waveSpawnSummary', { count, lanes });
     }
     if (entry.kind === 'conveyor') {

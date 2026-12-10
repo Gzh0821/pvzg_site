@@ -1,3 +1,4 @@
+import { getStageRows } from './board-layout.mjs';
 import { createBoardRule, getPowerTileAt, getRulePowerTiles, getRuleRailcarts, getRuleRails } from './board-rule-codec.mjs';
 import { createProtectObjective, createStarObjective, getMoldedSquares, setMoldedSquares } from './objective-codec.mjs';
 
@@ -33,8 +34,8 @@ export function applyBoardTool(draft, tool, targetId, row, col, options = {}) {
   const data = target.objdata;
   if (tool === 'rails') {
     const rails = getRuleRails(target);
-    const existing = rails.find((rail) => Number(rail.Column) === col && row >= Math.min(Number(rail.RowStart ?? 0), Number(rail.RowEnd ?? 4)) && row <= Math.max(Number(rail.RowStart ?? 0), Number(rail.RowEnd ?? 4)));
-    data.Rails = existing ? rails.filter((rail) => rail !== existing) : [...rails, { Column: col, RowStart: 0, RowEnd: 4 }];
+    const existing = rails.find((rail) => Number(rail.Column) === col && row >= Math.min(Number(rail.RowStart ?? 0), Number(rail.RowEnd ?? (getStageRows(draft) - 1))) && row <= Math.max(Number(rail.RowStart ?? 0), Number(rail.RowEnd ?? (getStageRows(draft) - 1))));
+    data.Rails = existing ? rails.filter((rail) => rail !== existing) : [...rails, { Column: col, RowStart: 0, RowEnd: getStageRows(draft) - 1 }];
   } else if (tool === 'railcarts') {
     const carts = getRuleRailcarts(target);
     const existing = carts.find((cart) => Number(cart.Column) === col && Number(cart.Row) === row);

@@ -1,5 +1,5 @@
 {
-  "gameVersion": "0.16.31",
+  "gameVersion": "0.16.44",
   "templates": [
     {
       "kind": "boss",
@@ -1405,10 +1405,11 @@
     },
     {
       "kind": "boss",
-      "id": "egypt25.json",
+      "id": "egypt32.json",
       "type": "zombossmech_egypt",
       "level": {
         "#comment": "Egypt Zomboss",
+        "version": 1,
         "objects": [
           {
             "objclass": "LevelDefinition",
@@ -1419,17 +1420,9 @@
               "FirstRewardParam": "worldtrophy_egypt",
               "FirstRewardType": "worldtrophy",
               "ForceToWorldMap": true,
-              "LevelNumber": 25,
+              "LevelNumber": 32,
+              "WrittenBy": "星痕_Hoshiato",
               "Loot": "RTID(DefaultLoot@LevelModules)",
-              "Modules": [
-                "RTID(ZombossIntro@LevelModules)",
-                "RTID(EgyptMowers@LevelModules)",
-                "RTID(Gravestones@CurrentLevel)",
-                "RTID(ConveyorBelt@CurrentLevel)",
-                "RTID(ZombossBattle@CurrentLevel)",
-                "RTID(DefaultZombieWinCondition@LevelModules)",
-                "RTID(NewWaves@CurrentLevel)"
-              ],
               "MusicType": "MiniGame_A",
               "Name": "[EGYPT_LEVEL_NAME]",
               "NormalPresentTable": "egypt_normal_01",
@@ -1437,20 +1430,31 @@
               "ShinyPresentTable": "egypt_shiny_01",
               "StageModule": "RTID(EgyptNightStage@LevelModules)",
               "VictoryModule": "RTID(ZombossVictoryOutro@LevelModules)",
+              "LoadDefaultMusic": false,
+              "Modules": [
+                "RTID(ZombossIntro@LevelModules)",
+                "RTID(EgyptMowers@LevelModules)",
+                "RTID(Gravestones@CurrentLevel)",
+                "RTID(ConveyorBelt@CurrentLevel)",
+                "RTID(ZombossBattle@CurrentLevel)",
+                "RTID(DefaultZombieWinCondition@LevelModules)",
+                "RTID(NewWaves@CurrentLevel)",
+                "RTID(LevelScheduler0@CurrentLevel)",
+                "RTID(LevelScheduler1@CurrentLevel)"
+              ],
               "GameFeaturesToUnlock": [
                 "world_trophy_egypt"
-              ],
-              "LoadDefaultMusic": false
+              ]
             }
           },
           {
+            "objclass": "ZombossBattleModuleProperties",
             "aliases": [
               "ZombossBattle"
             ],
-            "objclass": "ZombossBattleModuleProperties",
             "objdata": {
               "ReservedColumnCount": 2,
-              "ZombossMechType": "zombossmech_egypt",
+              "ZombossMechType": "zombossmech_egypt_0",
               "ZombossDeathRow": 3,
               "ZombossDeathColumn": 5,
               "ZombossSpawnGridPosition": {
@@ -1460,33 +1464,99 @@
             }
           },
           {
+            "objclass": "LevelSchedulerProps",
+            "aliases": [
+              "LevelScheduler0"
+            ],
+            "objdata": {
+              "RewardWhenEnded": false,
+              "SuppressRewardState": false,
+              "TimeBeforeFirst": {
+                "Max": 90,
+                "Min": 90
+              },
+              "TimeBetween": {
+                "Max": 1,
+                "Min": 1
+              },
+              "Repeat": {
+                "Max": 1,
+                "Min": 1
+              },
+              "Events": [
+                "RTID(ModConveyor0@CurrentLevel)",
+                "RTID(ModConveyor1@CurrentLevel)"
+              ]
+            }
+          },
+          {
+            "objclass": "ModifyConveyorWaveActionProps",
+            "aliases": [
+              "ModConveyor0"
+            ],
+            "objdata": {
+              "Add": [
+                {
+                  "MaxCount": 7,
+                  "MaxWeightFactor": 0.1,
+                  "MinCount": 3,
+                  "MinWeightFactor": 3,
+                  "Type": "RTID(iceweed@PlantTypes)",
+                  "Weight": 20
+                }
+              ],
+              "Remove": [
+                {
+                  "Type": "RTID(wallnut@PlantTypes)"
+                }
+              ]
+            }
+          },
+          {
+            "objclass": "ModifyConveyorWaveActionProps",
+            "aliases": [
+              "ModConveyor1"
+            ],
+            "objdata": {
+              "Add": [
+                {
+                  "MaxCount": 3,
+                  "MaxWeightFactor": 0,
+                  "Type": "RTID(wallnut@PlantTypes)",
+                  "Weight": 6
+                }
+              ],
+              "Remove": []
+            }
+          },
+          {
+            "objclass": "ConveyorSeedBankProperties",
             "aliases": [
               "ConveyorBelt"
             ],
-            "objclass": "ConveyorSeedBankProperties",
             "objdata": {
               "DropDelayConditions": [
                 {
-                  "Delay": 2,
+                  "Delay": 1.9,
                   "MaxPackets": 0
                 },
                 {
-                  "Delay": 3,
-                  "MaxPackets": 2
+                  "Delay": 2.7,
+                  "MaxPackets": 3
                 },
                 {
-                  "Delay": 5,
-                  "MaxPackets": 4
+                  "Delay": 4.5,
+                  "MaxPackets": 5
                 },
                 {
-                  "Delay": 8,
+                  "Delay": 6,
                   "MaxPackets": 8
                 }
               ],
               "InitialPlantList": [
                 {
-                  "MaxCount": 10,
-                  "MaxWeightFactor": 0.1,
+                  "MaxCount": 7,
+                  "MaxWeightFactor": 0.2,
                   "MinCount": 5,
                   "MinWeightFactor": 2,
                   "PlantType": "bloomerang",
@@ -1496,19 +1566,17 @@
                   "MaxCount": 5,
                   "MaxWeightFactor": 0,
                   "PlantType": "bonkchoy",
-                  "Weight": 10
+                  "Weight": 20
+                },
+                {
+                  "MaxCount": 1,
+                  "MaxWeightFactor": 0,
+                  "PlantType": "gravebuster",
+                  "Weight": 20
                 },
                 {
                   "MaxCount": 2,
                   "MaxWeightFactor": 0,
-                  "MinCount": 1,
-                  "MinWeightFactor": 3,
-                  "PlantType": "gravebuster",
-                  "Weight": 7
-                },
-                {
-                  "MaxCount": 2,
-                  "MaxWeightFactor": 0.1,
                   "MinCount": 1,
                   "MinWeightFactor": 2,
                   "PlantType": "iceburg",
@@ -1517,20 +1585,22 @@
                 {
                   "MaxCount": 10,
                   "MaxWeightFactor": 0.1,
-                  "MinCount": 5,
+                  "MinCount": 4,
                   "MinWeightFactor": 2,
                   "PlantType": "repeater",
                   "Weight": 15
                 },
                 {
-                  "MaxCount": 10,
-                  "MaxWeightFactor": 0.1,
+                  "MaxCount": 5,
+                  "MaxWeightFactor": 0,
                   "PlantType": "cabbagepult",
-                  "Weight": 15
+                  "Weight": 8
                 },
                 {
                   "MaxCount": 5,
-                  "MaxWeightFactor": 0.1,
+                  "MaxWeightFactor": 0,
+                  "MinCount": 2,
+                  "MinWeightFactor": 3,
                   "PlantType": "wallnut",
                   "Weight": 10
                 }
@@ -1544,44 +1614,446 @@
             }
           },
           {
+            "objclass": "LevelSchedulerProps",
+            "aliases": [
+              "LevelScheduler1"
+            ],
+            "objdata": {
+              "RewardWhenEnded": false,
+              "SuppressRewardState": false,
+              "TimeBeforeFirst": {
+                "Max": 120,
+                "Min": 120
+              },
+              "TimeBetween": {
+                "Max": 50,
+                "Min": 50
+              },
+              "Repeat": {
+                "Max": 0,
+                "Min": 0
+              },
+              "Events": [
+                "RTID(Sandstorm@CurrentLevel)"
+              ]
+            }
+          },
+          {
+            "objclass": "RandomEventsProps",
+            "aliases": [
+              "Sandstorm"
+            ],
+            "objdata": {
+              "EventCount": {
+                "Min": 1,
+                "Max": 1
+              },
+              "Events": [
+                "RTID(StormEvent0@CurrentLevel)",
+                "RTID(StormEvent1@CurrentLevel)",
+                "RTID(StormEvent2@CurrentLevel)",
+                "RTID(StormEvent3@CurrentLevel)"
+              ]
+            }
+          },
+          {
+            "objclass": "StormZombieSpawnerProps",
+            "aliases": [
+              "StormEvent0"
+            ],
+            "objdata": {
+              "ColumnEnd": 6,
+              "ColumnStart": 4,
+              "GroupSize": 2,
+              "TimeBetweenGroups": 2,
+              "Type": "sandstorm",
+              "Zombies": [
+                {
+                  "Type": "RTID(explorer@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(explorer@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(mummy_armor2@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(mummy_armor2@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(mummy_armor1@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(mummy_armor1@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(mummy@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(mummy@ZombieTypes)"
+                }
+              ]
+            }
+          },
+          {
+            "objclass": "StormZombieSpawnerProps",
+            "aliases": [
+              "StormEvent1"
+            ],
+            "objdata": {
+              "ColumnEnd": 6,
+              "ColumnStart": 4,
+              "GroupSize": 1,
+              "TimeBetweenGroups": 0.5,
+              "Type": "sandstorm",
+              "Zombies": [
+                {
+                  "Type": "RTID(tomb_raiser@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(explorer@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(tomb_raiser@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(explorer@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(tomb_raiser@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(explorer@ZombieTypes)"
+                }
+              ]
+            }
+          },
+          {
+            "objclass": "StormZombieSpawnerProps",
+            "aliases": [
+              "StormEvent2"
+            ],
+            "objdata": {
+              "ColumnEnd": 6,
+              "ColumnStart": 5,
+              "GroupSize": 2,
+              "TimeBetweenGroups": 2,
+              "Type": "sandstorm",
+              "Zombies": [
+                {
+                  "Type": "RTID(pharaoh@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(mummy_armor2@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(pharaoh@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(mummy_armor2@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(pharaoh@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(mummy_armor2@ZombieTypes)"
+                }
+              ]
+            }
+          },
+          {
+            "objclass": "StormZombieSpawnerProps",
+            "aliases": [
+              "StormEvent3"
+            ],
+            "objdata": {
+              "ColumnEnd": 5,
+              "ColumnStart": 3,
+              "GroupSize": 1,
+              "TimeBetweenGroups": 0.5,
+              "Type": "sandstorm",
+              "Zombies": [
+                {
+                  "Type": "RTID(egypt_imp@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(mummy@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(ra@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(egypt_imp@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(mummy@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(mummy@ZombieTypes)"
+                },
+                {
+                  "Type": "RTID(ra@ZombieTypes)"
+                }
+              ]
+            }
+          },
+          {
+            "objclass": "WaveManagerModuleProperties",
             "aliases": [
               "NewWaves"
             ],
-            "objclass": "WaveManagerModuleProperties",
             "objdata": {
               "WaveManagerProps": "RTID(WaveManagerProps@CurrentLevel)"
             }
           },
           {
+            "objclass": "WaveManagerProperties",
             "aliases": [
               "WaveManagerProps"
             ],
-            "objclass": "WaveManagerProperties",
             "objdata": {
               "Waves": []
             }
           },
           {
+            "objclass": "GravestoneProperties",
             "aliases": [
               "Gravestones"
             ],
-            "objclass": "GravestoneProperties",
             "objdata": {
-              "GravestoneCount": 3,
+              "GravestoneCount": 5,
               "SpawnColumnEnd": 6,
               "SpawnColumnStart": 4
             }
+          },
+          {
+            "objclass": "ZombieType",
+            "aliases": [
+              "zombossmech_egypt_0"
+            ],
+            "objdata": {
+              "Properties": "RTID(zombossmech_egypt_0@CurrentLevel)",
+              "ZombieBasedOn": "zombossmech_egypt"
+            }
+          },
+          {
+            "objclass": "ZombieProperties",
+            "aliases": [
+              "zombossmech_egypt_0"
+            ],
+            "objdata": {
+              "ZombossStages": [
+                {
+                  "AnimRateModifier": 1,
+                  "ChilledDurationFromFrozen": 10,
+                  "DamageIndexFull": 0,
+                  "DamageIndexHalf": 0,
+                  "HitPoints": 4000,
+                  "MaxIdleTime": 1,
+                  "MinIdleTime": 0.5,
+                  "StunDamageScale": 1.5,
+                  "StunStaggerBackMovement": 1,
+                  "StunStaggerBackTime": 0.4,
+                  "StunTime": 4,
+                  "Actions": [
+                    {
+                      "actionName": "rush",
+                      "weight": 3,
+                      "repeatMax": 1,
+                      "repeatMin": 1,
+                      "summonProps": {
+                        "pointMin": 1000,
+                        "pointMax": 2000,
+                        "zombieList": []
+                      }
+                    },
+                    {
+                      "actionName": "walk",
+                      "weight": 5,
+                      "repeatMax": 3,
+                      "repeatMin": 2,
+                      "summonProps": {
+                        "pointMin": 1000,
+                        "pointMax": 2000,
+                        "zombieList": []
+                      }
+                    },
+                    {
+                      "actionName": "shoot",
+                      "weight": 9,
+                      "repeatMax": 2,
+                      "repeatMin": 1,
+                      "summonProps": {
+                        "pointMin": 1000,
+                        "pointMax": 2000,
+                        "zombieList": []
+                      }
+                    },
+                    {
+                      "actionName": "summon",
+                      "weight": 12,
+                      "repeatMax": 2,
+                      "repeatMin": 2,
+                      "summonProps": {
+                        "pointMin": 600,
+                        "pointMax": 1000,
+                        "plantfoodchance": 0.2,
+                        "zombieList": [
+                          "mummy",
+                          "ra",
+                          "mummy_armor1",
+                          "mummy_armor2",
+                          "tomb_raiser"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "AnimRateModifier": 1.1,
+                  "ChilledDurationFromFrozen": 10,
+                  "DamageIndexFull": 3,
+                  "DamageIndexHalf": 3,
+                  "HitPoints": 5500,
+                  "MaxIdleTime": 0.5,
+                  "MinIdleTime": 0.5,
+                  "StunDamageScale": 1.5,
+                  "StunStaggerBackMovement": 1,
+                  "StunStaggerBackTime": 0.4,
+                  "StunTime": 3.5,
+                  "Actions": [
+                    {
+                      "actionName": "walk",
+                      "weight": 0,
+                      "repeatMax": 3,
+                      "repeatMin": 2,
+                      "summonProps": {
+                        "pointMin": 1000,
+                        "pointMax": 2000,
+                        "zombieList": []
+                      }
+                    },
+                    {
+                      "actionName": "summon",
+                      "weight": 10,
+                      "repeatMax": 2,
+                      "repeatMin": 2,
+                      "summonProps": {
+                        "pointMin": 1300,
+                        "pointMax": 1700,
+                        "plantfoodchance": 0.1,
+                        "zombieList": [
+                          "mummy_armor1",
+                          "mummy_armor2",
+                          "pharaoh",
+                          "explorer"
+                        ]
+                      }
+                    },
+                    {
+                      "actionName": "rush",
+                      "weight": 4,
+                      "repeatMax": 1,
+                      "repeatMin": 1,
+                      "summonProps": {
+                        "pointMin": 1000,
+                        "pointMax": 2000,
+                        "zombieList": []
+                      }
+                    },
+                    {
+                      "actionName": "shoot",
+                      "weight": 5,
+                      "repeatMax": 2,
+                      "repeatMin": 1,
+                      "summonProps": {
+                        "pointMin": 1000,
+                        "pointMax": 2000,
+                        "zombieList": []
+                      }
+                    }
+                  ]
+                },
+                {
+                  "AnimRateModifier": 1.25,
+                  "ChilledDurationFromFrozen": 10,
+                  "DamageIndexFull": 6,
+                  "DamageIndexHalf": 6,
+                  "HitPoints": 6500,
+                  "MaxIdleTime": 0.5,
+                  "MinIdleTime": 0.2,
+                  "StunDamageScale": 1.5,
+                  "StunStaggerBackMovement": 1,
+                  "StunStaggerBackTime": 0.4,
+                  "StunTime": 3,
+                  "Actions": [
+                    {
+                      "actionName": "walk",
+                      "weight": 5,
+                      "repeatMax": 3,
+                      "repeatMin": 2,
+                      "summonProps": {
+                        "pointMin": 1000,
+                        "pointMax": 2000,
+                        "zombieList": []
+                      }
+                    },
+                    {
+                      "actionName": "rush",
+                      "weight": 7,
+                      "repeatMax": 1,
+                      "repeatMin": 1,
+                      "summonProps": {
+                        "pointMin": 1000,
+                        "pointMax": 2000,
+                        "zombieList": []
+                      }
+                    },
+                    {
+                      "actionName": "shoot",
+                      "weight": 5,
+                      "repeatMax": 2,
+                      "repeatMin": 2,
+                      "summonProps": {
+                        "pointMin": 1000,
+                        "pointMax": 2000,
+                        "zombieList": []
+                      }
+                    },
+                    {
+                      "actionName": "summon",
+                      "weight": 10,
+                      "repeatMax": 2,
+                      "repeatMin": 2,
+                      "summonProps": {
+                        "pointMin": 1700,
+                        "pointMax": 2500,
+                        "plantfoodchance": 0.15,
+                        "zombieList": [
+                          "tomb_raiser",
+                          "mummy_armor1",
+                          "mummy_armor2",
+                          "egypt_imp",
+                          "pharaoh",
+                          "egypt_gargantuar"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           }
-        ],
-        "version": 1
+        ]
       }
     },
     {
       "kind": "boss",
-      "id": "egypt35.json",
+      "id": "egypt42.json",
       "type": "zombossmech_egypt2",
       "level": {
         "#comment": "Egypt Zomboss 2.0",
+        "version": 1,
         "objects": [
           {
             "objclass": "LevelDefinition",
@@ -1590,9 +2062,15 @@
               "FirstIntroNarrative": "EGYPT_35_INTRO",
               "FirstOutroNarrative": "EGYPT_35_OUTRO",
               "ForceToWorldMap": true,
-              "LevelNumber": 35,
+              "LevelNumber": 42,
               "LoadDefaultMusic": false,
               "Loot": "RTID(DefaultLoot@LevelModules)",
+              "Name": "[EGYPT_LEVEL_NAME]",
+              "NormalPresentTable": "egypt_normal_01",
+              "RepeatPlayForceToWorldMap": true,
+              "ShinyPresentTable": "egypt_shiny_01",
+              "StageModule": "RTID(EgyptNightStage@LevelModules)",
+              "VictoryModule": "RTID(ZombossVictoryOutro@LevelModules)",
               "Modules": [
                 "RTID(ZombossIntro@LevelModules)",
                 "RTID(Gravestones@CurrentLevel)",
@@ -1600,20 +2078,14 @@
                 "RTID(ZombossBattle@CurrentLevel)",
                 "RTID(DefaultZombieWinCondition@LevelModules)",
                 "RTID(NewWaves@CurrentLevel)"
-              ],
-              "Name": "[EGYPT_LEVEL_NAME]",
-              "NormalPresentTable": "egypt_normal_01",
-              "RepeatPlayForceToWorldMap": true,
-              "ShinyPresentTable": "egypt_shiny_01",
-              "StageModule": "RTID(EgyptNightStage@LevelModules)",
-              "VictoryModule": "RTID(ZombossVictoryOutro@LevelModules)"
+              ]
             }
           },
           {
+            "objclass": "ZombossBattleModuleProperties",
             "aliases": [
               "ZombossBattle"
             ],
-            "objclass": "ZombossBattleModuleProperties",
             "objdata": {
               "ReservedColumnCount": 2,
               "ZombossDeathColumn": 5,
@@ -1626,10 +2098,10 @@
             }
           },
           {
+            "objclass": "ConveyorSeedBankProperties",
             "aliases": [
               "ConveyorBelt"
             ],
-            "objclass": "ConveyorSeedBankProperties",
             "objdata": {
               "DropDelayConditions": [
                 {
@@ -1716,36 +2188,35 @@
             }
           },
           {
+            "objclass": "WaveManagerModuleProperties",
             "aliases": [
               "NewWaves"
             ],
-            "objclass": "WaveManagerModuleProperties",
             "objdata": {
               "WaveManagerProps": "RTID(WaveManagerProps@CurrentLevel)"
             }
           },
           {
+            "objclass": "WaveManagerProperties",
             "aliases": [
               "WaveManagerProps"
             ],
-            "objclass": "WaveManagerProperties",
             "objdata": {
               "Waves": []
             }
           },
           {
+            "objclass": "GravestoneProperties",
             "aliases": [
               "Gravestones"
             ],
-            "objclass": "GravestoneProperties",
             "objdata": {
               "GravestoneCount": 5,
               "SpawnColumnEnd": 6,
               "SpawnColumnStart": 3
             }
           }
-        ],
-        "version": 1
+        ]
       }
     },
     {

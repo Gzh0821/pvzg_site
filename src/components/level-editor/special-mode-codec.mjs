@@ -1,3 +1,4 @@
+import { getStageRows } from './board-layout.mjs';
 export const SPECIAL_MODE_CLASSES = { boss: 'ZombossBattleModuleProperties', airRaid: 'SkyMiniGameProperties', ship: 'SkyCityShipProperties' };
 export const SPECIAL_SHIP_DEFAULTS = { Toughness: 20000, ToughnessShield: 10000, BloverSPS: 3, BloverDPS: 5000, EdgeX: 2.5 };
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -86,7 +87,7 @@ export function getSpecialModeIssues(draft, originalObjects = [], options = { sh
     if (binding.kind === 'boss') {
       const types = getSpecialTypeOptions(draft.unsupportedRawObjects, options.bossTypes, 'boss');
       if (!types.some(option => option.value === data.ZombossMechType)) invalid.add('ZombossMechType');
-      if (!integer(data.ZombossSpawnGridPosition?.mX, 0, 8) || !integer(data.ZombossSpawnGridPosition?.mY, 0, 4)) invalid.add('ZombossSpawnGridPosition');
+      if (!integer(data.ZombossSpawnGridPosition?.mX, 0, 8) || !integer(data.ZombossSpawnGridPosition?.mY, 0, getStageRows(draft) - 1)) invalid.add('ZombossSpawnGridPosition');
       if (data.ReservedColumnCount != null && !integer(data.ReservedColumnCount, 0, 9)) invalid.add('ReservedColumnCount');
     } else if (binding.kind === 'airRaid') {
       if (data.TargetPoint == null || data.TargetPoint === '' || !Number.isFinite(Number(data.TargetPoint)) || Number(data.TargetPoint) < 0) invalid.add('TargetPoint');

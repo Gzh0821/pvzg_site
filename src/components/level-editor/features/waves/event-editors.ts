@@ -1,3 +1,4 @@
+import { getStageRows } from '../../board-layout.mjs';
 import { createFeatureRegistry } from '../../core/feature-registry.mjs';
 import { ADDABLE_WAVE_ACTIONS, addAirDropCompanion, addGridItemSpawnType, addGravestonePoolEntry, addQigongStrike, addThunderCharge, createWaveActionTemplate, getAirDropCompanions, getChiHoleLanes, getDropShipLandingValues, getDropShipProperties, getFrostWindCount, getGridItemSpawnTypes, getGravestonePool, getQigongStrikes, getThunderCharges, hasGravestonePosition, parseGridItemTypeReference, parseZombieTypeReference, removeAirDropCompanion, removeGridItemSpawnType, removeGravestonePoolEntry, removeQigongStrike, removeThunderCharge, setGravestonePoolCount, setGravestonePosition, setDropShipLandingValue, setDropShipRange, setChiHoleLane, setWaveWarningMessage, updateAirDropCompanion, updateGridItemSpawnType, updateGravestonePoolType, updateQigongStrike, updateThunderCharge, setFrostWindCount } from '../../wave-action-codec.mjs';
 import { h } from 'vue';
@@ -286,9 +287,9 @@ export function createEventEditors(bindings: Bindings) {
             }, 1, 9),
             renderActionNumberField('rowAssignment', Number(companion?.mY || 0) + 1, (value) => {
               updateWaveActionData(action, (objdata) => {
-                updateAirDropCompanion(objdata, index, { mY: Math.min(4, Math.max(0, Math.round(value) - 1)) });
+                updateAirDropCompanion(objdata, index, { mY: Math.min(getStageRows(draft.value) - 1, Math.max(0, Math.round(value) - 1)) });
               });
-            }, 1, 5),
+            }, 1, getStageRows(draft.value)),
             h(
               'button',
               {
@@ -435,7 +436,7 @@ export function createEventEditors(bindings: Bindings) {
         ...Array.from({ length: 9 }, (_, column) =>
           h('span', { class: 'gravestone-grid-column', 'aria-hidden': 'true' }, String(column + 1))
         ),
-        ...Array.from({ length: 5 }, (_, row) => [
+        ...Array.from({ length: getStageRows(draft.value) }, (_, row) => [
           h('span', { class: 'gravestone-grid-row', 'aria-hidden': 'true' }, String(row + 1)),
           ...Array.from({ length: 9 }, (_, column) => {
             const active = hasGravestonePosition(data, column, row);
@@ -647,10 +648,10 @@ export function createEventEditors(bindings: Bindings) {
           updateWaveActionData(action, (objdata) => {
             objdata.DropShipPosition = {
               ...(objdata.DropShipPosition || {}),
-              mY: Math.min(4, Math.max(0, Math.round(value) - 1))
+              mY: Math.min(getStageRows(draft.value) - 1, Math.max(0, Math.round(value) - 1))
             };
           });
-        }, 1, 5)
+        }, 1, getStageRows(draft.value))
       ]),
       h('div', { class: 'drop-ship-range-grid' }, [
         renderActionRangeField('dropShipImpCount', properties.ImpCount, (bound, value) => {
@@ -751,9 +752,9 @@ export function createEventEditors(bindings: Bindings) {
             }),
             renderActionNumberField('rowAssignment', Number(strike?.Rows?.[0] || 0) + 1, (value) => {
               updateWaveActionData(action, (objdata) => updateQigongStrike(objdata, index, {
-                Rows: [Math.min(4, Math.max(0, Math.round(value) - 1))]
+                Rows: [Math.min(getStageRows(draft.value) - 1, Math.max(0, Math.round(value) - 1))]
               }));
-            }, 1, 5),
+            }, 1, getStageRows(draft.value)),
             renderActionNumberField('column', Number(strike?.Columns?.[0] || 0) + 1, (value) => {
               updateWaveActionData(action, (objdata) => updateQigongStrike(objdata, index, {
                 Columns: [Math.min(8, Math.max(0, Math.round(value) - 1))]
@@ -831,7 +832,7 @@ export function createEventEditors(bindings: Bindings) {
         h(
           'div',
           { class: 'chi-hole-lane-buttons' },
-          Array.from({ length: 5 }, (_, lane) => {
+          Array.from({ length: getStageRows(draft.value) }, (_, lane) => {
             const active = lanes.includes(lane);
             return h(
               'button',
@@ -999,7 +1000,7 @@ export function createEventEditors(bindings: Bindings) {
                 });
               }
             },
-            Array.from({ length: 5 }, (_, index) => h('option', { value: String(index) }, t('rowNumber', { row: index + 1 })))
+            Array.from({ length: getStageRows(draft.value) }, (_, index) => h('option', { value: String(index) }, t('rowNumber', { row: index + 1 })))
           )
         ]),
         renderActionNumberField('duration', data.DinoWaveDuration, (value) => {
@@ -1085,7 +1086,7 @@ export function createEventEditors(bindings: Bindings) {
         h(
           'div',
           { class: 'frost-wind-lanes' },
-          Array.from({ length: 5 }, (_, row) =>
+          Array.from({ length: getStageRows(draft.value) }, (_, row) =>
             h('div', { class: 'frost-wind-lane' }, [
               h('span', t('rowNumber', { row: row + 1 })),
               ...(['left', 'right'] as const).map((direction) =>

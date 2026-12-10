@@ -6,6 +6,7 @@ import { getAirMemberOrder, getSpecialTypeOptions, SPECIAL_SHIP_DEFAULTS } from 
 export default defineComponent({
   name: 'SpecialModePanel',
   props: {
+    rowCount: { type: Number, default: 5 },
     bindings: { type: Array as PropType<any[]>, required: true },
     objects: { type: Array as PropType<any[]>, required: true },
     options: { type: Object as PropType<any>, required: true },
@@ -49,7 +50,7 @@ export default defineComponent({
       number(t('specialField_ReservedColumnCount'), data.ReservedColumnCount ?? 0, value => {
         if (value === '') delete data.ReservedColumnCount; else data.ReservedColumnCount = Number(value);
       }, { min: 0, max: 9, step: 1 }),
-      ...[['mY', 'row', 5], ['mX', 'column', 9]].map(([key, label, max]) => number(t(`specialBoss_${label}`),
+      ...[['mY', 'row', props.rowCount], ['mX', 'column', 9]].map(([key, label, max]) => number(t(`specialBoss_${label}`),
         data.ZombossSpawnGridPosition?.[key] == null ? '' : Number(data.ZombossSpawnGridPosition[key]) + 1, value => {
           data.ZombossSpawnGridPosition ||= {};
           if (value === '') delete data.ZombossSpawnGridPosition[key]; else data.ZombossSpawnGridPosition[key] = Number(value) - 1;

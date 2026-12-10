@@ -63,7 +63,7 @@ export function getFrostWindSummary(objdata) {
   const winds = Array.isArray(objdata?.Winds) ? objdata.Winds : [];
   return {
     count: winds.length,
-    lanes: new Set(winds.map((wind) => Number(wind?.Row)).filter((row) => Number.isInteger(row) && row >= 0 && row <= 4)).size
+    lanes: new Set(winds.map((wind) => Number(wind?.Row)).filter((row) => Number.isInteger(row) && row >= 0)).size
   };
 }
 

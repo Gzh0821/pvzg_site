@@ -5,6 +5,774 @@
 		{
 			"objclass": "NarrativeProperties",
 			"aliases": [
+				"NEW_EGYPT9_INTRO"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "crazydave",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SHOUT",
+						"Lines": {
+							"en": "Look at those seedpacks!",
+							"zh": "看那些种子包！"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SAY",
+						"Lines": {
+							"en": "They're shiny just like gold from the Nile River!",
+							"zh": "像尼罗河的金子一样金光闪闪！"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "These are BOOSTED seedpacks.",
+							"zh": "这些种子包是爆发过的。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "They will unleash their plant food effect immediately you plant them.",
+							"zh": "它们将在种植后立即释放一次叶绿素效果。"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SHOUT",
+						"Lines": {
+							"en": "Let's wipe the floor with those zombies!",
+							"zh": "把僵尸打个底朝天！"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"NEW_EGYPT9_OUTRO"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "crazydave",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SHOUT",
+						"Lines": {
+							"en": "That feels CRAAAAAAAAAZY!",
+							"zh": "感觉疯——狂极了！"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SHOUT",
+						"Lines": {
+							"en": "I can't stop using them!",
+							"zh": "简直停不下来！"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "We can gain BOOSTS, User Dave.",
+							"zh": "用户戴夫，我们可以自己获取爆发。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "You can get BOOSTS by shovelling mature plants in Zen Garden,",
+							"zh": "爆发可以通过铲除禅境花园中成熟的植物获得，"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "or buy one with gems when choosing your seeds.",
+							"zh": "或是在选择你的植物时花费钻石购买一份。"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"NEW_EGYPT14_INTRO"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "We've arrived at another fixed point on the timeline.",
+							"zh": "我们遇到了时间线上的另一个确切节点。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "You must win using an array of specific Card Decks",
+							"zh": "你必须用一种选定好的卡组取得胜利。"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SAY",
+						"Lines": {
+							"en": "How is this different from the last one we ran into?",
+							"zh": "和上次我们遇到的有什么不同？"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "At least... we have some choices this time.",
+							"zh": "至少……我们有得选。"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"NEW_EGYPT14_OUTRO"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "crazydave",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SAY",
+						"Lines": {
+							"en": "What do the diamond icons on those Challenging Card Decks mean?",
+							"zh": "那些挑战卡组上的钻石标记是什么意思？"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "They represent difficulty and rewards.",
+							"zh": "代表了难度与奖励。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "The higher the difficulty, the better the rewards.",
+							"zh": "难度越高，奖励也就越丰厚。"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SAY",
+						"Lines": {
+							"en": "Can we find Challenging Card Decks like these in other levels?",
+							"zh": "在别的关卡也能找到这样的挑战卡组吗？"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "Of course.",
+							"zh": "当然可以。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "TIRED",
+						"Lines": {
+							"en": "As long as we can choose plants",
+							"zh": "只要能选择植物。"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"NEW_EGYPT20_INTRO"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "crazydave",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SAY",
+						"Lines": {
+							"en": "I love those cute sunflowers!",
+							"zh": "我喜欢那些可爱的向日葵！"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SHOUT",
+						"Lines": {
+							"en": "I want to plant them to the left!",
+							"zh": "我要把它们种在后排！"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "Chill down, User Dave. It is often not beneficial doing this.",
+							"zh": "冷静，用户戴夫。这样做通常不是一个好的选择。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "The simulation shows that planting them to the right will make your defense more stable.",
+							"zh": "模拟结果显示将向日葵种在前方可以更好地稳住阵脚。"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "TIRED",
+						"Lines": {
+							"en": "But I don't want them to be hurt...",
+							"zh": "可我不想看到它们受伤……"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "This is necessary sacrifice, User Dave.",
+							"zh": "这是必要的牺牲，用户戴夫。"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"NEW_EGYPT20_INTRO2"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "The simulation shows that planting them to the right will make your defense more stable.",
+							"zh": "模拟结果显示将向日葵种在前方可以更好地稳住阵脚。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "This is necessary sacrifice.",
+							"zh": "这是必要的牺牲。"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"NEW_EGYPT20_OUTRO"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "crazydave",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "According to statistics, our sunflowers produces their first sun after 5-10s when planted",
+							"zh": "根据我的统计信息，我们的向日葵会在种下5-10秒内产出第一颗阳光"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "PLAYFUL",
+						"Lines": {
+							"en": "WHOA! I can't even finish 5 tacos in 10 seconds!",
+							"zh": "哇偶！10秒都不够我吃5个玉米卷的！"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "TIRED",
+						"Lines": {
+							"en": "......",
+							"zh": "......"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "Anyways, that means you should almost always plant a sunflower as soon as it is off cooldown! ",
+							"zh": "言归正传，这意味着大多数情况下，你应该在向日葵冷却结束后尽快种植新的向日葵！"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SAY",
+						"Lines": {
+							"en": "And as long as the sunflower survives around 10 seconds, we practically got a sunflower for free, right?",
+							"zh": "那只要向日葵能活10秒左右，我们是不是相当于获得了一颗免费的向日葵？"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "EXCITED",
+						"Lines": {
+							"en": "Precisely! Not to mention, most of the time the sunflower could survive until another sun production, earning us extra sun along with the flower",
+							"zh": "的确！何况多数时候向日葵能生产不止一次，这样我们既获得了额外阳光，也获得了额外向日葵"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "PLAYFUL",
+						"Lines": {
+							"en": "Wahaha, let's send all our sunproducers in the frontline, and obtain free solar power!",
+							"zh": "哇哈哈，我们把所有向日葵都送上前线吧！免费光能我来啦！"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "NPC_EXIT"
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "......",
+							"zh": "……"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"NEW_EGYPT25_INTRO"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "crazydave",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SAY",
+						"Lines": {
+							"en": "Penny taught me this before... we put the Sunflowers up front...",
+							"zh": "潘妮之前教过我，要把向日葵送上前线……"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "TIRED",
+						"Lines": {
+							"en": "Well... if this sacrifice is really necessary...",
+							"zh": "既然这是必要的牺牲……"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "TIRED",
+						"Lines": {
+							"en": "Then this time, I'll go along with it too...",
+							"zh": "那么这次我也……"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "SHOUT",
+						"Lines": {
+							"en": "Stop right there, User Dave!",
+							"zh": "停下！用户戴夫。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "Just think about it.",
+							"zh": "想想看，"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "TIRED",
+						"Lines": {
+							"en": "If some plant has to stand in harm's way...",
+							"zh": "如果一定要有植物站在危险的位置……"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "we should pick the one that costs less and is quicker to plant, and let that one take the risk.",
+							"zh": "我们该选择花费更少，种植需要的准备时间也更短的植物来承担危险。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "Most of the time, Sunflower fits that bill,",
+							"zh": "大多数情况下向日葵符合这个特征，"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "so putting Sunflower up front is a reliable winning trick in most cases.",
+							"zh": "因此把向日葵种在前方是一个在大多数情况下通用的制胜技巧。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "Wouldn't you agree, User Dave?",
+							"zh": "你同意这个看法吗，用户戴夫？"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "TIRED",
+						"Lines": {
+							"en": "Oh. Huh. Yeah... I guess that's how it goes.",
+							"zh": "噢，好像……是这么回事。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "But this time it's different.",
+							"zh": "可这次的情况有所不同。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "The Twin Sunflower we're using this time costs more, and it takes longer to recharge.",
+							"zh": "这次我们要使用的双胞向日葵更加昂贵，种植需要的准备时间更长。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "So this time, let's have the cheaper, faster Cabbage-pult protect our Sunflowers.",
+							"zh": "所以这次试试让更便宜、准备时间更短的卷心菜投手来保护我们的向日葵吧。"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "PLAYFUL",
+						"Lines": {
+							"en": "Time to shake up our tactics!",
+							"zh": "是时候改变我们的战术了！"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"NEW_EGYPT25_INTRO2"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "TIRED",
+						"Lines": {
+							"en": "If some plant has to stand in harm's way...",
+							"zh": "如果一定要有植物站在危险的位置……"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "we should pick the one that costs less and is quicker to plant, and let that one take the risk.",
+							"zh": "我们该选择花费更少，种植需要的准备时间也更短的植物来承担危险。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "The Twin Sunflower we're using this time costs more, and it takes longer to recharge.",
+							"zh": "这次我们要使用的双胞向日葵更加昂贵，种植需要的准备时间更长。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "So this time, let's have the cheaper, faster Cabbage-pult protect our Sunflowers.",
+							"zh": "所以这次试试让更便宜、准备时间更短的卷心菜投手来保护我们的向日葵吧。"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"NEW_EGYPT29_INTRO"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "We're in a really tough spot.",
+							"zh": "形势异常严峻。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "We can only plant a limited number of plants in a limited space.",
+							"zh": "这次我们可种植的数量和空间都很有限。"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SHOUT",
+						"Lines": {
+							"en": "Look at those Explorer Zombies! They're storming in from the sandstorms!",
+							"zh": "看那些探险家僵尸！沙尘暴带着它们冲过来了！"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SAY",
+						"Lines": {
+							"en": "If we're not prepared, our defenses will be overrun in no time!",
+							"zh": "如果不做好准备，我们的阵容很快就会被冲垮！"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "EXCITED",
+						"Lines": {
+							"en": "Penny! What's the plan this time?",
+							"zh": "潘妮！这次我们要怎么做？"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SAY",
+						"Lines": {
+							"en": "Should we put the sunflowers in vulnerable spots or protect them this time?",
+							"zh": "我们该把向日葵放在容易牺牲的位置，还是保护它们？"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "I don't like that you ask me this exact question every time, User Dave.",
+							"zh": "我不希望你每次都需要问我这个问题，用户戴夫。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "You should come up with your own answer.",
+							"zh": "你应该有自己的答案。"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"NEW_EGYPT29_INTRO2"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "crazydave",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SHOUT",
+						"Lines": {
+							"en": "Look at those Explorer Zombies! They're storming in from the sandstorms!",
+							"zh": "看那些探险家僵尸！沙尘暴带着它们冲过来了！"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "EXCITED",
+						"Lines": {
+							"en": "Penny! What's the plan this time?",
+							"zh": "潘妮！这次我们要怎么做？"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SAY",
+						"Lines": {
+							"en": "Should we put the sunflowers in vulnerable spots or protect them this time?",
+							"zh": "我们该把向日葵放在容易牺牲的位置，还是保护它们？"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "I don't like that you ask me this exact question every time, User Dave.",
+							"zh": "我不希望你每次都需要问我这个问题，用户戴夫。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "You should come up with your own answer.",
+							"zh": "你应该有自己的答案。"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"NEW_EGYPT35_INTRO"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "Conserving one’s resources is often more commendable than spending them recklessly,",
+							"zh": "保存实力往往比肆意挥霍更值得赞扬，"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "for one never knows when misfortune may strike.",
+							"zh": "因为你不知道意外会于何时来到。"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
 				"AQUAVINE_I"
 			],
 			"objdata": {
@@ -4486,7 +5254,7 @@
 						"Action": "TIRED",
 						"Lines": {
 							"en": "Eh, sometimes I get nostalgic and sentimental, that's all.",
-							"zh": "嗨呀，我偶尔怀念过去，仅此而已。"
+							"zh": "唉，我偶尔怀念过去，仅此而已。"
 						}
 					},
 					{
@@ -12402,7 +13170,7 @@
 						"Action": "PLAYFUL",
 						"Lines": {
 							"en": "Are friends indeed.",
-							"zh": "其实他们是朋友。"
+							"zh": "其实他们只是朋友。"
 						}
 					}
 				]

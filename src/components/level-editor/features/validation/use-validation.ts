@@ -1,3 +1,4 @@
+import { getStageRows } from '../../board-layout.mjs';
 import { getLocalAssetDefinitions } from '../assets/local-assets-codec.mjs';
 
 import { computed } from 'vue';
@@ -167,7 +168,7 @@ export function useValidation(bindings: Bindings): { opaqueRawObjects: import('v
             !Number.isInteger(col) ||
             !Number.isInteger(rowStart) ||
             !Number.isInteger(rowEnd) ||
-            col < 0 || col > 8 || rowStart < 0 || rowStart > 4 || rowEnd < 0 || rowEnd > 4 || rowStart > rowEnd
+            col < 0 || col > 8 || rowStart < 0 || rowStart >= getStageRows(draft.value) || rowEnd < 0 || rowEnd >= getStageRows(draft.value) || rowStart > rowEnd
           ) {
             items.push({ type: 'error', text: t('validationRail', { rule: ruleIndex + 1, index: entryIndex + 1 }) });
           }
@@ -175,7 +176,7 @@ export function useValidation(bindings: Bindings): { opaqueRawObjects: import('v
         getRuleRailcarts(rule).forEach((cart: any, entryIndex: number) => {
           const col = Number(cart.Column);
           const row = Number(cart.Row);
-          if (!Number.isInteger(col) || !Number.isInteger(row) || col < 0 || col > 8 || row < 0 || row > 4) {
+          if (!Number.isInteger(col) || !Number.isInteger(row) || col < 0 || col > 8 || row < 0 || row >= getStageRows(draft.value)) {
             items.push({ type: 'error', text: t('validationRailcart', { rule: ruleIndex + 1, index: entryIndex + 1 }) });
           }
         });
@@ -186,7 +187,7 @@ export function useValidation(bindings: Bindings): { opaqueRawObjects: import('v
         }
       } else if (rule.kind === 'planks') {
         const rows = Array.isArray(rule.objdata?.PlankRows) ? rule.objdata.PlankRows : [];
-        if (rows.some((row: any) => !Number.isInteger(Number(row)) || Number(row) < 0 || Number(row) > 4)) {
+        if (rows.some((row: any) => !Number.isInteger(Number(row)) || Number(row) < 0 || Number(row) >= getStageRows(draft.value))) {
           items.push({ type: 'error', text: t('validationPlanks', { rule: ruleIndex + 1 }) });
         }
       } else if (rule.kind === 'powerTiles') {
@@ -197,7 +198,7 @@ export function useValidation(bindings: Bindings): { opaqueRawObjects: import('v
           if (
             !POWER_TILE_GROUPS.includes(String(tile?.Group)) ||
             !Number.isInteger(col) || col < 0 || col > 8 ||
-            !Number.isInteger(row) || row < 0 || row > 4 ||
+            !Number.isInteger(row) || row < 0 || row >= getStageRows(draft.value) ||
             !Number.isFinite(delay) || delay < 0
           ) {
             items.push({ type: 'error', text: t('validationPowerTile', { rule: ruleIndex + 1, index: entryIndex + 1 }) });
@@ -214,7 +215,7 @@ export function useValidation(bindings: Bindings): { opaqueRawObjects: import('v
       protectedPlants.forEach((plant: any, index: number) => {
         const col = Number(plant.GridX);
         const row = Number(plant.GridY);
-        if (!plant.PlantType || !Number.isInteger(col) || !Number.isInteger(row) || col < 0 || col > 8 || row < 0 || row > 4) {
+        if (!plant.PlantType || !Number.isInteger(col) || !Number.isInteger(row) || col < 0 || col > 8 || row < 0 || row >= getStageRows(draft.value)) {
           items.push({ type: 'error', text: t('validationProtectedPlant', { index: index + 1 }) });
         }
       });

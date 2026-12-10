@@ -1,3 +1,4 @@
+import { getStageRows } from '../../board-layout.mjs';
 import { getMoldedSquares, setMoldedSquares } from '../../objective-codec.mjs';
 import { resolveBoardGridMapSquares } from '../../../game-data/board-grid-maps';
 import { computed, defineComponent, h } from 'vue';
@@ -323,6 +324,7 @@ export function createBoardView(bindings: Bindings) {
   const BoardInspector = defineComponent({
     setup: () => () => h('div', { class: 'board-tool-properties' }, [
       getBoardToolKind(boardTool.value) ? h(BoardRulesPanel, {
+        rowCount: getStageRows(draft.value),
         system: draft.value.boardRules, tool: boardTool.value, selectedId: selectedBoardTargetId.value,
         powerGroup: boardPowerGroup.value, powerDelay: boardPowerDelay.value, reservedAliases: boardReservedAliases.value,
         expertMode: expertMode.value, translate: t,
@@ -361,7 +363,7 @@ export function createBoardView(bindings: Bindings) {
   const BoardEditor = defineComponent({
     setup() {
       return () =>
-        h('section', { class: 'board-editor', id: 'editor-board' }, [
+        h('section', { class: 'board-editor', id: 'editor-board', style: { '--board-rows': getStageRows(draft.value) } }, [
           h('div', { class: 'board-header' }, [
             h('div', [h('strong', t('board')), selectedAsset.value && (boardTool.value === 'place' || boardTool.value === 'protect') ? h('span', `${t('selected')}: ${selectedAsset.value.name}`) : null]),
             h('div', { class: 'board-actions' }, [
@@ -380,11 +382,11 @@ export function createBoardView(bindings: Bindings) {
           h('div', { class: 'board-canvas-layout' }, [
             h('div', { class: 'board-canvas-scroller' }, [h('div', { class: 'board-coordinate-frame' }, [
               h('div', { class: 'board-column-axis', 'aria-hidden': 'true' }, Array.from({ length: 9 }, (_, col) => h('span', String(col + 1)))),
-              h('div', { class: 'board-row-axis', 'aria-hidden': 'true' }, Array.from({ length: 5 }, (_, row) => h('span', String(row + 1)))),
+              h('div', { class: 'board-row-axis', 'aria-hidden': 'true' }, Array.from({ length: getStageRows(draft.value) }, (_, row) => h('span', String(row + 1)))),
               h(
                 'div',
                 { class: `lawn-grid stage-${draft.value.stage.toLowerCase()}`, 'aria-label': t('board') },
-                Array.from({ length: 5 }, (_, row) =>
+                Array.from({ length: getStageRows(draft.value) }, (_, row) =>
                   Array.from({ length: 9 }, (_, col) => {
                     const items = itemsAt(row, col);
                     const boss = getBossAtCell(row, col);
