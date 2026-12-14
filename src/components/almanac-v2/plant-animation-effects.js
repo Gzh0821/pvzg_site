@@ -43,18 +43,20 @@ export function createPlantFoodLight(PIXI, factory, stage, image, position, scal
 }
 
 // Each cue uses its own clock so nested rigs start at the scheduled frame.
-export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, plant, tracks, applyCostume, getBackground }) {
+export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, getPlant, tracks = {}, applyCostume, getBackground }) {
+  const plant = getPlant();
   const layer = new PIXI.Container();
   layer.position.copyFrom(plant.display.position);
   layer.scale.copyFrom(plant.display.scale);
   plant.display.parent.addChild(layer);
   let groundLayer;
+  let blueFire;
   function getGroundLayer() {
     if (!groundLayer) {
       groundLayer = new PIXI.Container();
       groundLayer.position.copyFrom(layer.position);
       groundLayer.scale.copyFrom(layer.scale);
-      plant.display.parent.addChildAt(groundLayer, 0);
+      layer.parent.addChildAt(groundLayer, 0);
     }
     return groundLayer;
   }
@@ -76,12 +78,13 @@ export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, p
     for (const { rig, mask } of active) dispose(rig, mask);
     active.length = 0;
     pending = [];
-    plant.display.visible = true;
+    getPlant().display.visible = true;
     time = 0;
   }
 
   function advance(dt) {
     if (!active.length && !pending.length) return;
+    const plant = getPlant();
     const previous = time;
     time += dt;
     while (pending.length && pending[0].frame / fps <= time + 1e-8) {
@@ -90,7 +93,15 @@ export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, p
       const clock = new dragonBones.WorldClock();
       clock.add(rig);
       const state = rig.animation.play(cue.clip, cue.frames ? 0 : 1);
-      if (cue.armature === plant.name) applyCostume(rig);
+      if (cue.blueFire) {
+        // The blue ground-fire prefab uses the yellow atlas with HighRed = 1.
+        if (!blueFire) {
+          blueFire = new PIXI.ColorMatrixFilter();
+          blueFire.matrix = [0, 0.5, 0.5, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0];
+        }
+        rig.display.filters = [blueFire];
+      }
+      if (cue.armature === plant.name || cue.inheritCostume) applyCostume(rig);
       if (cue.slotDisplay) rig.getSlot(cue.slotDisplay.name).displayIndex = cue.slotDisplay.index;
       if (cue.hiddenSlotSuffixes) {
         for (const slot of rig.getSlots()) {
@@ -179,12 +190,16 @@ export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, p
 
   function updateCostume() {
     for (const { rig, cue } of active) {
-      if (cue.armature === plant.name) applyCostume(rig);
+      if (cue.armature === getPlant().name || cue.inheritCostume) applyCostume(rig);
     }
   }
 
   return {
     play, advance, clear, updateCostume,
+    destroy() {
+      clear();
+      blueFire?.destroy();
+    },
     emit(cue) {
       pending.unshift({ ...cue, frame: time * fps, projectile: true });
       advance(0);

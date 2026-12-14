@@ -30,7 +30,7 @@ function draw<T>(pool: T[], count: number): T[] {
   return Array.from({ length: count }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
 }
 
-function drawCells(bounds: PreviewBounds, count: number, firstColumn = 0, lastColumn = 8) {
+export function drawCells(bounds: PreviewBounds, count: number, firstColumn = 0, lastColumn = 8) {
   const cells: [number, number][] = [];
   for (let column = firstColumn; column <= lastColumn; column++) {
     for (let lane = 0; lane < 5; lane++) cells.push(lawnTarget(bounds, column, lane));
@@ -48,7 +48,7 @@ function akeeTargets(bounds: PreviewBounds): Target[] {
 
 // Start at the shipped prefab's cabbageSpawnPoint and use its release event.
 // Resolve flight and impact against the same landing spot for this throw.
-function lob(frame: number, height: number, round: Round, targets = ahead, x = 0, top = -Infinity): EffectCue[] {
+export function lob(frame: number, height: number, round: Round, targets = ahead, x = 0, top = -Infinity): EffectCue[] {
   return targets.flatMap(([toX, toY]) => {
     const frames = round.frames ?? (typeof toX === 'number' ? 28 : 19 + Math.round(toX.rightEdgeFraction * 10));
     const burstY = round.airburst ? Math.max(top + 8, toY - 92) : toY;
@@ -146,6 +146,10 @@ function melonVolley(impact: string, airburst = false) {
 
 const snow: Round = { followRotation: true, armature: 'Prj', impact: 'Par', scale: 1, frames: 30 };
 const frozen: Round = { ...snow, pack: 'snowpea', armature: 'prj_f', impact: 'par_f' };
+export function iceBloomShards(bounds: PreviewBounds) {
+  // Ice Bloom reuses snowdrop_freeze at its own lobPoint and explosion event.
+  return lob(30, 170.116, { ...frozen, scale: 0.65, arc: 58 }, drawCells(bounds, 4));
+}
 const spore: Round = { armature: 'Prj0', clip: 'i', impact: 'Par0', scale: 1, frames: 30 };
 
 function liquidLob(bounds: PreviewBounds, isButter: boolean, food: boolean) {
@@ -206,7 +210,7 @@ function dandelionRain(bounds: PreviewBounds): EffectCue[] {
   return effects;
 }
 
-function slingVolley(bounds: PreviewBounds, food: boolean) {
+export function slingVolley(bounds: PreviewBounds, food: boolean, count = food ? 10 : 5) {
   // Represent one enemy in each lane. SlingPea shuffles occupied lanes and
   // always gives the next shot to the target with the fewest assigned peas.
   const targets = [0, 1, 2, 3, 4].map(lane =>
@@ -214,7 +218,7 @@ function slingVolley(bounds: PreviewBounds, food: boolean) {
   const height = bounds.bottom - bounds.top;
   return (food ? [30, 50, 70, 90] : [30]).flatMap(frame => {
     const lanes = draw([...targets], targets.length);
-    return (food ? lanes.concat(lanes) : lanes).flatMap(([x, y]) => {
+    return Array.from({ length: count }, (_, i) => lanes[i % lanes.length]).flatMap(([x, y]) => {
       const ticks = 48 + Math.random() * 12;
       // Compress the vertical arc into the preview while retaining the
       // original gravity relationship between a round's airtime and height.

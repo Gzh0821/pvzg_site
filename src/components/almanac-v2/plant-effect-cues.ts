@@ -15,6 +15,8 @@ export interface EffectCue {
   scaleY?: number;
   angle?: number | ((actionSeconds: number) => number);
   ground?: boolean;
+  blueFire?: boolean;
+  inheritCostume?: boolean;
   background?: string;
   /** Asset folder for a shared rig. Defaults to the current plant. */
   pack?: string;
@@ -45,6 +47,10 @@ export interface EffectCue {
 export type LocalEffectCue = EffectCue & { pack?: never };
 export interface PreviewBounds { left: number; top: number; right: number; bottom: number }
 export type EffectTrack = readonly EffectCue[] | ((bounds: PreviewBounds, foodUpgraded: boolean, background: string) => readonly EffectCue[]);
+
+export function cue(frame: number, armature: string, clip: string, options: Partial<EffectCue> = {}): EffectCue {
+  return { frame, armature, clip, x: 0, y: 0, scale: 1, ...options };
+}
 
 // Frame numbers follow the shipped armatures. Positions are in plant-local
 // coordinates, with neighboring tiles brought inside the almanac viewport.

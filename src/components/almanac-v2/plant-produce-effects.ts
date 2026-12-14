@@ -1,9 +1,9 @@
 import type { EffectCue, PreviewBounds } from './plant-effect-cues';
 import { battleScale } from './projectile-motion';
 
-type Pickup = 'Sun' | 'CoinGolden' | 'CoinSilver';
+type Pickup = 'Sun' | 'CoinGolden' | 'CoinSilver' | 'plantfood';
 
-function drop(bounds: PreviewBounds, frame: number, armature: Pickup, scale: number,
+export function drop(bounds: PreviewBounds, frame: number, armature: Pickup, scale: number,
   x: number, height: number, vx: number, vy: number): EffectCue {
   // The almanac has less headroom than the lawn. Limit the peak and landing
   // to this card and let the pickup animate briefly on the ground.
@@ -15,7 +15,7 @@ function drop(bounds: PreviewBounds, frame: number, armature: Pickup, scale: num
   const flight = (speed + Math.sqrt(speed * speed + 2 * gravity * (floor - y))) / gravity;
   const landing = Math.max(bounds.left + radius, Math.min(bounds.right - radius, x + vx * flight / battleScale));
   return {
-    frame, armature, pack: armature === 'Sun' ? 'sun-drop' : 'coin-drop',
+    frame, armature, pack: armature === 'Sun' ? 'sun-drop' : armature === 'plantfood' ? 'plant-food-drop' : 'coin-drop',
     clip: armature === 'Sun' ? 'Normal' : 'Idle', scale, x, y, projectile: true, frames: flight + 36,
     trajectory(age) {
       const t = Math.min(age, flight);

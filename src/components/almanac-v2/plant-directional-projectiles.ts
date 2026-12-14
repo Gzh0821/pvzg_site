@@ -1,4 +1,4 @@
-import type { LocalEffectCue, PreviewBounds } from './plant-effect-cues';
+import { cue, type LocalEffectCue, type PreviewBounds } from './plant-effect-cues';
 import { battleScale, flightFrames } from './projectile-motion';
 
 // A turn inside the card leaves the spinning boomerang visible on both legs.
@@ -90,3 +90,20 @@ export const rotoEffects = {
   Shoot: (bounds: PreviewBounds) => [9, 12, 15].flatMap(frame => rotoVolley(bounds, frame, false)),
   Food: (bounds: PreviewBounds) => Array.from({ length: 60 }, (_, i) => rotoVolley(bounds, 30.5 + i, true)).flat(),
 };
+
+export function grapes({ left, right, top, bottom }: PreviewBounds) {
+  const shots = [cue(20, 'Explosion', 'Play', { scale: 0.62, hidePlant: true })];
+  // GrapeShot.shoot visits the eight neighbours. The horizontal direction
+  // takes precedence when choosing the projectile's diagonal rolling clip.
+  for (const dx of [-1, 0, 1]) {
+    for (const dy of [-1, 0, 1]) {
+      if (!dx && !dy) continue;
+      const clip = dx < 0 ? 'WalkL' : dx > 0 ? 'WalkR' : dy < 0 ? 'WalkU' : 'WalkD';
+      const distance = Math.max(-left, right, -top, bottom) + 84;
+      shots.push(cue(20, 'Projectile', clip, {
+        y: -50, toX: dx * distance, toY: -50 + dy * distance * 1.15, scale: 0.65, frames: distance / 18, projectile: true,
+      }));
+    }
+  }
+  return shots;
+}

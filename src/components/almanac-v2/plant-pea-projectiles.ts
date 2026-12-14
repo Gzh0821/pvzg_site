@@ -1,7 +1,7 @@
 import { battleScale, flightFrames, laneFlight } from './projectile-motion';
 import type { EffectCue, PreviewBounds } from './plant-effect-cues';
 
-type Shot = Pick<EffectCue, 'armature'> & Partial<EffectCue>;
+export type Shot = Pick<EffectCue, 'armature'> & Partial<EffectCue>;
 const pea: Shot = { pack: 'pea-projectiles', armature: 'pea0' };
 const giant: Shot = { ...pea, armature: 'pea_g' };
 const yellow: Shot = { ...pea, armature: 'YellowPeaPrj', followRotation: true };
@@ -10,13 +10,13 @@ const ice: Shot = { armature: 'prj0' };
 const peanut: Shot = { armature: 'pea0' };
 
 // The projectile prefabs and the plant prefabs both use 0.5 world scale.
-function shot(frame: number, data: Shot = pea): EffectCue {
+export function shot(frame: number, data: Shot = pea): EffectCue {
   return { x: 66.538, y: -79.306, toX: 390, frames: 11, scale: 1, clip: 'Idle', projectile: true, ...data, frame };
 }
 
 // Peashooter.foodShooting spends its pea count evenly over two seconds.
 // Sample the game's height and velocity spread reproducibly in the card.
-function volley(count: number, start: number, data: Shot, duration = 60): EffectCue[] {
+export function volley(count: number, start: number, data: Shot, duration = 60): EffectCue[] {
   return Array.from({ length: count }, (_, i) => {
     const height = (i * 17 % 43) - 21;
     const y = (data.y ?? -79.306) + height;
@@ -38,14 +38,18 @@ export function peaPodShots(heads: number): EffectCue[] {
 }
 
 const threeSpawn: Shot = { ...pea, x: 18.538, y: -79.306 };
-function threepeaterFood(): EffectCue[] {
-  return Array.from({ length: 30 }, (_, i) => {
-    const angle = Math.PI * Math.min(i, 30 - i) / 30;
-    const frame = i * 2 + 1;
+export function threepeaterFood(mgp = false): EffectCue[] {
+  const count = mgp ? 50 : 30;
+  return Array.from({ length: count }, (_, i) => {
+    const angle = Math.PI * Math.min(i, count - i) / count;
+    const frame = i * 60 / count + 1;
     const x = 18.538 + 350 * Math.cos(angle);
     const y = 350 * Math.sin(angle);
-    return [shot(frame, threeSpawn), ...[-1, 1].map(sign =>
-      shot(frame, { ...threeSpawn, toX: x, toY: -79.306 + sign * y }))];
+    return [shot(frame, threeSpawn), ...[-1, 1].flatMap(sign => {
+      const shots = [shot(frame, { ...threeSpawn, toX: x, toY: -79.306 + sign * y })];
+      if (mgp) shots.push(shot(frame, { ...threeSpawn, toX: 18.538 + y, toY: -79.306 + sign * (x - 18.538) }));
+      return shots;
+    })];
   }).flat();
 }
 
@@ -79,7 +83,7 @@ function electricFood(bounds: PreviewBounds): EffectCue[] {
   });
 }
 
-function gooFood(bounds: PreviewBounds): EffectCue[] {
+export function gooFood(bounds: PreviewBounds, speed = 5): EffectCue[] {
   // Fit the forward lane into the card while keeping the projectile and its
   // 68-world-unit tiles on the same scale. The plant stays at its idle size.
   const tileWidth = 68 / battleScale;
@@ -87,7 +91,7 @@ function gooFood(bounds: PreviewBounds): EffectCue[] {
   const cell = tileWidth * scale;
   const start = 247 * scale;
   const end = bounds.right + 160 * scale;
-  const travel = (distance: number) => flightFrames(distance / scale, 5);
+  const travel = (distance: number) => flightFrames(distance / scale, speed);
   const pea = { armature: 'PrjFood', x: start, y: 0, scale };
   const cues = [
     shot(15, { ...pea, clip: 'spawn', toX: start, frames: 15 }),
@@ -111,21 +115,27 @@ function gooFood(bounds: PreviewBounds): EffectCue[] {
 
 // Water heads aim at a target on each side of their lane from the middle
 // socket. On land all three sockets fire parallel ordinary peas.
-export function seaShooterEffects(swimming: boolean) {
+export function seaShooterEffects(swimming: boolean, mgp = false) {
   const data: Shot = swimming ? { armature: 'pea0', followRotation: true } : pea;
-  const shoot = (bounds: PreviewBounds) => [-1, 0, 1].map(side => {
+  const shoot = (bounds: PreviewBounds, upgraded: boolean) => [-1, 0, 1].flatMap(side => {
     const bone = swimming || !side ? 'shoot0' : side < 0 ? 'shoot1' : 'shoot2';
     const dx = bounds.right + 48;
     const dy = swimming ? side * (bounds.bottom - bounds.top) / 5 : 0;
-    return shot(14, { ...data, bone, x: 0, y: 0, toX: dx, toY: dy, frames: flightFrames(Math.hypot(dx, dy), 8) });
+    const count = mgp ? (upgraded ? 5 : 4) : 1;
+    return Array.from({ length: count }, (_, i) => {
+      const y = (i - (count - 1) / 2) * 4;
+      return shot(14, { ...data, bone, x: 0, y, toX: dx, toY: dy + y,
+        frames: flightFrames(Math.hypot(dx, dy), 8 * (mgp ? 1.36 + 0.17 * i : 1)) });
+    });
   });
   const food = (bounds: PreviewBounds) => {
     const distance = Math.hypot(bounds.right - bounds.left, bounds.bottom - bounds.top);
     // Three independent directions in the forward semicircle at each decrement.
-    return Array.from({ length: 180 }, (_, i) => {
+    const count = mgp ? 150 : 60;
+    return Array.from({ length: count * 3 }, (_, i) => {
       const angle = (Math.random() - 0.5) * Math.PI;
       const y = (Math.random() * 30 - 15) / battleScale;
-      return shot(1 + Math.floor(i / 3), { ...data, bone: 'shoot0', x: 0, y,
+      return shot(1 + Math.floor(i / 3) * 60 / count, { ...data, bone: 'shoot0', x: 0, y,
         toX: distance * Math.cos(angle), toY: y + distance * Math.sin(angle),
         frames: flightFrames(distance, 6.5 + Math.random() * 3) });
     });
@@ -133,7 +143,7 @@ export function seaShooterEffects(swimming: boolean) {
   return { Shoot: shoot, Food: food };
 }
 
-function skyPeas(bounds: PreviewBounds, count: number) {
+export function skyPeas(bounds: PreviewBounds, count: number) {
   const end = bounds.right + 64;
   return Array.from({ length: count }, (_, i) => {
     const food = count > 1;
@@ -172,7 +182,7 @@ export const peaProjectiles = {
   },
   poisonpeashooter: {
     Shoot: [shot(11, { armature: 'Prj0', clip: 'i', x: 90, y: -69.46 })],
-    Food: gooFood,
+    Food: (bounds: PreviewBounds) => gooFood(bounds),
   },
   firepeashooter: { Shoot: [shot(15, yellow)] },
   gatling: { Shoot: [16, 20, 24, 28].map(frame => shot(frame)), Food: gatlingFood },

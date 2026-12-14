@@ -67,8 +67,11 @@ const labels = computed(() => getAlmanacText(props.locale));
 const foodUpgraded = ref(false);
 const controlsPath = '/assets/almanac-animation/controls/';
 const clipControls = computed(() => ({
+  Skill: { label: labels.value.skill, icon: '/assets/wikicon/Special2I.webp' },
+  ProduceFood: { label: labels.value.produceFood, icon: controlsPath + 'plant-food.webp' },
   ChargedShot: { label: labels.value.chargedShot, icon: '/assets/wikicon/Fila-mint_familyicon.webp' },
-  Shoot: { label: labels.value.shoot, icon: controlsPath + 'attack.webp' },
+  Shoot: { label: labels.value.shoot, icon: actions.value.includes('Attack')
+    ? '/assets/wikicon/Appease-mint_familyicon.webp' : controlsPath + 'attack.webp' },
   Lob: { label: labels.value.lob, icon: controlsPath + 'attack.webp' },
   Lob_Butter: { label: labels.value.lobButter, icon: controlsPath + 'butter.webp' },
   Produce: { label: labels.value.produceSun, icon: controlsPath + 'sun.webp' },
@@ -163,6 +166,7 @@ onBeforeUnmount(() => controller?.abort());
   gap: 5px;
 }
 .clips button {
+  box-sizing: border-box;
   position: relative;
   flex: none;
   display: grid;
@@ -190,10 +194,14 @@ onBeforeUnmount(() => controller?.abort());
   object-fit: contain;
   filter: drop-shadow(0 1px 1px #203216);
 }
-.clips img[src$="attack.webp"] {
+.clips img[src$="attack.webp"],
+.clips img[src$="Special2I.webp"] {
   width: 90%;
   height: 90%;
   border-radius: 50%;
+}
+@media (max-width: 340px) {
+  .clips { gap: 3px; }
 }
 .clips button[data-playing=true] {
   background: radial-gradient(ellipse at 40% 25%, #ffea85, #b68a27 85%);

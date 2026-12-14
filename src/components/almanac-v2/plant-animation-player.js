@@ -36,6 +36,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
   const alternate = config.alternateShot;
   let nextAlternate = false;
   const packs = new Set(config.effectPacks);
+  for (const entry of forms) if (entry.pack) packs.add(entry.pack);
   for (const tracks of [config.effects, { Shoot: alternate?.effects ?? [] }, ...forms.map(form => form.effects)]) {
     for (const cues of Object.values(tracks ?? {})) {
       if (typeof cues === 'function') continue;
@@ -52,10 +53,10 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
   }
   const [{ PIXI, dragonBones }, plantAssets, effectAssets, lightImage, iceImages] = await Promise.all([
     import('./vendor/pixi-8.9.2-dragonbones-5.7.mjs'),
-    loadRigAssets(code),
+    loadRigAssets(config.pack ?? code),
     Promise.all([...packs].map(async name => [name, await loadRigAssets(name)])),
     readImage(lightTextureUrl, signal),
-    code === 'snowpea' && loadSnowPeaIce(readImage, signal),
+    (code === 'snowpea' || config.pack === 'snowpea') && loadSnowPeaIce(readImage, signal),
   ]);
   signal.throwIfAborted();
 
@@ -69,7 +70,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
   let formIndex = 0;
   let form = forms[0];
   let actions = formActions(config, form);
-  let jellySpikes;
+  let jellySpikes, ambient;
   const shields = [];
   let shieldPending = false;
   let fullJelly = false;
@@ -87,10 +88,11 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
   function destroy() {
     observer?.disconnect();
     resizeObserver?.disconnect();
-    effects?.clear();
+    effects?.destroy();
     for (const effect of foodEffects) effect.destroy();
     for (const shield of shields) shield.dispose();
     jellySpikes?.dispose();
+    ambient?.dispose();
     probe?.dispose();
     armature?.dispose();
     factory?.clear(true);
@@ -108,8 +110,31 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     rig.advanceTime(0);
   }
 
-  function startClip(rig, step, poseForm = form, upgraded = hasFoodAppearance) {
-    const clip = typeof step === 'string' ? step : step?.clip ?? poseForm?.idle ?? config.idle;
+  // Growth can replace the whole armature (Seedling), or its atlas (Tile Turnip).
+  function bodyFor(rig, poseForm, timeline) {
+    const name = poseForm?.armature ?? config.armature;
+    const pack = poseForm?.pack ?? code;
+    if (rig && rig.armatureData === factory.getDragonBonesData(pack).getArmature(name)) return rig;
+    const next = factory.buildArmature(name, pack);
+    timeline.add(next);
+    if (rig) {
+      const display = rig.display;
+      next.display.position.copyFrom(display.position);
+      next.display.scale.copyFrom(display.scale);
+      if (display.parent) display.parent.addChildAt(next.display, display.parent.getChildIndex(display));
+      display.removeFromParent();
+      timeline.remove(rig);
+      rig.dispose();
+    }
+    return next;
+  }
+
+  function randomClips(poseForm) {
+    return poseForm?.randomIdle ?? (poseForm?.idle ? undefined : config.randomIdle);
+  }
+
+  function startClip(rig, step, poseForm = form, upgraded = hasFoodAppearance, idleVariant) {
+    const clip = typeof step === 'string' ? step : step?.clip ?? idleVariant ?? poseForm?.idle ?? config.idle;
     const size = step?.scale ?? poseForm?.scale ?? 1;
     const target = gameFrame.displayScale * gameFrame.prefabScale * size;
     if (rig === armature && target > rig.display.scale.x) {
@@ -122,7 +147,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     rig.animation.reset();
     const playback = rig.animation.animationConfig;
     playback.animation = clip;
-    playback.playTimes = !step || step.seconds ? 0 : step.repeats ?? 1;
+    playback.playTimes = !step ? (randomClips(poseForm)?.length ? 1 : 0) : step.seconds ? 0 : step.repeats ?? 1;
     if (step?.fromFrame !== undefined || step?.toFrame !== undefined) {
       const fps = rig.armatureData.frameRate;
       playback.position = (step.fromFrame ?? 0) / fps;
@@ -137,20 +162,27 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
       slot.displayIndex = (upgraded || step?.foodAppearance) ? index : slot.slotData.displayIndex;
     }
     applyCostume(rig);
-    if (poseForm) {
+    if (poseForm || step?.slots) {
       // Murkadamia's initial 60% jelly uses display 1. Plant Food fills it (display 0).
       const jellyIndex = (rig === probe ? upgraded : fullJelly) ? 0 : 1;
       for (const slot of rig.getSlots()) {
-        if (poseForm.powered !== undefined && slot.name.includes('_DARK')) {
+        if (poseForm?.powered !== undefined && slot.name.includes('_DARK')) {
           const index = Number(poseForm.powered);
           // Cocos hides a missing display. The web runtime clamps to the last texture.
           slot.displayIndex = index < slot.displayFrameCount ? index : -1;
         }
-        if (poseForm.heads && /_HEAD[0-4]$/.test(slot.name)) slot.displayIndex = Number(slot.name.at(-1)) < poseForm.heads ? 0 : -1;
-        if (poseForm.jelly !== undefined && slot.name.startsWith('JELLY')) slot.displayIndex = poseForm.jelly ? jellyIndex : -1;
+        if (poseForm?.heads && /_(HEAD|UH)[0-4]$/.test(slot.name)) {
+          const visible = Number(slot.name.at(-1)) < poseForm.heads;
+          slot.displayIndex = visible ? Number(slot.name.includes('_UH') && upgraded) : -1;
+        }
+        if (poseForm?.jelly !== undefined && slot.name.startsWith('JELLY')) slot.displayIndex = poseForm.jelly ? jellyIndex : -1;
+        const slots = step?.slots ?? poseForm?.slots;
+        const index = typeof slots === 'function' ? slots(slot.name) : slots?.[slot.name];
+        if (index !== undefined) slot.displayIndex = index < slot.displayFrameCount ? index : -1;
       }
       rig.advanceTime(0);
     }
+    if (step?.child) rig.getSlot(step.child.slot).childArmature.animation.play(step.child.clip, 1);
     return state;
   }
 
@@ -163,11 +195,9 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     let poseWidth = 0, poseHeight = 0;
     const extras = [];
 
-    const parts = probe.getSlots().map(slot => ({
-      slot, body: false, rect: new PIXI.Bounds(),
-    }));
+    let parts;
     const visible = slot => slot.displayIndex >= 0 && slot.display?.visible && slot.display.alpha > 0;
-    function recordPose(isRest, idleBounds) {
+    function recordPose(isRest) {
       pose.clear();
       extras.length = 0;
       for (const { slot, body, rect } of parts) {
@@ -176,38 +206,42 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
         if (body) pose.addBounds(rect);
         else extras.push(rect);
       }
-      const anchor = pose.isValid ? pose : idleBounds;
+      // An instant plant can vanish entirely. Hidden blast slots can extend
+      // far beyond the card, so never frame them as a replacement body.
+      if (!pose.isValid) return;
       if (config.framing === 'flight') {
-        if (isRest) idlePose.addBounds(anchor);
-        poseWidth = Math.max(poseWidth, anchor.width);
-        poseHeight = Math.max(poseHeight, anchor.height);
+        if (isRest) idlePose.addBounds(pose);
+        poseWidth = Math.max(poseWidth, pose.width);
+        poseHeight = Math.max(poseHeight, pose.height);
       }
-      bodyBounds.addBounds(anchor);
-      effectBounds.addBounds(anchor);
+      bodyBounds.addBounds(pose);
+      effectBounds.addBounds(pose);
       for (const rect of extras) {
-        if (rect.minX <= anchor.maxX && rect.maxX >= anchor.minX &&
-            rect.minY <= anchor.maxY && rect.maxY >= anchor.minY) effectBounds.addBounds(rect);
+        if (rect.minX <= pose.maxX && rect.maxX >= pose.minX &&
+            rect.minY <= pose.maxY && rect.maxY >= pose.minY) effectBounds.addBounds(rect);
       }
     }
 
     function measureForm(poseForm, upgraded) {
+      probe = bodyFor(probe, poseForm, probeClock);
       startClip(probe, undefined, poseForm, upgraded);
-      const idleBounds = probe.display.getBounds();
-      for (const part of parts) {
-        const { slot } = part;
-        part.body = !slot.name.includes('COS') &&
+      parts = probe.getSlots().map(slot => {
+        const body = !slot.name.includes('COS') && !config.effectSlots?.includes(slot.name) &&
           (config.bodySlots?.includes(slot.name) || foodSlots.has(slot.name) || visible(slot));
-      }
+        return { slot, body, rect: new PIXI.Bounds() };
+      });
       const steps = Object.values(formActions(config, poseForm)).filter(Boolean).flat();
+      if (upgraded && config.upgradedActions) steps.push(...Object.values(config.upgradedActions).flat());
+      steps.push(...(randomClips(poseForm) ?? []));
       steps.push(...Object.values({ ...config.recoverAfter, ...poseForm?.recoverAfter }).flat());
       if (alternate && formActions(config, poseForm).Shoot) steps.push(alternate.clip);
       if (poseForm?.enter) steps.push(poseForm.enter);
-      for (const step of [undefined, ...steps]) {
+      for (const step of new Set([undefined, ...steps])) {
         const state = startClip(probe, step, poseForm, upgraded);
         const duration = Math.min(state.totalTime, step?.seconds ?? Infinity);
         const count = Math.ceil(duration * probe.armatureData.frameRate);
         const isRest = !step && poseForm === forms[0] && !upgraded;
-        recordPose(isRest, idleBounds);
+        recordPose(isRest);
         // Include both sides of display switches and the interpolation between keys.
         const dt = duration / count;
         const epsilon = 1e-6;
@@ -215,7 +249,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
         for (let i = 0; i < count; i++) {
           for (const delta of deltas) {
             probeClock.advanceTime(delta);
-            recordPose(isRest, idleBounds);
+            recordPose(isRest);
           }
         }
       }
@@ -265,6 +299,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     recovery = undefined;
     formIndex = index;
     form = forms[index];
+    armature = bodyFor(armature, form, clock);
     actions = formActions(config, form);
     if (jellySpikes) {
       fullJelly = false;
@@ -371,7 +406,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     } else {
       for (const effect of foodEffects) effect.clear();
     }
-    let clips = actions[name];
+    let clips = (hasFoodAppearance && config.upgradedActions?.[name]) || actions[name];
     let tracks = form?.effects;
     if (name === 'Shoot' && clips && alternate) {
       const useAlternate = alternate.chance === undefined ? nextAlternate : Math.random() < alternate.chance;
@@ -397,11 +432,13 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     factory = new dragonBones.PixiFactory(undefined, false);
     // The preview sequences the plant's clips itself. Retain slot-level play
     // actions, which start nested animations such as Bonk Choy's punches.
-    const body = plantAssets[0].armature.find(rig => rig.name === config.armature);
-    for (const clip of body.animation) {
-      for (const frame of clip.frame ?? []) delete frame.action;
-    }
     function registerRig(name, [skeleton, atlas, image]) {
+      for (const body of skeleton.armature) {
+        if (body.name !== config.armature && !forms.some(entry => entry.armature === body.name)) continue;
+        for (const clip of body.animation) {
+          for (const frame of clip.frame ?? []) delete frame.action;
+        }
+      }
       const texture = new PIXI.ImageSource({ resource: image });
       textures.push(texture);
       factory.parseDragonBonesData(skeleton, name);
@@ -410,8 +447,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     registerRig(code, plantAssets);
     for (const [name, assets] of effectAssets) registerRig(name, assets);
     // Use the rig's own atlas. An override would also bind textures to same-named child armatures.
-    armature = factory.buildArmature(config.armature, code);
-    clock.add(armature);
+    armature = bodyFor(null, form, clock);
     if (config.foodSlots) {
       for (const { name } of armature.getSlots()) {
         const index = typeof config.foodSlots === 'function' ? config.foodSlots(name) : config.foodSlots[name];
@@ -428,13 +464,21 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
       width / 2 + (x + bodyX * prefabScale) * displayScale,
       height / 2 - originY - (y + bodyY * prefabScale) * displayScale,
     );
-    probe = factory.buildArmature(config.armature, code);
-    probeClock.add(probe);
+    probe = bodyFor(null, form, probeClock);
     probe.display.scale.copyFrom(display.scale);
     probe.display.position.copyFrom(display.position);
     // foodLightPAR is a 0.7× prefab placed at the plant's tile, behind its body.
     foodEffects.push(createPlantFoodLight(PIXI, factory, app.stage, lightImage, display.position, displayScale * 0.7));
     if (iceImages) foodEffects.push(createSnowPeaIce(PIXI, app.stage, display, iceImages));
+    if (config.ambient) {
+      const { armature, clip, y, scale } = config.ambient;
+      ambient = factory.buildArmature(armature, code);
+      clock.add(ambient);
+      ambient.display.position.set(display.x, display.y + y * display.scale.y);
+      ambient.display.scale.set(display.scale.x * scale);
+      ambient.animation.play(clip, 0);
+      app.stage.addChildAt(ambient.display, 0);
+    }
     if (forms.some(entry => entry.jelly)) {
       jellySpikes = factory.buildArmature('_spikes', code, '', code);
       clock.add(jellySpikes);
@@ -445,8 +489,8 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
       app.stage.addChild(jellySpikes.display);
     }
     app.stage.addChild(display);
-    if (config.effects) {
-      effects = createPlantEffects({ PIXI, dragonBones, factory, screen: app.screen, code, plant: armature, tracks: config.effects, applyCostume, getBackground });
+    if (config.effects || forms.some(entry => entry.effects)) {
+      effects = createPlantEffects({ PIXI, dragonBones, factory, screen: app.screen, code, getPlant: () => armature, tracks: config.effects, applyCostume, getBackground });
     }
     const advanceSweep = code === 'laser_bean' ? createLaserBeanSweep(armature, app.screen, effects, getBackground) : null;
     host.appendChild(app.canvas);
@@ -455,6 +499,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     app.ticker.add(ticker => {
       const dt = Math.min(ticker.deltaMS / 1000, 0.1);
       if (growth) {
+        const display = armature.display;
         const size = Math.min(growth.target, display.scale.x + growth.rate * dt);
         display.scale.set(size);
         if (size === growth.target) growth = undefined;
@@ -478,7 +523,16 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
       }
       effects?.advance(dt);
       advanceSweep?.();
-      if (action === config.idle) return;
+      if (action === config.idle) {
+        const variants = randomClips(form);
+        if (variants?.length && armature.animation.isCompleted) {
+          // AnimationController.playIdle rounds both the rate draw and the choice.
+          const variant = Math.random() < (config.randomRate ?? 100) / 200
+            ? variants[Math.round(Math.random() * (variants.length - 1))] : undefined;
+          startClip(armature, undefined, form, hasFoodAppearance, variant);
+        }
+        return;
+      }
       if (secondsLeft !== null) secondsLeft = Math.max(0, secondsLeft - dt);
       const done = secondsLeft === null ? armature.animation.isCompleted : secondsLeft === 0;
       if (done && (pendingClips.length || !effects?.holdsAction)) playNextClip();
