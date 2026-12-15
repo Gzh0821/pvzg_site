@@ -112,7 +112,7 @@ https://pvzge.com/jsons/schema/gpn-worldmap.schema.json
             id: 'branch-2-1',
             type: 'level',
             appearance: 'normal',
-            levels: ['egypt20_1'],
+            levels: ['egypt20'],
             title: '2-1',
             relativePosition: { x: 220, y: 180 },
           },
