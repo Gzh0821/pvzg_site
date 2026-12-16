@@ -24,12 +24,6 @@ next: false
 > [!warning]
 > Back up the original configuration and use an export from the current game version. Binding several actions to one key may cause conflicts.
 
-## Related Tools and Guides
-
-- Edit save and progression data: [Save Editor](./save-editor.md)
-- Check plant and zombie IDs: [Online Almanac](../almanac/)
-- Learn datapacks and patching: [MOD Guide](../guide/mod/)
-
 <ins class="adsbygoogle"
      style="display:block"
      data-ad-client="ca-pub-2336226859954206"
@@ -39,3 +33,9 @@ next: false
 </ins>
 
 <Editor />
+
+## Related Tools and Guides
+
+- Edit save and progression data: [Save Editor](./save-editor.md)
+- Check plant and zombie IDs: [Online Almanac](../almanac/)
+- Learn datapacks and patching: [MOD Guide](../guide/mod/)

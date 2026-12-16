@@ -24,12 +24,6 @@ next: false
 > [!warning]
 > 编辑前备份原配置，并使用当前游戏版本导出的文件。同一按键绑定多个功能可能冲突。
 
-## 相关工具与教程
-
-- 存档编辑与资源修改：[存档编辑器](./save-editor.md)
-- 植物与僵尸 ID 查询：[在线图鉴](../almanac/)
-- 补丁与数据包制作：[MOD 教程](../guide/mod/)
-
 <ins class="adsbygoogle"
      style="display:block"
      data-ad-client="ca-pub-2336226859954206"
@@ -39,3 +33,9 @@ next: false
 </ins>
 
 <Editor />
+
+## 相关工具与教程
+
+- 存档编辑与资源修改：[存档编辑器](./save-editor.md)
+- 植物与僵尸 ID 查询：[在线图鉴](../almanac/)
+- 补丁与数据包制作：[MOD 教程](../guide/mod/)

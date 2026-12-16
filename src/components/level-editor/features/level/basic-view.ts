@@ -64,7 +64,9 @@ export function createBasicView(bindings: Bindings) {
                   draft.value.stageSource = 'LevelModules';
                 }
               },
-              availableStageOptions.value.map((stage) => h('option', { value: stage.value }, stage.label))
+              availableStageOptions.value.map((stage) => h('option', {
+                value: stage.value, selected: stage.value === draft.value.stage
+              }, stage.label))
             )
           ]),
           h('div', { class: 'field-row compact' }, [

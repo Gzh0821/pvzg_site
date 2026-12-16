@@ -67,7 +67,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   LOCALES, QUESTIONS, QUIZ_RESULT_SESSION_KEY, QUIZ_SESSION_KEY, QUIZ_VERSION,
   TIE_BREAK_QUESTIONS, UI_COPY, getResultPath, t,
@@ -138,9 +138,11 @@ const focusQuestion = async () => {
     block: 'start',
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
   });
-  if (!lastInputWasPointer) questionHeading.value?.focus({ preventScroll: true });
-  lastInputWasPointer = false;
 };
+// The new heading only exists after the outgoing question has left.
+watch(questionHeading, heading => {
+  if (heading && !lastInputWasPointer) heading.focus({ preventScroll: true });
+}, { flush: 'post' });
 const startQuiz = () => {
   window.clearTimeout(advanceTimer);
   answers.value = []; tieAnswers.value = []; currentIndex.value = 0; currentTieQuestionId.value = '';
@@ -215,7 +217,8 @@ const revealResult = (evaluation) => {
 };
 const handleKeydown = (event) => {
   lastInputWasPointer = false;
-  if (!['quiz', 'tie'].includes(stage.value) || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (!questionHeading.value || !['quiz', 'tie'].includes(stage.value) || event.repeat) return;
+  if (event.target?.closest?.('input, textarea, select, [contenteditable]') || event.altKey || event.ctrlKey || event.metaKey) return;
   const index = Number(event.key) - 1;
   if (!Number.isInteger(index) || !currentQuestion.value.options[index]) return;
   event.preventDefault(); selectOption(currentQuestion.value.options[index].id);
@@ -251,6 +254,7 @@ onBeforeUnmount(() => { window.clearTimeout(advanceTimer); window.removeEventLis
 }
 
 .pq-panel {
+  box-sizing: border-box;
   min-height: 570px;
   padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 5vw, 4.5rem);
   background: linear-gradient(90deg, rgba(4, 18, 29, .66), rgba(4, 18, 29, .4));
@@ -284,8 +288,16 @@ onBeforeUnmount(() => { window.clearTimeout(advanceTimer); window.removeEventLis
 
 .pq-intro h1 {
   max-width: 12ch;
+  text-wrap: balance;
   font-size: clamp(2.6rem, 5vw, 4.3rem);
   line-height: 1.02;
+}
+
+:lang(zh) .pq-intro h1 {
+  max-width: none;
+  font-size: clamp(2.4rem, 4.4vw, 3.8rem);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .pq-actions {
@@ -512,7 +524,8 @@ onBeforeUnmount(() => { window.clearTimeout(advanceTimer); window.removeEventLis
   .pq-shell { width: min(100%, calc(100vw - 1rem)); min-height: 0; margin-top: .75rem; background-position: 50% center; }
   .pq-panel { min-height: 0; padding: 1.4rem .35rem 2rem; background: rgba(4, 18, 29, .7); }
   .pq-intro { grid-template-columns: 1fr; gap: .8rem; padding-inline: 1rem; }
-  .pq-intro h1 { max-width: 14ch; font-size: clamp(2.35rem, 12vw, 3.7rem); }
+  .pq-intro h1, :lang(zh) .pq-intro h1 { max-width: 14ch; font-size: clamp(2.35rem, 12vw, 3.7rem); }
+  :lang(zh) .pq-intro h1 { font-size: min(10.5vw, 3.5rem); }
   .pq-plant-stage { order: -1; height: 210px; }
   .pq-plant-stage::before { inset-inline: 0; }
   .pq-plant { inset-block-end: 35px; width: 130px; height: 155px; }

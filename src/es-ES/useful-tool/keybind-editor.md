@@ -24,12 +24,6 @@ next: false
 > [!warning]
 > Haz una copia de la configuración y usa una exportación de la versión actual. Varias acciones en una tecla pueden entrar en conflicto.
 
-## Herramientas y guias relacionadas
-
-- Editar progreso y guardado: [Editor de guardado](./save-editor.md)
-- Consultar IDs de plantas y zombis: [Almanaque en linea](../almanac/)
-- Aprender parches y datapacks: [Guia de MOD](../guide/mod/)
-
 <ins class="adsbygoogle"
   style="display:block"
   data-ad-client="ca-pub-2336226859954206"
@@ -38,3 +32,9 @@ next: false
   data-full-width-responsive="true"> </ins>
 
 <Editor />
+
+## Herramientas y guias relacionadas
+
+- Editar progreso y guardado: [Editor de guardado](./save-editor.md)
+- Consultar IDs de plantas y zombis: [Almanaque en linea](../almanac/)
+- Aprender parches y datapacks: [Guia de MOD](../guide/mod/)

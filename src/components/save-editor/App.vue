@@ -1,21 +1,13 @@
 <template>
     <ClientOnly>
-    <a-config-provider :theme="{
-        token: {
-            colorPrimary: $isDarkMode ? '#65d8cf' : '#08726c',
-            borderRadius: 12,
-            colorTextLightSolid: $isDarkMode ? '#062d2a' : '#fff',
-            colorError: $isDarkMode ? '#ffa49c' : '#b24037',
-            fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
-        },
-        algorithm: $isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm,
-        components: {}
-    }">
-    <div class="save-editor-shell">
-        <div class="tool-header">
-            <div class="tool-title-block">
-                <a-typography-title :level="2" class="tool-title">{{ t('title') }}</a-typography-title>
-                <a-typography-text type="secondary">{{ t('game version', { version: gameVersion }) }}</a-typography-text>
+    <GardenTool>
+    <div class="garden-tool save-editor-shell">
+        <header class="garden-bar">
+            <div class="garden-label">
+                <img src="/assets/image/quiz-plants/sunflower.png" alt="" />
+                <span><strong v-if="archiveData.name">{{ archiveData.name }}</strong>
+                    <small>{{ t('game version', { version: gameVersion }) }}</small>
+                </span>
             </div>
             <div class="save-actions">
                 <a-upload :before-upload="handleUpload" accept=".json" :showUploadList="false">
@@ -24,18 +16,18 @@
                         {{ t('upload save') }}
                     </a-button>
                 </a-upload>
-                <a-button @click="newArchive">
+                <a-button @click="requestReplacement(newArchive)">
                     <template #icon><file-add-outlined /></template>
                     {{ t('new save') }}
                 </a-button>
-                <a-popconfirm :title="t('discard save question')" @confirm="clearArchive" :ok-text="t('clear save')" :cancel-text="t('cancel')">
-                    <a-button danger :disabled="!Object.keys(archiveData).length">
+                <a-popconfirm v-if="Object.keys(archiveData).length" :title="t('discard save question')" @confirm="clearArchive" :ok-text="t('clear save')" :cancel-text="t('cancel')">
+                    <a-button danger>
                         <template #icon><delete-outlined /></template>
                         {{ t('clear save') }}
                     </a-button>
                 </a-popconfirm>
             </div>
-        </div>
+        </header>
         <a-alert v-if="validationErrors.length" :message="t('invalid save')" type="error" class="validation-alert">
             <template #description><ul><li v-for="error in validationErrors" :key="error">{{ error === 'save' ? t('save file required') : error }}</li></ul></template>
         </a-alert>
@@ -286,11 +278,7 @@
                 </div>
             </a-form>
         </div>
-        <div v-else class="empty-state">
-            <div class="empty-symbol"><FileAddOutlined /></div>
-            <h3>{{ t('empty title') }}</h3>
-            <p>{{ t('empty description') }}</p>
-        </div>
+        <p v-else class="empty-state">{{ t('empty description') }}</p>
     </div>
     <a-modal v-model:open="previewOpen" :title="t('changes title')" :footer="null" width="min(900px, 95vw)">
         <div class="change-list">
@@ -301,14 +289,18 @@
             </details>
         </div>
     </a-modal>
-    </a-config-provider>
+    <a-modal centered :open="!!pendingReplacement" :title="t('replace save question')"
+        :ok-text="t('discard changes')" ok-type="danger" :cancel-text="t('cancel')"
+        @ok="confirmReplacement" @cancel="pendingReplacement = null" />
+    </GardenTool>
     </ClientOnly>
 </template>
 
 <script lang="ts" setup>
 import { ref, computed, inject, watch } from 'vue'
 import { ClientOnly } from 'vuepress/client'
-import { message, theme } from 'ant-design-vue'
+import { message } from 'ant-design-vue'
+import GardenTool from '../GardenTool.vue'
 import { DeleteOutlined, FileAddOutlined, SaveOutlined, UploadOutlined, WalletOutlined, AppstoreOutlined, ExperimentOutlined, GlobalOutlined, GiftOutlined, CalendarOutlined, SettingOutlined } from '@ant-design/icons-vue'
 import { useI18n } from 'vue-i18n'
 import JSON5 from 'json5'
@@ -515,11 +507,24 @@ const previewOpen = ref(false);
 const validationErrors = ref<string[]>([]);
 let lastSnapshot = '{}';
 const snapshot = () => JSON.stringify({ archive: archiveData.value, other: otherData.value });
+let cleanSnapshot = snapshot();
+const pendingReplacement = ref<(() => void) | null>(null);
+const requestReplacement = (replace: () => void) => {
+    if (snapshot() !== cleanSnapshot) pendingReplacement.value = replace;
+    else replace();
+};
+const confirmReplacement = () => {
+    pendingReplacement.value?.();
+    pendingReplacement.value = null;
+};
 const beginSession = (original: Record<string, any>) => {
     originalData.value = JSON.parse(JSON.stringify(original));
     history.value = [];
     activeSection.value = 'basic';
+    selectPlantValue.value = '';
+    upgradeQuery.value = '';
     lastSnapshot = snapshot();
+    cleanSnapshot = lastSnapshot;
     validationErrors.value = [];
 };
 watch(snapshot, (next) => {
@@ -725,14 +730,15 @@ const handleUpload = (file: File) => {
                 message.error(t('invalid save'));
                 return;
             }
-            // 记录上传版本
-            uploadVersion.value = data.version;
-            archiveData.value = normalizeArchive(data);
-            // 保存 defaultArchive 中不存在的字段，下载时原样恢复
-            otherData.value = Object.fromEntries(
-                Object.entries(data).filter(([key]) => !handledSaveKeys.has(key) && !legacySaveKeys.has(key))
-            );
-            beginSession(data);
+            const normalized = normalizeArchive(data);
+            requestReplacement(() => {
+                uploadVersion.value = data.version;
+                archiveData.value = normalized;
+                otherData.value = Object.fromEntries(
+                    Object.entries(data).filter(([key]) => !handledSaveKeys.has(key) && !legacySaveKeys.has(key))
+                );
+                beginSession(data);
+            });
         } catch (err) {
             message.error(t('parse error'));
             console.error(err);
@@ -818,6 +824,7 @@ const saveArchive = () => {
     a.href = url;
     a.download = `${saveName}.json`;
     a.click();
+    cleanSnapshot = snapshot();
     URL.revokeObjectURL(url);
     trackEvent('tool_complete', {
         tool_action: 'export',

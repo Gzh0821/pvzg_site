@@ -1,11 +1,6 @@
 <template>
-  <a-config-provider
-    :theme="{
-      token: { colorPrimary: $isDarkMode ? '#a2d7b3' : '#206b4f', borderRadius: 7, controlHeight: 36 },
-      algorithm: $isDarkMode ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm
-    }"
-  >
-    <section id="level-editor-workspace" class="level-editor-shell">
+  <GardenTool>
+    <section id="level-editor-workspace" class="garden-tool level-editor-shell">
       <header class="editor-topbar">
         <div class="title-block">
           <div class="title-row">
@@ -176,11 +171,11 @@
         <ConveyorEditorPanel />
       </a-drawer>
     </section>
-  </a-config-provider>
+  </GardenTool>
 </template>
 
 <script setup lang="ts">
-import { theme as antdTheme } from 'ant-design-vue';
+import GardenTool from '../GardenTool.vue';
 import { computed, defineComponent, h, ref, watch } from 'vue';
 import WorkbenchLayout from './ui/WorkbenchLayout.vue';
 import WorkbenchIcon from './ui/WorkbenchIcon';

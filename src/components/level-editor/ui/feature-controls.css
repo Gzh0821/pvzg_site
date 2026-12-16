@@ -33,15 +33,18 @@
 .event-catalog > button { min-height: 44px; padding: .65rem; text-align: start; border: 0; border-bottom: 1px solid var(--editor-border); border-radius: 0; background: none; color: var(--editor-text); cursor: pointer; font: inherit; }
 .event-catalog > button:hover { background: color-mix(in srgb, var(--editor-accent) 10%, transparent); }
 .level-editor-shell .direct-wave-board { margin: 0; border-radius: 12px; background: color-mix(in srgb, var(--editor-accent) 4%, transparent); border: 1px solid var(--editor-border); }
-.level-editor-shell .direct-wave-board .lane-preview-row { min-height: 64px; padding: .35rem; border-radius: 0; }
+.level-editor-shell .direct-wave-board .lane-preview-row { grid-template-columns: 3.25rem minmax(0, 1fr) 44px; min-height: 64px; padding: .35rem; border-radius: 0; }
+.level-editor-shell .direct-wave-board .lane-preview-row > button { border: 0; padding: 2px; border-radius: 6px; background: var(--editor-panel); font-size: .8rem; }
+.level-editor-shell .direct-wave-board .lane-number[aria-pressed="true"] { background: var(--editor-selected); color: var(--editor-accent); font-weight: 650; }
+.level-editor-shell .direct-wave-board .lane-add:disabled { background: transparent; }
 .level-editor-shell .direct-wave-board .lane-zombies { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; }
 .wave-zombie-token { display: flex; align-items: center; gap: .3rem; max-width: 100%; padding: .35rem; background: var(--editor-panel-raised); border: 1px solid var(--editor-border); border-radius: 10px; cursor: grab; }
 .wave-zombie-token:active { cursor: grabbing; }
 .wave-zombie-token img { width: 36px; height: 30px; object-fit: contain; flex: 0 0 36px; }
 .wave-zombie-token strong { font-size: .8125rem; font-weight: 600; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wave-zombie-token input { width: 44px; min-width: 0; padding: .35rem .2rem; font-variant-numeric: tabular-nums; }
-.wave-zombie-token select { width: 44px; min-width: 0; padding: .35rem .1rem; }
-.level-editor-shell .wave-zombie-token button { width: 28px; min-height: 36px; padding: 0; color: var(--editor-muted); }
+.level-editor-shell .wave-zombie-token input[type="number"] { width: 48px; min-width: 0; padding: .35rem .2rem; font-variant-numeric: tabular-nums; }
+.level-editor-shell .wave-zombie-token select { width: 64px; min-width: 0; padding: .35rem .1rem; }
+.level-editor-shell .wave-zombie-token button { width: 36px; min-height: 36px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--editor-muted); }
 .seed-target-workspace { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 1.25rem; margin-top: 1rem; }
 .seed-target-workspace.single-target { grid-template-columns: minmax(0, 1fr); }
 .seed-target-list { display: flex; flex-direction: column; align-self: start; }
@@ -70,9 +73,12 @@
   .seed-target-list { flex-direction: row; flex-wrap: wrap; gap: .25rem; }
 }
 @media (max-width: 600px) {
-  .level-editor-shell .direct-wave-board .lane-preview-row { grid-template-columns: 44px minmax(0, 1fr) 44px; padding: .25rem; }
-  .level-editor-shell .direct-wave-board .lane-preview-row > button { width: 44px; min-height: 44px; }
-  .wave-zombie-token { flex-wrap: wrap; gap: .25rem; }
+  .level-editor-shell .direct-wave-board .lane-preview-row { padding: .25rem; }
+  .level-editor-shell .direct-wave-board .lane-preview-row > button { width: 100%; min-height: 44px; }
+  .level-editor-shell .direct-wave-board .lane-zombies { padding-inline: .25rem; }
+  .level-editor-shell .wave-zombie-token { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 44px; gap: .25rem; width: 100%; }
+  .level-editor-shell .wave-zombie-token strong { grid-column: 2 / -1; max-width: none; }
+  .level-editor-shell .wave-zombie-token :is(input[type="number"], select) { width: 100%; font-size: .8125rem; }
   .level-editor-shell .wave-zombie-token :is(input, select, button) { min-height: 44px; }
   .level-editor-shell .wave-zombie-token button { width: 44px; }
   .wave-zombie-token strong { max-width: 70px; }

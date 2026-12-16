@@ -1,5 +1,6 @@
 import { getStageRows } from '../../board-layout.mjs';
 import { getMoldedSquares, setMoldedSquares } from '../../objective-codec.mjs';
+import { almanacBackgrounds, getAlmanacWorldBackground } from '../../../almanac-v2/world-backgrounds';
 import { resolveBoardGridMapSquares } from '../../../game-data/board-grid-maps';
 import { computed, defineComponent, h } from 'vue';
 import { CloseOutlined, DeleteOutlined } from '@ant-design/icons-vue';
@@ -9,6 +10,19 @@ import BoardRulesPanel from '../../board-rules-panel';
 import ObjectivesPanel from '../../objectives-panel';
 import type { BoardItem, BoardRuleModuleDraft, StarObjectiveDraft, CellEffectEntry } from '../../core/types';
 import type { LevelEditorRuntime } from '../../app/use-level-editor';
+
+function stageTerrain(stage: string) {
+  const name = stage.toLowerCase();
+  const world = name.startsWith('west') ? 'cowboy'
+    : /^(monk|abbot)/.test(name) ? 'kongfu'
+    : name.startsWith('pool') ? 'modern'
+    : almanacBackgrounds.find(world => name.startsWith(world)) ?? 'frontyard';
+  return `url("${getAlmanacWorldBackground(world)}")`;
+}
+
+// Mirror the three tiles on each axis so their light/dark edges alternate across the whole lawn.
+const tileX = [8, 50, 92, 50];
+const tileY = [0, 50, 100, 50];
 
 type Bindings = {
   getBossAtCell: LevelEditorRuntime['getBossAtCell'];
@@ -376,6 +390,10 @@ export function createBoardView(bindings: Bindings) {
               ])
             ])
           ]),
+          h('select', {
+            class: 'board-tool-select', 'aria-label': t('boardTools'), value: boardTool.value,
+            onChange: (event: Event) => selectBoardTool((event.target as HTMLSelectElement).value)
+          }, BOARD_TOOLS.map(tool => h('option', { value: tool }, boardToolLabel(tool)))),
           h('div', { class: 'board-tool-strip', role: 'group', 'aria-label': t('boardTools') }, BOARD_TOOLS.map((tool) => h('button', {
             type: 'button', 'aria-pressed': boardTool.value === tool, onClick: () => selectBoardTool(tool)
           }, boardToolLabel(tool)))),
@@ -385,7 +403,7 @@ export function createBoardView(bindings: Bindings) {
               h('div', { class: 'board-row-axis', 'aria-hidden': 'true' }, Array.from({ length: getStageRows(draft.value) }, (_, row) => h('span', String(row + 1)))),
               h(
                 'div',
-                { class: `lawn-grid stage-${draft.value.stage.toLowerCase()}`, 'aria-label': t('board') },
+                { class: 'lawn-grid', style: { '--terrain': stageTerrain(draft.value.stage) }, 'aria-label': t('board') },
                 Array.from({ length: getStageRows(draft.value) }, (_, row) =>
                   Array.from({ length: 9 }, (_, col) => {
                     const items = itemsAt(row, col);
@@ -401,6 +419,7 @@ export function createBoardView(bindings: Bindings) {
                       {
                         type: 'button',
                         'aria-label': getCellAriaLabel(row, col, items),
+                        style: { '--tile-position': `${tileX[col % 4]}% ${tileY[row % 4]}%` },
                         class: [
                           'lawn-cell',
                           items.length ? 'has-items' : '',

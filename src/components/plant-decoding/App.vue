@@ -1,14 +1,18 @@
 <template>
-    <a-config-provider :theme="{
-        token: { colorPrimary: '#0f9fb3', borderRadius: 10 },
-        algorithm: $isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm
-    }">
-        <section class="decoding-shell">
-            <header class="tool-header">
-                <h1>{{ t('title') }}</h1>
-                <a-segmented v-model:value="toolMode" class="mode-switch" :options="toolModeOptions" />
+    <GardenTool>
+        <section class="garden-tool decoding-shell">
+            <header class="garden-bar">
+                <h1 class="garden-label">
+                    <img src="/assets/image/quiz-plants/wallnut.png" alt="" />
+                    {{ t('title') }}
+                </h1>
+                <div class="mode-switch">
+                    <button v-for="option in toolModeOptions" :key="option.value" type="button"
+                        :aria-pressed="toolMode === option.value" @click="toolMode = option.value">
+                        {{ option.label }}
+                    </button>
+                </div>
             </header>
-
             <div class="control-band">
                 <label class="number-control">
                     <span>{{ t('baseCount') }}</span>
@@ -20,17 +24,11 @@
                     <a-input-number :value="codeCount" :min="3" :max="10" :precision="0"
                         @update:value="value => codeCount = normalizeCount(value, 4)" />
                 </label>
-                <div class="quick-stats" aria-live="polite">
-                    <span><strong>{{ availableRules.length }}</strong>{{ t('availableMerges') }}</span>
-                    <span v-if="toolMode === 'assistant'"><strong>{{ assistantHistory.length }}</strong>{{ t('recordedRounds') }}</span>
-                    <span v-else-if="toolMode === 'practice'"><strong>{{ practiceStep }}</strong>{{ t('attemptsUnit') }}</span>
-                    <span v-else><strong>{{ visibleRules.length }}</strong>{{ t('visibleRules') }}</span>
-                </div>
                 <div class="control-actions">
                     <a-button v-if="toolMode === 'assistant'" @click="undoAssistant" :disabled="!assistantHistory.length">
                         {{ t('undoRound') }}
                     </a-button>
-                    <a-button v-if="toolMode === 'assistant'" type="primary" @click="resetAssistant">
+                    <a-button v-if="toolMode === 'assistant'" @click="resetAssistant">
                         <template #icon><reload-outlined /></template>
                         {{ t('resetAssistant') }}
                     </a-button>
@@ -46,183 +44,147 @@
                 </div>
             </div>
 
-            <div class="decoder-layout" :class="{ 'rules-layout': toolMode === 'rules' }">
-                <aside class="base-rail console-panel">
-                    <div class="panel-heading">
-                        <h2>{{ t('basePool') }}</h2>
-                        <span class="count-badge">{{ activeBasePlants.length }}</span>
+            <div v-if="toolMode === 'rules'" class="rules-layout">
+                <div class="panel-heading stage-heading">
+                    <h2>{{ t('rulesReference') }}</h2>
+                    <span class="count-badge">{{ visibleRules.length }}</span>
+                </div>
+                <div class="rules-feedback-strip">
+                    <span v-for="state in feedbackStates" :key="state" :class="`state-${state}`">
+                        <b>{{ feedbackSymbol(state) }}</b>
+                        <span><strong>{{ t(`feedback.${state}`) }}</strong><small>{{ t(`feedbackHelp.${state}`) }}</small></span>
+                    </span>
+                </div>
+                <div class="rules-grid">
+                    <article v-for="rule in visibleRules" :key="rule.Target" class="rule-card">
+                        <div class="rule-plant">
+                            <PlantToken :plant="plantView(rule.PlantA)" compact />
+                        </div>
+                        <b class="rule-operator">+</b>
+                        <div class="rule-plant">
+                            <PlantToken :plant="plantView(rule.PlantB)" compact />
+                        </div>
+                        <b class="rule-operator">=</b>
+                        <div class="rule-plant rule-result">
+                            <PlantToken :plant="plantView(rule.Target)" compact />
+                        </div>
+                    </article>
+                </div>
+            </div>
+            <div v-else class="decoder-layout" :class="toolMode">
+                <section v-if="toolMode === 'assistant'" class="decode-stage">
+                    <div class="deck-label">
+                        <h2>{{ t('currentGuess') }}</h2>
+                        <button v-if="!assistantRecommendationMatches && !assistantContradiction && !assistantSolved"
+                            type="button" class="text-button" @click="applyRecommendation">
+                            {{ t('restoreRecommendation') }}
+                        </button>
+                        <span v-if="assistantHistory.length" class="live-status" :class="assistantStatusClass" role="status">
+                            {{ assistantStatusText }}
+                        </span>
                     </div>
-                    <div class="base-list">
+                    <div ref="slotRow" class="decode-slots" :style="{ '--slot-count': String(actualCodeCount) }">
                         <button
-                            v-for="plant in activeBasePlants"
-                            :key="plant"
+                            v-for="(_, index) in actualCodeCount"
+                            :key="index"
                             type="button"
-                            class="base-card"
-                            :class="{ picked: selectedPlants.includes(plant), interactive: toolMode === 'practice' }"
-                            :disabled="toolMode !== 'practice' || practiceSolved"
-                            @click="pickBase(plant)"
+                            class="decode-card"
+                            :class="[
+                                assistantActiveSlot === index ? 'active' : '',
+                                assistantFeedback[index] ? `state-${assistantFeedback[index]}` : '',
+                                assistantLocked[index] ? 'locked' : '',
+                                assistantGuessRules[index] ? 'has-recipe' : ''
+                            ]"
+                            :aria-pressed="assistantActiveSlot === index"
+                            @click="assistantActiveSlot = index"
                         >
-                            <PlantToken :plant="plantView(plant)" image-only />
-                            <span>{{ plantName(plant) }}</span>
+                            <span class="slot-number">{{ index + 1 }}</span>
+                            <PlantToken
+                                v-if="assistantGuesses[index]"
+                                :plant="plantView(assistantGuesses[index])"
+                                compact
+                            />
+                            <span v-else class="slot-placeholder">{{ t('selectMerge') }}</span>
+                            <span
+                                v-if="assistantGuessRules[index]"
+                                class="guess-recipe"
+                                :aria-label="`${plantName(assistantGuessRules[index]!.PlantA)} + ${plantName(assistantGuessRules[index]!.PlantB)}`"
+                            >
+                                <PlantToken :plant="plantView(assistantGuessRules[index]!.PlantA)" image-only compact />
+                                <b aria-hidden="true">+</b>
+                                <PlantToken :plant="plantView(assistantGuessRules[index]!.PlantB)" image-only compact />
+                            </span>
+                            <span v-if="assistantFeedback[index]" class="slot-feedback">
+                                {{ feedbackSymbol(assistantFeedback[index]!) }} {{ t(`feedback.${assistantFeedback[index]}`) }}
+                            </span>
+                            <span v-else class="slot-feedback confidence">
+                                {{ currentRecommendationProbeSlots[index] ? t('probe') : confidenceLabel(index) }}
+                            </span>
                         </button>
                     </div>
-                </aside>
-
-                <main class="decode-stage console-panel">
-                    <template v-if="toolMode === 'assistant'">
-                        <div class="panel-heading stage-heading">
-                            <h2>{{ assistantHistory.length ? t('enterFeedback') : t('firstRecommendation') }}</h2>
-                            <span class="live-status" :class="assistantStatusClass">{{ assistantStatusText }}</span>
-                        </div>
-
-                        <div class="history-chamber" :class="{ empty: !assistantHistory.length }" :aria-label="t('history')">
-                            <article
-                                v-for="round in assistantHistoryNewest"
-                                :key="round.index"
-                                class="attempt-record"
+                    <div class="feedback-panel">
+                        <strong class="active-slot" aria-live="polite">
+                            {{ t('feedbackPanel', { slot: assistantActiveSlot + 1 }) }}
+                            <span v-if="assistantGuesses[assistantActiveSlot]"> · {{ plantName(assistantGuesses[assistantActiveSlot]) }}</span>
+                        </strong>
+                        <div class="feedback-buttons">
+                            <button
+                                v-for="state in feedbackStates"
+                                :key="state"
+                                type="button"
+                                :class="`feedback-button state-${state}`"
+                                :disabled="assistantLocked[assistantActiveSlot] || assistantSolved"
+                                @click="setAssistantFeedback(state)"
                             >
-                                <span class="attempt-number">#{{ round.index }}</span>
-                                <div class="record-slots" :class="{ dense: round.guesses.length >= 6 }" :style="{ '--slot-count': String(round.guesses.length) }">
-                                    <div v-for="(target, index) in round.guesses" :key="`${round.index}-${index}`" class="record-card">
-                                        <PlantToken :plant="plantView(target)" image-only />
-                                        <span class="record-copy">
-                                            <strong>{{ plantName(target) }}</strong>
-                                            <span class="record-feedback" :class="`state-${round.feedback[index]}`" :aria-label="t(`feedback.${round.feedback[index]}`)">
-                                                <b aria-hidden="true">{{ feedbackSymbol(round.feedback[index]) }}</b>
-                                                <span>{{ t(`feedback.${round.feedback[index]}`) }}</span>
-                                            </span>
-                                        </span>
-                                    </div>
-                                </div>
-                            </article>
+                                <span>{{ feedbackSymbol(state) }}</span>
+                                {{ t(`feedback.${state}`) }}
+                            </button>
                         </div>
-
-                        <section class="current-deck">
-                            <div class="deck-label">
-                                <span>{{ t('currentGuess') }}</span>
-                                <button
-                                    type="button"
-                                    class="text-button"
-                                    @click="applyRecommendation"
-                                    :disabled="assistantContradiction || assistantRecommendationMatches"
-                                >
-                                    {{ t('restoreRecommendation') }}
-                                </button>
-                            </div>
-                            <div class="decode-slots" :style="{ '--slot-count': String(actualCodeCount) }">
-                                <button
-                                    v-for="(_, index) in actualCodeCount"
-                                    :key="index"
-                                    type="button"
-                                    class="decode-card"
-                                    :class="[
-                                        assistantActiveSlot === index ? 'active' : '',
-                                        assistantFeedback[index] ? `state-${assistantFeedback[index]}` : '',
-                                        assistantLocked[index] ? 'locked' : '',
-                                        assistantGuessRules[index] ? 'has-recipe' : ''
-                                    ]"
-                                    @click="assistantActiveSlot = index"
-                                >
-                                    <span class="slot-number">{{ index + 1 }}</span>
-                                    <PlantToken
-                                        v-if="assistantGuesses[index]"
-                                        :plant="plantView(assistantGuesses[index])"
-                                        compact
-                                    />
-                                    <span v-else class="slot-placeholder">{{ t('selectMerge') }}</span>
-                                    <span
-                                        v-if="assistantGuessRules[index]"
-                                        class="guess-recipe"
-                                        :aria-label="`${plantName(assistantGuessRules[index]!.PlantA)} + ${plantName(assistantGuessRules[index]!.PlantB)}`"
-                                    >
-                                        <PlantToken :plant="plantView(assistantGuessRules[index]!.PlantA)" image-only compact />
-                                        <b aria-hidden="true">+</b>
-                                        <PlantToken :plant="plantView(assistantGuessRules[index]!.PlantB)" image-only compact />
-                                    </span>
-                                    <span v-if="assistantFeedback[index]" class="slot-feedback">
-                                        {{ feedbackSymbol(assistantFeedback[index]!) }} {{ t(`feedback.${assistantFeedback[index]}`) }}
-                                    </span>
-                                    <span v-else class="slot-feedback confidence">
-                                        {{ currentRecommendationProbeSlots[index] ? t('probe') : confidenceLabel(index) }}
-                                    </span>
-                                </button>
-                            </div>
-                        </section>
-
-                        <section class="merge-shelf">
-                            <div class="deck-label">
-                                <span>{{ t('mergeShelf') }}</span>
-                            </div>
-                            <div class="merge-grid">
-                                <button
-                                    v-for="rule in availableRules"
-                                    :key="rule.Target"
-                                    type="button"
-                                    class="merge-option"
-                                    :class="{ selected: assistantGuesses[assistantActiveSlot] === rule.Target }"
-                                    :disabled="assistantLocked[assistantActiveSlot]"
-                                    @click="selectAssistantTarget(rule.Target)"
-                                >
-                                    <PlantToken :plant="plantView(rule.Target)" image-only compact />
-                                    <span>{{ plantName(rule.Target) }}</span>
-                                    <small>{{ plantName(rule.PlantA) }} + {{ plantName(rule.PlantB) }}</small>
-                                </button>
-                            </div>
-                        </section>
-                    </template>
-
-                    <template v-else-if="toolMode === 'practice'">
-                        <div class="panel-heading stage-heading">
-                            <h2>{{ t('codeBoard') }}</h2>
-                            <span class="live-status" :class="practiceSolved ? 'success' : ''">
-                                {{ practiceSolved ? t('solved') : t('inProgress') }}
+                        <a-button
+                            class="primary-action"
+                            type="primary"
+                            size="large"
+                            :disabled="!assistantCanSubmit || assistantContradiction || assistantSolved"
+                            @click="submitAssistantRound"
+                        >
+                            <template #icon><check-circle-outlined /></template>
+                            {{ t('recordFeedback') }}
+                        </a-button>
+                        <p v-if="assistantContradiction" class="status-hint">{{ t('contradictionHint') }}</p>
+                    </div>
+                </section>
+                <section v-else class="decode-stage">
+                    <div class="deck-label">
+                        <h2>{{ t('currentGuess') }}</h2>
+                        <span class="live-status" role="status">
+                            {{ practiceSolved ? t('solved') : t('attemptsLabel') + ' · ' + practiceStep }}
+                            <strong v-if="practiceSolved">+{{ practiceReward }}</strong>
+                        </span>
+                    </div>
+                    <div ref="slotRow" class="decode-slots" :style="{ '--slot-count': String(secretRules.length || 1) }">
+                        <button
+                            v-for="(_, index) in secretRules"
+                            :key="index"
+                            type="button"
+                            class="decode-card"
+                            :class="[
+                                practiceActiveSlot === index ? 'active' : '',
+                                practiceFeedback[index] ? `state-${practiceFeedback[index]}` : '',
+                                practiceLocked[index] ? 'locked' : ''
+                            ]"
+                            :aria-pressed="practiceActiveSlot === index"
+                            @click="practiceActiveSlot = index"
+                            @contextmenu.prevent="clearPracticeSlot(index)"
+                        >
+                            <span class="slot-number">{{ index + 1 }}</span>
+                            <PlantToken v-if="practiceGuesses[index]" :plant="plantView(practiceGuesses[index]!)" compact />
+                            <span v-else class="slot-placeholder">{{ t('emptySlot') }}</span>
+                            <span v-if="practiceFeedback[index]" class="slot-feedback">
+                                {{ feedbackSymbol(practiceFeedback[index]!) }} {{ t(`feedback.${practiceFeedback[index]}`) }}
                             </span>
-                        </div>
-
-                        <div class="history-chamber practice-history" :class="{ empty: !practiceAttempts.length }" :aria-label="t('history')">
-                            <article v-for="round in practiceAttempts" :key="round.index" class="attempt-record">
-                                <span class="attempt-number">#{{ round.index }}</span>
-                                <div class="record-slots" :class="{ dense: round.guesses.length >= 6 }" :style="{ '--slot-count': String(round.guesses.length) }">
-                                    <div v-for="(target, index) in round.guesses" :key="`${round.index}-${index}`" class="record-card">
-                                        <PlantToken :plant="plantView(target)" image-only />
-                                        <span class="record-copy">
-                                            <strong>{{ plantName(target) }}</strong>
-                                            <span class="record-feedback" :class="`state-${round.feedback[index]}`" :aria-label="t(`feedback.${round.feedback[index]}`)">
-                                                <b aria-hidden="true">{{ feedbackSymbol(round.feedback[index]) }}</b>
-                                                <span>{{ t(`feedback.${round.feedback[index]}`) }}</span>
-                                            </span>
-                                        </span>
-                                    </div>
-                                </div>
-                            </article>
-                        </div>
-
-                        <section class="current-deck">
-                            <div class="deck-label"><span>{{ t('currentGuess') }}</span></div>
-                            <div class="decode-slots" :style="{ '--slot-count': String(secretRules.length || 1) }">
-                                <button
-                                    v-for="(_, index) in secretRules"
-                                    :key="index"
-                                    type="button"
-                                    class="decode-card"
-                                    :class="[
-                                        practiceActiveSlot === index ? 'active' : '',
-                                        practiceFeedback[index] ? `state-${practiceFeedback[index]}` : '',
-                                        practiceLocked[index] ? 'locked' : ''
-                                    ]"
-                                    @click="practiceActiveSlot = index"
-                                    @contextmenu.prevent="clearPracticeSlot(index)"
-                                >
-                                    <span class="slot-number">{{ index + 1 }}</span>
-                                    <PlantToken v-if="practiceGuesses[index]" :plant="plantView(practiceGuesses[index]!)" compact />
-                                    <span v-else class="slot-placeholder">{{ t('emptySlot') }}</span>
-                                    <span v-if="practiceFeedback[index]" class="slot-feedback">
-                                        {{ feedbackSymbol(practiceFeedback[index]!) }} {{ t(`feedback.${practiceFeedback[index]}`) }}
-                                    </span>
-                                </button>
-                            </div>
-                        </section>
-
+                        </button>
+                    </div>
+                    <section class="practice-controls">
                         <section class="fusion-dock">
                             <div class="deck-label">
                                 <span>{{ t('mergeTray') }}</span>
@@ -245,67 +207,69 @@
                                 </div>
                             </div>
                         </section>
-                    </template>
-
-                    <template v-else>
-                        <div class="panel-heading stage-heading">
-                            <h2>{{ t('rulesReference') }}</h2>
-                            <span class="count-badge">{{ visibleRules.length }}</span>
-                        </div>
-                        <div class="rules-feedback-strip">
-                            <span v-for="state in feedbackStates" :key="state" :class="`state-${state}`">
-                                <b>{{ feedbackSymbol(state) }}</b>
-                                <span><strong>{{ t(`feedback.${state}`) }}</strong><small>{{ t(`feedbackHelp.${state}`) }}</small></span>
-                            </span>
-                        </div>
-                        <div class="rules-grid">
-                            <article v-for="rule in visibleRules" :key="rule.Target" class="rule-card">
-                                <div class="rule-plant">
-                                    <PlantToken :plant="plantView(rule.PlantA)" compact />
-                                </div>
-                                <b class="rule-operator">+</b>
-                                <div class="rule-plant">
-                                    <PlantToken :plant="plantView(rule.PlantB)" compact />
-                                </div>
-                                <b class="rule-operator">=</b>
-                                <div class="rule-plant rule-result">
-                                    <PlantToken :plant="plantView(rule.Target)" compact />
-                                </div>
-                            </article>
-                        </div>
-                    </template>
-                </main>
-
-                <aside v-if="toolMode !== 'rules'" class="status-rail console-panel">
-                    <template v-if="toolMode === 'assistant'">
-                        <div class="panel-heading">
-                            <h2>{{ t('feedbackPanel') }}</h2>
-                            <span class="active-slot-badge">{{ assistantActiveSlot + 1 }}</span>
-                        </div>
-
-                        <div
-                            class="strategy-switch"
-                            role="radiogroup"
-                            :aria-label="t('strategyLabel')"
-                        >
+                        <div class="base-list">
                             <button
-                                v-for="option in recommendationModeOptions"
-                                :key="option.value"
+                                v-for="plant in activeBasePlants"
+                                :key="plant"
                                 type="button"
-                                role="radio"
-                                :class="{ selected: recommendationMode === option.value }"
-                                :aria-checked="recommendationMode === option.value"
-                                :disabled="assistantHistory.length > 0"
-                                @click="recommendationMode = option.value"
+                                class="base-card"
+                                :class="{ picked: selectedPlants.includes(plant) }"
+                                :disabled="practiceSolved || practiceLocked[practiceActiveSlot]"
+                                @click="pickBase(plant)"
                             >
-                                {{ option.label }}
+                                <PlantToken :plant="plantView(plant)" image-only />
+                                <span>{{ plantName(plant) }}</span>
                             </button>
                         </div>
+                        <div class="practice-actions">
+                            <a-button
+                                class="primary-action"
+                                type="primary"
+                                size="large"
+                                :disabled="!practiceCanConfirm"
+                                @click="confirmPractice"
+                            >
+                                <template #icon><check-circle-outlined /></template>
+                                {{ t('confirm') }}
+                            </a-button>
+                            <a-button class="secondary-action" :disabled="practiceLocked[practiceActiveSlot]" @click="clearPracticeSlot(practiceActiveSlot)">
+                                {{ t('clearSlot') }}
+                            </a-button>
+                            <button type="button" class="reveal-button" @click="revealAnswer = !revealAnswer">
+                                <eye-outlined /> {{ revealAnswer ? t('hideAnswer') : t('showAnswer') }}
+                            </button>
+                            <ol v-if="revealAnswer || practiceSolved" class="answer-list">
+                                <li v-for="(rule, index) in secretRules" :key="`${rule.Target}-${index}`">
+                                    <span>{{ index + 1 }}</span><PlantToken :plant="plantView(rule.Target)" compact />
+                                </li>
+                            </ol>
+                        </div>
+                    </section>
+                </section>
 
-                        <div class="solver-summary" :class="{ danger: assistantContradiction, solved: assistantSolved }">
-                            <strong>{{ assistantSummaryTitle }}</strong>
-                            <span>{{ assistantSummaryDetail }}</span>
-                            <div v-if="!assistantContradiction" class="solver-confidence">
+                <aside v-if="toolMode === 'assistant'" class="status-rail">
+                    <h2>{{ t('strategyLabel') }}</h2>
+                    <div
+                        class="strategy-switch"
+                        role="group"
+                        :aria-label="t('strategyLabel')"
+                    >
+                        <button
+                            v-for="option in recommendationModeOptions"
+                            :key="option.value"
+                            type="button"
+                            :class="{ selected: recommendationMode === option.value }"
+                            :aria-pressed="recommendationMode === option.value"
+                            :disabled="assistantHistory.length > 0"
+                            @click="recommendationMode = option.value"
+                        >
+                            {{ option.label }}
+                        </button>
+                    </div>
+                    <details v-if="!assistantContradiction">
+                        <summary>{{ assistantSummaryTitle }} · {{ assistantSummaryDetail }}</summary>
+                        <div class="solver-summary">
+                            <div class="solver-confidence">
                                 <span>{{ t('averageConfidence') }}</span>
                                 <b>{{ confidencePrefix }}{{ assistantAverageConfidence }}%</b>
                             </div>
@@ -318,85 +282,78 @@
                                 <b>{{ formatEstimateValue(assistantDisplayedEstimate.expectedFirstReward, assistantDisplayedEstimate.approximate) }}</b>
                             </div>
                         </div>
-
-                        <div class="feedback-buttons">
-                            <button
-                                v-for="state in feedbackStates"
-                                :key="state"
-                                type="button"
-                                :class="`feedback-button state-${state}`"
-                                :disabled="assistantLocked[assistantActiveSlot]"
-                                @click="setAssistantFeedback(state)"
-                            >
-                                <span>{{ feedbackSymbol(state) }}</span>
-                                {{ t(`feedback.${state}`) }}
-                            </button>
-                        </div>
-
-                        <div class="domain-list" v-if="!assistantContradiction">
+                        <div class="domain-list">
                             <span v-for="(domain, index) in assistantAnalysis.domains" :key="index" :class="{ certain: domain.length === 1 }">
                                 <b>{{ index + 1 }}</b>{{ domain.length }}
                             </span>
                         </div>
-
-                        <a-button
-                            class="primary-action"
-                            type="primary"
-                            size="large"
-                            :disabled="!assistantCanSubmit || assistantContradiction || assistantSolved"
-                            @click="submitAssistantRound"
-                        >
-                            <template #icon><check-circle-outlined /></template>
-                            {{ t('recordFeedback') }}
-                        </a-button>
-                        <p v-if="assistantContradiction" class="status-hint">{{ t('contradictionHint') }}</p>
-                    </template>
-
-                    <template v-else-if="toolMode === 'practice'">
-                        <div class="panel-heading">
-                            <div>
-                                <span class="panel-kicker">{{ t('attemptsLabel') }}</span>
-                                <h2 class="attempt-display">{{ practiceStep }}</h2>
-                            </div>
-                            <span v-if="practiceSolved" class="reward-badge">+{{ practiceReward }}</span>
+                    </details>
+                    <details>
+                        <summary>{{ t('basePool') }} · {{ activeBasePlants.length }}</summary>
+                        <div class="base-list">
+                            <PlantToken v-for="plant in activeBasePlants" :key="plant" :plant="plantView(plant)" compact />
                         </div>
-                        <div class="feedback-legend">
-                            <span v-for="state in feedbackStates" :key="state" :class="`state-${state}`">
-                                <b>{{ feedbackSymbol(state) }}</b>{{ t(`feedback.${state}`) }}
-                            </span>
-                        </div>
-                        <a-button
-                            class="primary-action"
-                            type="primary"
-                            size="large"
-                            :disabled="!practiceCanConfirm"
-                            @click="confirmPractice"
-                        >
-                            <template #icon><check-circle-outlined /></template>
-                            {{ t('confirm') }}
-                        </a-button>
-                        <a-button class="secondary-action" :disabled="practiceLocked[practiceActiveSlot]" @click="clearPracticeSlot(practiceActiveSlot)">
-                            {{ t('clearSlot') }}
-                        </a-button>
-                        <button type="button" class="reveal-button" @click="revealAnswer = !revealAnswer">
-                            <eye-outlined /> {{ revealAnswer ? t('hideAnswer') : t('showAnswer') }}
-                        </button>
-                        <ol v-if="revealAnswer || practiceSolved" class="answer-list">
-                            <li v-for="(rule, index) in secretRules" :key="`${rule.Target}-${index}`">
-                                <span>{{ index + 1 }}</span><PlantToken :plant="plantView(rule.Target)" compact />
-                            </li>
-                        </ol>
-                    </template>
-
+                    </details>
                 </aside>
+                <aside v-else class="status-rail">
+                    <h2>{{ t('feedbackMeaning') }}</h2>
+                    <div class="feedback-legend">
+                        <span v-for="state in feedbackStates" :key="state" :class="`state-${state}`">
+                            <b>{{ feedbackSymbol(state) }}</b>{{ t('feedback.' + state) }}
+                        </span>
+                    </div>
+                </aside>
+
+                <section v-if="rounds.length" class="history-chamber" :aria-label="t('history')">
+                    <h2>{{ t('history') }} · {{ rounds.length }}</h2>
+                    <article
+                        v-for="round in rounds"
+                        :key="round.index"
+                        class="attempt-record"
+                    >
+                        <span class="attempt-number">#{{ round.index }}</span>
+                        <div class="record-slots" :class="{ dense: round.guesses.length >= 6 }" :style="{ '--slot-count': String(round.guesses.length) }">
+                            <div v-for="(target, index) in round.guesses" :key="`${round.index}-${index}`" class="record-card">
+                                <PlantToken :plant="plantView(target)" image-only />
+                                <span class="record-copy">
+                                    <strong>{{ plantName(target) }}</strong>
+                                    <span class="record-feedback" :class="`state-${round.feedback[index]}`" :aria-label="t(`feedback.${round.feedback[index]}`)">
+                                        <b aria-hidden="true">{{ feedbackSymbol(round.feedback[index]) }}</b>
+                                        <span>{{ t(`feedback.${round.feedback[index]}`) }}</span>
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+                <section v-if="toolMode === 'assistant'" class="merge-shelf">
+                    <div class="deck-label">
+                        <span>{{ t('mergeShelf') }} · {{ availableRules.length }}</span>
+                    </div>
+                    <div class="merge-grid">
+                        <button
+                            v-for="rule in availableRules"
+                            :key="rule.Target"
+                            type="button"
+                            class="merge-option"
+                            :class="{ selected: assistantGuesses[assistantActiveSlot] === rule.Target }"
+                            :disabled="assistantLocked[assistantActiveSlot] || assistantSolved"
+                            @click="selectAssistantTarget(rule.Target)"
+                        >
+                            <PlantToken :plant="plantView(rule.Target)" image-only compact />
+                            <span>{{ plantName(rule.Target) }}</span>
+                            <small>{{ plantName(rule.PlantA) }} + {{ plantName(rule.PlantB) }}</small>
+                        </button>
+                    </div>
+                </section>
             </div>
         </section>
-    </a-config-provider>
+    </GardenTool>
 </template>
 
 <script setup lang="ts">
 import { computed, defineComponent, h, inject, nextTick, onMounted, ref, watch } from 'vue';
-import { theme } from 'ant-design-vue';
+import GardenTool from '../GardenTool.vue';
 import { CheckCircleOutlined, EyeOutlined, ReloadOutlined } from '@ant-design/icons-vue';
 import { onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -505,7 +462,7 @@ const activeBasePlants = computed(() => basePool.slice(0, baseCount.value));
 const availableRules = computed(() => allRules.filter(rule => activeBasePlants.value.includes(rule.PlantA) && activeBasePlants.value.includes(rule.PlantB)));
 const actualCodeCount = computed(() => Math.min(codeCount.value, availableRules.value.length));
 const visibleRules = computed(() => ruleScope.value === 'current' ? availableRules.value : allRules);
-const toolModeOptions = computed(() => [
+const toolModeOptions = computed<Array<{ label: string; value: ToolMode }>>(() => [
     { label: t('assistantMode'), value: 'assistant' },
     { label: t('practiceMode'), value: 'practice' },
     { label: t('rulesMode'), value: 'rules' }
@@ -591,13 +548,8 @@ const assistantStatusText = computed(() => assistantContradiction.value
     : assistantSolved.value
         ? t('solvedTitle')
         : t('certainSlots', { count: certainSlotCount.value }));
-const assistantSummaryTitle = computed(() => assistantContradiction.value
-    ? t('contradiction')
-    : assistantSolved.value
-        ? t('solvedTitle')
-        : t('possibleSolutions'));
+const assistantSummaryTitle = computed(() => assistantSolved.value ? t('solvedTitle') : t('possibleSolutions'));
 const assistantSummaryDetail = computed(() => {
-    if (assistantContradiction.value) return t('contradictionDetail');
     if (assistantSolved.value) return t('solvedDetail');
     const count = assistantAnalysis.value.sampleCount || 0;
     return assistantAnalysis.value.truncated ? t('sampledSolutions', { count }) : t('exactSolutions', { count });
@@ -735,6 +687,20 @@ const revealAnswer = ref(false);
 const currentMerge = computed(() => selectedPlants.value.length === 2 ? findMerge(selectedPlants.value[0], selectedPlants.value[1]) : null);
 const practiceCanConfirm = computed(() => practiceGuesses.value.every(Boolean) && practiceGuesses.value.length > 0 && !practiceSolved.value);
 
+const rounds = computed(() => toolMode.value === 'assistant' ? assistantHistoryNewest.value : practiceAttempts.value);
+const slotRow = ref<HTMLElement | null>(null);
+watch([slotRow, assistantActiveSlot, practiceActiveSlot, actualCodeCount], () => {
+    const row = slotRow.value;
+    const active = row?.querySelector<HTMLElement>('.decode-card.active');
+    if (!row || !active) return;
+    // Move just the seed tray. The page and feedback buttons must stay put.
+    const bounds = row.getBoundingClientRect();
+    const card = active.getBoundingClientRect();
+    if (card.left < bounds.left || card.right > bounds.right) {
+        row.scrollLeft += (card.left + card.right - bounds.left - bounds.right) / 2;
+    }
+}, { flush: 'post' });
+
 function shuffleRules(rules: MergeRule[]) {
     return rules.map(rule => ({ rule, weight: Math.random() })).sort((a, b) => a.weight - b.weight).map(item => item.rule);
 }
@@ -779,7 +745,6 @@ function pickBase(codename: string) {
         const next = practiceGuesses.value.findIndex((guess, index) => !guess && !practiceLocked.value[index]);
         if (next >= 0) practiceActiveSlot.value = next;
     }
-    selectedPlants.value = [];
 }
 
 function confirmPractice() {
@@ -840,1024 +805,216 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+:global(main#main-content:has(.decoding-shell) > .vp-page-title) { display: none; }
 .decoding-shell {
-    --ink: #14232c;
-    --muted: #647681;
-    --steel: #344b59;
-    --cyan: #17b9cc;
-    --cyan-soft: #dff8fa;
-    --surface: color-mix(in srgb, var(--vp-c-bg) 94%, #eaf4f4 6%);
-    --surface-raised: color-mix(in srgb, var(--vp-c-bg) 88%, #f7fbfa 12%);
-    --line: color-mix(in srgb, var(--vp-c-text) 15%, transparent);
-    --correct: #43a52b;
-    --change: #0aa9cf;
-    --half: #c52acb;
-    --fault: #e24545;
-    --shell-width: min(1320px, calc(100vw - 64px));
-    width: var(--shell-width);
-    max-width: calc(100vw - 24px);
-    box-sizing: border-box;
-    margin: 8px auto 20px;
-    margin-left: calc((100% - var(--shell-width)) / 2);
-    color: var(--vp-c-text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans SC", sans-serif;
-}
-
-[data-theme="dark"] .decoding-shell {
-    --ink: #edf8f8;
-    --muted: #9eb0b9;
-    --steel: #263a45;
-    --cyan: #31d2e0;
-    --cyan-soft: #103f45;
-    --surface: color-mix(in srgb, var(--vp-c-bg) 88%, #102e34 12%);
-    --surface-raised: color-mix(in srgb, var(--vp-c-bg) 82%, #17343c 18%);
-}
-
-.tool-header {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    margin: 0;
-    border: 1px solid var(--line);
-    border-bottom: 0;
-    border-radius: 16px 16px 0 0;
-    padding: 14px 16px 11px;
-    background:
-        linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 90%, var(--cyan) 10%), var(--surface-raised));
-    overflow: hidden;
-}
-
-.tool-header::before {
-    content: "";
-    position: absolute;
-    inset: 0 22px auto;
-    height: 4px;
-    border-radius: 0 0 999px 999px;
-    background: var(--cyan);
-}
-
-.tool-header h1 {
-    margin: 0;
-    color: var(--ink);
-    font-family: 'pvzgeFontEN', 'pvzgFont', "Noto Sans SC", sans-serif;
-    font-size: clamp(1.35rem, 2.2vw, 1.8rem);
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: 0.01em;
-}
-
-.panel-kicker {
-    color: var(--cyan);
-    font-size: 0.68rem;
-    font-weight: 750;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-.mode-switch {
-    flex: 0 0 auto;
-    padding: 3px;
-}
-
-.mode-switch :deep(.ant-segmented-item-label) {
-    min-width: 86px;
-    min-height: 34px;
-    line-height: 34px;
-}
-
-.mode-switch :deep(.ant-segmented-thumb),
-.mode-switch :deep(.ant-segmented-thumb-motion-appear-active),
-.mode-switch :deep(.ant-segmented-thumb-motion-enter-active) {
-    animation: none !important;
-    transition: none !important;
-}
-
-.control-band {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 0 0 12px;
-    border: 1px solid var(--line);
-    border-radius: 0 0 14px 14px;
-    padding: 10px 12px;
-    background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
-    backdrop-filter: blur(18px);
-}
-
-.number-control {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--muted);
-    font-size: 0.78rem;
-    font-weight: 650;
-}
-
-.number-control :deep(.ant-input-number) {
-    width: 72px;
-}
-
-.quick-stats {
-    display: flex;
-    gap: 12px;
-    color: var(--muted);
-    font-size: 0.72rem;
-}
-
-.quick-stats span {
-    display: flex;
-    align-items: baseline;
-    gap: 4px;
-}
-
-.quick-stats strong {
-    color: var(--ink);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.95rem;
-}
-
-.control-actions {
-    display: flex;
-    gap: 8px;
-    margin-left: auto;
-}
-
-.decoder-layout {
-    display: grid;
-    grid-template-columns: 180px minmax(0, 1fr) 244px;
-    gap: 12px;
-    align-items: start;
-}
-
-.decoder-layout.rules-layout {
-    grid-template-columns: 180px minmax(0, 1fr);
-}
-
-.decoder-layout > * {
-    min-width: 0;
-    max-width: 100%;
-}
-
-.console-panel {
-    position: relative;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: var(--surface);
-    overflow: hidden;
-}
-
-.console-panel::before {
-    content: "";
-    position: absolute;
-    inset: 0 16px auto;
-    height: 3px;
-    border-radius: 0 0 999px 999px;
-    background: var(--cyan);
-    opacity: 0.82;
-}
-
-.panel-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 15px 14px 10px;
-}
-
-.panel-heading h2 {
-    margin: 2px 0 0;
-    color: var(--ink);
-    font-size: 0.9rem;
-    line-height: 1.15;
-}
-
-.count-badge,
-.active-slot-badge,
-.reward-badge {
-    display: grid;
-    place-items: center;
-    min-width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    background: var(--cyan-soft);
-    color: color-mix(in srgb, var(--cyan) 70%, var(--ink));
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-weight: 800;
-}
-
-.base-rail {
-    padding-bottom: 12px;
-}
-
-.base-list {
-    display: grid;
-    gap: 7px;
-    max-height: 660px;
-    padding: 0 10px;
-    overflow-y: auto;
-}
-
-.base-card {
-    appearance: none;
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    align-items: center;
-    gap: 6px;
-    min-height: 52px;
-    border: 1px solid var(--line);
-    border-radius: 11px;
-    padding: 5px;
-    background: var(--surface-raised);
-    color: var(--ink);
-    text-align: left;
-}
-
-.base-card span:last-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-family: 'pvzgeFontEN', 'pvzgFont', "Noto Sans SC", sans-serif;
-    font-size: 0.88rem;
-    font-weight: 650;
-}
-
-.base-card.interactive {
-    cursor: pointer;
-}
-
-.base-card.interactive:hover,
-.base-card.picked {
-    border-color: var(--cyan);
-    background: var(--cyan-soft);
-}
-
-.status-hint {
-    margin: 10px 12px 0;
-    color: var(--muted);
-    font-size: 0.68rem;
-    line-height: 1.45;
-}
-
-.decode-stage {
-    min-width: 0;
-}
-
-.stage-heading {
-    padding-inline: 18px;
-}
-
-.live-status {
-    border-radius: 999px;
-    padding: 5px 9px;
-    background: var(--cyan-soft);
-    color: color-mix(in srgb, var(--cyan) 75%, var(--ink));
-    font-size: 0.68rem;
-    font-weight: 750;
-}
-
-.live-status.success { background: color-mix(in srgb, var(--correct) 15%, var(--surface)); color: var(--correct); }
-.live-status.danger { background: color-mix(in srgb, var(--fault) 15%, var(--surface)); color: var(--fault); }
-
-.history-chamber {
-    box-sizing: border-box;
-    display: grid;
-    align-content: start;
-    gap: 8px;
-    min-height: 104px;
-    max-height: 365px;
-    margin: 0 14px;
-    border: 1px solid color-mix(in srgb, var(--steel) 55%, transparent);
-    border-radius: 15px;
-    padding: 12px;
-    background:
-        linear-gradient(180deg, color-mix(in srgb, #09141a 88%, var(--cyan) 12%), #101c23),
-        var(--steel);
-    box-shadow: inset 0 12px 28px rgb(0 0 0 / 24%);
-    overflow: auto;
-}
-
-.history-chamber.empty { align-content: center; }
-
-.attempt-record {
-    display: grid;
-    grid-template-columns: 30px minmax(0, 1fr);
-    gap: 8px;
-    align-items: center;
-}
-
-.attempt-number {
-    color: #8ba2ad;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.68rem;
-}
-
-.record-slots {
-    display: grid;
-    grid-template-columns: repeat(var(--slot-count, 10), minmax(64px, 1fr));
-    gap: 7px;
-    overflow-x: auto;
-    padding: 2px 2px 4px;
-}
-
-.record-card {
-    box-sizing: border-box;
-    position: relative;
-    display: grid;
-    grid-template-columns: 52px minmax(0, 1fr);
-    align-items: center;
-    gap: 8px;
-    min-height: 76px;
-    border: 1px solid rgb(255 255 255 / 12%);
-    border-radius: 8px;
-    padding: 7px 9px;
-    background: #eef1e9;
-}
-
-.record-card :deep(.plant-token.image-only) {
-    grid-template-columns: 52px;
-}
-
-.record-card :deep(.plant-token img),
-.record-card :deep(.plant-fallback) {
-    width: 52px;
-    height: 52px;
-}
-
-.record-copy {
-    display: grid;
-    gap: 5px;
-    min-width: 0;
-}
-
-.record-copy > strong {
-    overflow: hidden;
-    color: #14232c;
-    font-family: 'pvzgeFontEN', 'pvzgFont', "Noto Sans SC", sans-serif;
-    font-size: 0.82rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.record-feedback {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    min-width: 0;
-    font-size: 0.64rem;
-    font-weight: 750;
-    line-height: 1.2;
-}
-
-.record-feedback b {
-    flex: 0 0 auto;
-    font-size: 1rem;
-    line-height: 1;
-}
-
-.record-slots.dense .record-card {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 4px;
-    padding: 6px 4px;
-}
-
-.record-slots.dense {
-    grid-template-columns: repeat(var(--slot-count, 10), minmax(60px, 1fr));
-    gap: 5px;
-}
-
-.record-slots.dense .record-card :deep(.plant-token.image-only) {
-    grid-template-columns: 40px;
-}
-
-.record-slots.dense .record-card :deep(.plant-token img),
-.record-slots.dense .record-card :deep(.plant-fallback) {
-    width: 40px;
-    height: 40px;
-}
-
-.record-slots.dense .record-copy {
-    justify-items: center;
-    width: 100%;
-    gap: 2px;
-    text-align: center;
-}
-
-.record-slots.dense .record-copy > strong {
-    width: 100%;
-    font-size: 0.68rem;
-}
-
-.record-slots.dense .record-feedback {
-    justify-content: center;
-}
-
-.record-slots.dense .record-feedback > span {
-    display: none;
-}
-
-.record-slots.dense .record-feedback b {
-    font-size: 0.9rem;
-}
-
-.state-correct { color: var(--correct) !important; }
-.state-change { color: var(--change) !important; }
-.state-half { color: var(--half) !important; }
-.state-fault { color: var(--fault) !important; }
-
-.current-deck,
-.merge-shelf,
-.fusion-dock {
-    margin: 10px 14px 0;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 10px;
-    background: var(--surface-raised);
-}
-
-.deck-label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
-    color: var(--ink);
-    font-size: 0.75rem;
-    font-weight: 750;
-}
-
-.deck-label small {
-    color: var(--muted);
-    font-size: 0.65rem;
-    font-weight: 500;
-}
-
-.text-button,
-.reveal-button {
-    appearance: none;
-    border: 0;
-    padding: 4px;
-    background: transparent;
-    color: var(--cyan);
-    cursor: pointer;
-    font: inherit;
-}
-
-.decode-slots {
-    display: grid;
-    grid-template-columns: repeat(var(--slot-count), minmax(98px, 1fr));
-    gap: 7px;
-    overflow-x: auto;
-    padding: 2px;
-}
-
-.decode-card {
-    appearance: none;
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-width: 98px;
-    min-height: 118px;
-    border: 2px solid var(--line);
-    border-radius: 11px;
-    padding: 18px 6px 24px;
-    background: color-mix(in srgb, var(--surface-raised) 82%, #f2f0df 18%);
-    color: var(--ink);
-    cursor: pointer;
-    transition: border-color 150ms ease, transform 150ms ease;
-}
-
-.decode-card :deep(.plant-token.compact) {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 5px;
-    width: 100%;
-    text-align: center;
-}
-
-.decode-card :deep(.plant-token.compact img),
-.decode-card :deep(.plant-token.compact .plant-fallback) {
-    width: 48px;
-    height: 48px;
-}
-
-.decode-card :deep(.plant-token-text) {
-    width: 100%;
-}
-
-.guess-recipe {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    max-width: 100%;
-    margin-top: 5px;
-    border-radius: 9px;
-    padding: 3px 5px;
-    background: color-mix(in srgb, var(--cyan-soft) 64%, transparent);
-    color: var(--cyan);
-}
-
-.guess-recipe b {
-    font-size: 0.68rem;
-    line-height: 1;
-}
-
-.decode-card .guess-recipe :deep(.plant-token.compact.image-only) {
-    grid-template-columns: 30px;
-}
-
-.decode-card .guess-recipe :deep(.plant-token.compact img),
-.decode-card .guess-recipe :deep(.plant-token.compact .plant-fallback) {
-    width: 30px;
-    height: 30px;
-}
-
-.decode-card.has-recipe {
-    min-height: 154px;
-}
-
-.decode-card:hover { border-color: var(--cyan); }
-.decode-card.active { border-color: var(--cyan); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cyan) 18%, transparent); transform: translateY(-2px); }
-.decode-card.locked { border-color: var(--correct); }
-.decode-card.state-change { border-color: var(--change); }
-.decode-card.state-half { border-color: var(--half); }
-.decode-card.state-fault { border-color: var(--fault); }
-.decode-card.state-correct { border-color: var(--correct); }
-
-.slot-number {
-    position: absolute;
-    top: 4px;
-    left: 6px;
-    color: var(--muted);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.63rem;
-}
-
-.slot-feedback {
-    position: absolute;
-    right: 4px;
-    bottom: 4px;
-    left: 4px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.6rem;
-    font-weight: 800;
-}
-
-.slot-feedback.confidence,
-.slot-placeholder { color: var(--muted); font-size: 0.66rem; font-weight: 500; }
-
-.merge-shelf {
-    margin-bottom: 14px;
-}
-
-.merge-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
-    gap: 7px;
-    max-height: 288px;
-    overflow: auto;
-}
-
-.merge-option {
-    appearance: none;
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    align-items: center;
-    gap: 0 5px;
-    min-height: 58px;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    padding: 5px 6px;
-    background: var(--surface);
-    color: var(--ink);
-    cursor: pointer;
-    text-align: left;
-}
-
-.merge-option:hover,
-.merge-option.selected { border-color: var(--cyan); background: var(--cyan-soft); }
-.merge-option:disabled { cursor: not-allowed; opacity: 0.38; }
-.merge-option > .plant-token { grid-row: 1 / 3; }
-.merge-option :deep(.plant-token.compact.image-only) { grid-template-columns: 40px; }
-.merge-option :deep(.plant-token.compact img), .merge-option :deep(.plant-token.compact .plant-fallback) { width: 40px; height: 40px; }
-.merge-option > span:not(.plant-token) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'pvzgeFontEN', 'pvzgFont', "Noto Sans SC", sans-serif; font-size: 0.88rem; font-weight: 700; }
-.merge-option small { color: var(--muted); font-family: 'pvzgeFontEN', 'pvzgFont', "Noto Sans SC", sans-serif; font-size: 0.68rem; line-height: 1.25; overflow-wrap: anywhere; }
-
-.status-rail {
-    padding-bottom: 14px;
-}
-
-.active-slot-badge {
-    background: var(--ink);
-    color: var(--surface);
-    font-size: 1rem;
-}
-
-.strategy-switch {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0;
-    width: calc(100% - 20px);
-    margin: 0 10px 10px;
-    padding: 3px;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--ink) 6%, transparent);
-}
-
-.strategy-switch button {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    height: 28px;
-    border: 0;
-    border-radius: 6px;
-    padding: 0 4px;
-    background: transparent;
-    color: var(--muted);
-    font: inherit;
-    font-size: 0.68rem;
-    font-weight: 500;
-    line-height: 28px;
-    text-align: center;
-    cursor: pointer;
-    transition: none;
-}
-
-.strategy-switch button.selected {
-    background: var(--surface-raised);
-    color: var(--ink);
-}
-
-.strategy-switch button:not(:disabled):not(.selected):hover {
-    background: color-mix(in srgb, var(--surface-raised) 72%, transparent);
-}
-
-.strategy-switch button.selected,
-.strategy-switch button:not(:disabled):not(.selected):hover {
-    box-shadow:
-        0 1px 2px 0 rgb(0 0 0 / 3%),
-        0 1px 6px -1px rgb(0 0 0 / 2%),
-        0 2px 4px 0 rgb(0 0 0 / 2%);
-}
-
-.strategy-switch button:disabled { cursor: not-allowed; }
-
-.solver-summary {
-    display: grid;
-    gap: 3px;
-    margin: 0 10px 10px;
-    border-radius: 11px;
-    padding: 10px;
-    background: var(--cyan-soft);
-}
-
-.solver-summary strong { color: var(--ink); font-size: 0.78rem; }
-.solver-summary span { color: var(--muted); font-size: 0.65rem; }
-.solver-summary.danger { background: color-mix(in srgb, var(--fault) 13%, var(--surface)); }
-.solver-summary.solved { background: color-mix(in srgb, var(--correct) 13%, var(--surface)); }
-
-.solver-confidence {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 5px;
-    border-top: 1px solid color-mix(in srgb, var(--cyan) 20%, transparent);
-    padding-top: 6px;
-}
-
-.solver-confidence b {
-    color: var(--ink);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.82rem;
-    text-align: right;
-}
-
-.feedback-buttons {
-    display: grid;
-    gap: 6px;
-    padding: 0 10px;
-}
-
-.feedback-button {
-    appearance: none;
-    display: grid;
-    grid-template-columns: 32px minmax(0, 1fr);
-    align-items: center;
-    min-height: 44px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 5px 8px;
-    background: var(--surface-raised);
-    color: var(--ink);
-    cursor: pointer;
-    font-size: 0.72rem;
-    font-weight: 720;
-    text-align: left;
-}
-
-.feedback-button span { font-size: 1.25rem; text-align: center; }
-.feedback-button:hover { border-color: currentColor; }
-.feedback-button:disabled { cursor: default; opacity: 0.4; }
-
-.domain-list {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 4px;
-    margin: 10px;
-}
-
-.domain-list span {
-    display: grid;
-    place-items: center;
-    border-radius: 7px;
-    padding: 4px 2px;
-    background: var(--surface-raised);
-    color: var(--muted);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.6rem;
-}
-
-.domain-list b { color: var(--ink); font-size: 0.65rem; }
-.domain-list .certain { background: color-mix(in srgb, var(--correct) 14%, var(--surface)); color: var(--correct); }
-
-.primary-action,
-.secondary-action {
-    width: calc(100% - 20px);
-    height: auto;
-    min-height: 46px;
-    margin: 0 10px 8px;
-    padding-block: 9px;
-    line-height: 1.2;
-    white-space: normal;
-}
-
-.primary-action {
-    font-weight: 750;
-}
-
-.feedback-legend {
-    display: grid;
-    gap: 7px;
-    margin: 0 10px 12px;
-}
-
-.feedback-legend > span {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 34px;
-    border-radius: 9px;
-    padding: 5px 7px;
-    background: var(--surface-raised);
-    font-size: 0.68rem;
-    font-weight: 700;
-}
-
-.feedback-legend b { width: 22px; font-size: 1rem; text-align: center; }
-.feedback-legend.explanatory > span { display: grid; grid-template-columns: 24px 1fr; }
-.feedback-legend.explanatory span span { display: grid; gap: 1px; }
-.feedback-legend.explanatory strong { color: var(--ink); }
-.feedback-legend.explanatory small { color: var(--muted); font-size: 0.58rem; font-weight: 500; line-height: 1.3; }
-
-.attempt-display { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 2rem !important; }
-.reward-badge { width: auto; padding-inline: 7px; color: var(--correct); }
-
-.reveal-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    width: calc(100% - 20px);
-    min-height: 40px;
-    margin: 8px 10px 0;
-}
-
-.answer-list {
-    display: grid;
-    gap: 4px;
-    max-height: 230px;
-    margin: 8px 10px 0;
-    padding: 0;
-    overflow: auto;
-    list-style: none;
-}
-
-.answer-list li {
-    display: grid;
-    grid-template-columns: 20px 1fr;
-    align-items: center;
-    border-radius: 8px;
-    padding: 4px;
-    background: var(--surface-raised);
-    color: var(--muted);
-    font-size: 0.65rem;
-}
-
-.fusion-dock { margin-bottom: 14px; }
-.fusion-equation { display: grid; grid-template-columns: 1fr auto 1fr auto 1.2fr; gap: 7px; align-items: center; }
-.fusion-equation > b { color: var(--cyan); }
-.fusion-cell { display: grid; place-items: center; min-height: 64px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 0.7rem; }
-.fusion-cell.result.ready { border-style: solid; border-color: var(--cyan); background: var(--cyan-soft); }
-
-.rules-feedback-strip {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    margin: 0 14px 12px;
-}
-
-.rules-feedback-strip > span {
-    display: grid;
-    grid-template-columns: 24px minmax(0, 1fr);
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-    border-radius: 10px;
-    padding: 8px;
-    background: var(--surface-raised);
-}
-
-.rules-feedback-strip > span > b {
-    font-size: 1rem;
-    text-align: center;
-}
-
-.rules-feedback-strip > span > span {
-    display: grid;
-    gap: 1px;
-    min-width: 0;
-}
-
-.rules-feedback-strip strong {
-    color: var(--ink);
-    font-size: 0.68rem;
-}
-
-.rules-feedback-strip small {
-    overflow: hidden;
-    color: var(--muted);
-    font-size: 0.56rem;
-    font-weight: 500;
-    line-height: 1.25;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.rules-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 10px;
-    max-height: 680px;
-    margin: 0 14px 14px;
-    overflow: auto;
-    padding: 2px 4px 4px 2px;
-}
-
-.rule-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    gap: 6px;
-    min-height: 112px;
-    border: 1px solid var(--line);
+    --width: min(1160px, 100vw - 2rem);
+    --correct: #2c6c21;
+    --change: #006d91;
+    --half: #922698;
+    --fault: #ae3126;
+    width: var(--width);
+    margin: 1rem 0 2rem calc((100% - var(--width)) / 2);
+    border: 3px solid var(--wood-edge);
     border-radius: 12px;
-    padding: 9px;
-    background: var(--surface-raised);
+    background: var(--page);
+    box-shadow: 0 4px var(--wood-edge);
+    overflow: clip;
 }
-
-.rule-plant {
-    display: grid;
-    place-items: center;
-    min-width: 0;
-    min-height: 88px;
-    border-radius: 9px;
-    padding: 7px 3px;
+[data-theme="dark"] .decoding-shell {
+    --correct: #a1df7d;
+    --change: #83dafd;
+    --half: #ecabf1;
+    --fault: #ff9c8c;
 }
-
-.rule-result {
-    background: color-mix(in srgb, var(--cyan-soft) 72%, transparent);
+.decoding-shell, .decoding-shell * { box-sizing: border-box; min-width: 0; }
+.decoding-shell h1, .decoding-shell h2 { margin: 0; padding: 0; border: 0; }
+.decoding-shell h1.garden-label { font-size: clamp(1.5rem, 3vw, 2rem); color: #fff8dc; }
+.decoding-shell h2, .merge-shelf .deck-label { font: 1.3rem/1.25 var(--game-font); color: var(--ink); }
+button, summary { touch-action: manipulation; cursor: pointer; }
+button { font: inherit; border: 0; color: inherit; background: transparent; overflow-wrap: anywhere; }
+button:disabled { cursor: default; }
+button:not(:disabled):active { box-shadow: inset 0 2px 4px #24150745; }
+:is(button, summary):focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+.mode-switch, .strategy-switch { display: flex; gap: 3px; padding: 3px; border-radius: 9px; }
+.mode-switch { background: var(--wood-edge); }
+.mode-switch button, .strategy-switch button { flex: auto; padding: .5rem .85rem; min-height: 40px; font-size: .94rem; border-radius: 6px; }
+.mode-switch button:not(:disabled):hover { background-color: #65432b; }
+.mode-switch button[aria-pressed="true"]:not(:disabled), .strategy-switch .selected {
+    color: white;
+    background: #40783a;
+    box-shadow: inset 0 -3px #254a21;
+    font-weight: 650;
 }
-
-.rule-operator {
-    color: var(--cyan);
-    font-size: 1rem;
-}
-
-.rule-card :deep(.plant-token.compact) {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 5px;
-    width: 100%;
-    text-align: center;
-}
-
-.rule-card :deep(.plant-token.compact img),
-.rule-card :deep(.plant-token.compact .plant-fallback) {
-    width: 44px;
-    height: 44px;
-}
-
-.rule-card :deep(.plant-token-text) {
-    width: 100%;
-}
-
-.rule-card :deep(.plant-token-text strong) {
-    font-size: 0.78rem;
-}
-
-:deep(.plant-token) {
-    display: inline-grid;
-    grid-template-columns: 44px minmax(0, 1fr);
+.control-band, .control-actions, .number-control, .deck-label, .panel-heading, .practice-actions {
+    display: flex;
     align-items: center;
-    gap: 5px;
-    max-width: 100%;
+    flex-wrap: wrap;
+    gap: .6rem;
 }
-
-:deep(.plant-token.image-only) { grid-template-columns: 44px; }
-:deep(.plant-token.compact) { grid-template-columns: 36px minmax(0, 1fr); }
-:deep(.plant-token.compact.image-only) { grid-template-columns: 36px; }
-:deep(.plant-token img), :deep(.plant-fallback) { width: 44px; height: 44px; object-fit: contain; }
-:deep(.plant-token.compact img), :deep(.plant-token.compact .plant-fallback) { width: 36px; height: 36px; }
-:deep(.plant-fallback) { display: grid; place-items: center; border-radius: 8px; background: var(--cyan-soft); color: var(--cyan); font-size: 0.65rem; font-weight: 800; }
-:deep(.plant-token-text) { min-width: 0; }
-:deep(.plant-token-text strong) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-family: 'pvzgeFontEN', 'pvzgFont', "Noto Sans SC", sans-serif; font-size: clamp(0.86rem, 0.95vw, 0.95rem); }
-
-button:focus-visible,
-:deep(.ant-btn:focus-visible),
-:deep(.ant-segmented:focus-visible) {
-    outline: 3px solid color-mix(in srgb, var(--cyan) 36%, transparent);
-    outline-offset: 2px;
+.control-band { padding: .75rem 1.2rem; gap: .65rem 1.4rem; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.number-control { font-weight: 650; font-size: .94rem; }
+.number-control :deep(.ant-input-number) { width: 5rem; }
+.control-actions { margin-inline-start: auto; }
+.control-actions :deep(.ant-btn), .practice-actions :deep(.ant-btn) { white-space: normal; height: auto; min-height: 40px; }
+.decoder-layout { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; }
+.decode-stage, .status-rail, .merge-shelf, .history-chamber, .rules-layout { padding: 1rem 1.25rem; }
+.deck-label, .panel-heading { min-height: 2.25rem; margin-bottom: .5rem; }
+.live-status, .count-badge { color: var(--leaf); margin-inline-start: auto; font-size: .9rem; font-weight: 650; }
+.danger, .status-hint { color: var(--fault); }
+.status-hint { grid-column: 1 / -1; margin: 0; }
+.text-button, .reveal-button { min-height: 36px; font-size: .9rem; font-weight: 600; color: var(--leaf); text-decoration: underline; }
+.decode-slots, .record-slots {
+    display: grid;
+    grid-template-columns: repeat(var(--slot-count), minmax(7.5rem, 1fr));
+    gap: .65rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--leaf) transparent;
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .decode-card { transition: none; }
+.decode-slots { background: var(--paper); padding: .65rem; border-radius: 8px; border: 1px solid var(--rule); }
+.decode-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    min-height: 8rem;
+    border: 2px solid transparent;
+    padding: .75rem .35rem .5rem;
+    border-radius: 7px;
+    line-height: 1.2;
 }
-
-@media (max-width: 1180px) {
-    .decoding-shell { --shell-width: min(1020px, calc(100vw - 32px)); }
-    .decoder-layout { grid-template-columns: 160px minmax(0, 1fr) 220px; }
-    .decoder-layout.rules-layout { grid-template-columns: 160px minmax(0, 1fr); }
-    .rules-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.decode-card:hover { background: var(--page); }
+.decode-card.active { background: var(--page); border-color: var(--leaf); box-shadow: 0 3px var(--leaf); }
+.decode-card.locked { background: var(--picked); }
+.slot-number {
+    align-self: flex-start;
+    font: 700 .8rem system-ui;
+    color: var(--muted);
+    position: absolute;
+    top: .3rem;
+    left: .45rem;
 }
-
-@media (max-width: 880px) {
-    .decoding-shell { width: 100%; max-width: 100%; margin-left: 0; }
-    .tool-header { align-items: stretch; padding-inline: 12px; }
-    .control-band { flex-wrap: wrap; }
-    .quick-stats { order: 3; width: 100%; }
-    .decoder-layout { grid-template-columns: 1fr; }
-    .decoder-layout.rules-layout { grid-template-columns: 1fr; }
-    .base-rail { order: 1; }
-    .decode-stage { order: 2; }
-    .status-rail { order: 3; }
-    .base-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); max-height: none; overflow: visible; }
-    .base-card { min-width: 0; }
-    .status-rail .feedback-buttons { grid-template-columns: repeat(4, 1fr); }
-    .feedback-button { grid-template-columns: 1fr; justify-items: center; text-align: center; }
-    .domain-list { grid-template-columns: repeat(10, 1fr); }
-    .status-rail { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+.active .slot-number { color: var(--leaf); }
+.slot-feedback, .slot-placeholder { font-size: .82rem; font-weight: 650; }
+.slot-feedback { margin-top: auto; }
+.confidence, .slot-placeholder { color: var(--muted); font-weight: 500; }
+.guess-recipe, :deep(.plant-token) { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+:deep(.plant-token img) { display: block; width: 3rem; height: 2.1rem; object-fit: contain; }
+:deep(.plant-token-text) { overflow-wrap: anywhere; color: var(--ink); line-height: 1.2; font-size: .9rem; }
+.decode-card :deep(.plant-token:not(.image-only)) { flex-direction: column; width: 100%; }
+.decode-card :deep(.plant-token-text strong) { font: 1.06rem/1.2 var(--game-font); }
+.decode-card :deep(.plant-token img) { width: min(74%, 6.3rem); height: 4.2rem; }
+.guess-recipe :deep(.plant-token img) { width: 2rem; height: 1.5rem; }
+.guess-recipe { color: var(--muted); }
+.feedback-panel { display: grid; grid-template-columns: 1fr auto; gap: .5rem .9rem; align-items: center; margin-top: 1rem; }
+.active-slot { grid-column: 1 / -1; font-size: .94rem; }
+.feedback-buttons, .rules-feedback-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; }
+.feedback-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .35rem;
+    padding: .5rem;
+    border: 1px solid currentColor;
+    border-radius: 7px;
+    font-weight: 650;
+    font-size: .94rem;
+    min-height: 46px;
 }
-
-@media (max-width: 620px) {
-    .tool-header { display: grid; gap: 14px; margin-inline: 0; padding: 16px 14px 14px; }
-    .tool-header h1 { font-size: 1.42rem; }
-    .mode-switch { display: block; width: 100%; max-width: none; }
-    .mode-switch :deep(.ant-segmented-group) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
-    .mode-switch :deep(.ant-segmented-item-label) { min-width: 0; }
-    .control-band { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-inline: 0; border-radius: 0 0 12px 12px; padding: 12px; }
-    .number-control { display: grid; gap: 6px; min-width: 0; }
+.feedback-button span, .feedback-legend b, .rules-feedback-strip b { font-size: 1.2rem; }
+.feedback-button:not(:disabled):hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.feedback-button:disabled, .merge-option:disabled, .base-card:disabled, .strategy-switch button:disabled:not(.selected) { opacity: .55; }
+.state-correct { color: var(--correct); }
+.state-change { color: var(--change); }
+.state-half { color: var(--half); }
+.state-fault { color: var(--fault); }
+.primary-action { min-height: 46px; white-space: normal; height: auto; }
+.status-rail { background: color-mix(in srgb, var(--paper) 60%, var(--page)); border-left: 1px solid var(--rule); }
+.status-rail h2 { margin: .3rem 0 .75rem; }
+.strategy-switch { background: var(--page); margin-bottom: 1rem; }
+.strategy-switch button { padding: .4rem; font-size: .88rem; }
+.strategy-switch button:not(:disabled):not(.selected):hover { background: var(--picked); }
+.status-rail details { padding: 0; margin: 0; background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; }
+.status-rail summary { padding: .75rem 0; margin: 0; color: var(--ink); font-weight: 650; font-size: .91rem; }
+.solver-confidence { display: flex; justify-content: space-between; gap: .75rem; padding: .3rem 0; font-size: .85rem; }
+.domain-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: .25rem; padding-block: .75rem; }
+.domain-list span { display: grid; text-align: center; font-size: .82rem; }
+.domain-list b { background: var(--page); }
+.domain-list .certain { color: var(--leaf); font-weight: 700; }
+.merge-shelf, .history-chamber { grid-column: 1 / -1; border-top: 1px solid var(--rule); }
+.merge-grid, .base-list { display: grid; gap: .25rem .65rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.merge-option, .base-card {
+    display: grid;
+    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .15rem .6rem;
+    text-align: left;
+    min-height: 3.8rem;
+    padding: .45rem;
+    border-radius: 6px;
+    font-size: .96rem;
+    font-weight: 650;
+}
+.merge-option :deep(.plant-token) { grid-row: 1 / 3; }
+.merge-option small { color: var(--muted); font: 400 .81rem/1.3 system-ui; }
+.merge-option:not(:disabled):hover, .base-card:not(:disabled):hover { background: var(--paper); }
+.merge-option.selected, .base-card.picked { background: var(--picked); box-shadow: inset 3px 0 var(--leaf); }
+.base-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr)); padding-block: .5rem; }
+.status-rail .base-list :deep(.plant-token) { justify-content: start; }
+.fusion-dock .deck-label { justify-content: space-between; margin: .5rem 0; }
+.fusion-equation { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: .3rem; }
+.fusion-cell { display: grid; place-items: center; padding: .5rem; min-height: 4rem; font-size: .9rem; background: var(--paper); border-radius: 6px; text-align: center; }
+.fusion-cell.ready { background: var(--picked); }
+.answer-list, .feedback-legend { display: grid; gap: .7rem; margin: 0; padding: 0; }
+.answer-list { width: 100%; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.answer-list li, .feedback-legend > span { display: flex; align-items: center; gap: .6rem; }
+.attempt-record { display: flex; align-items: center; gap: 1rem; margin-top: .65rem; }
+.attempt-number { font-weight: 700; color: var(--muted); }
+.record-slots { flex: 1; grid-template-columns: repeat(var(--slot-count), minmax(6rem, 1fr)); }
+.record-card { display: flex; align-items: center; gap: .35rem; font-size: .85rem; overflow-wrap: anywhere; }
+.record-feedback { display: block; }
+.record-slots.dense .record-card { flex-direction: column; text-align: center; }
+.rules-feedback-strip > span { display: flex; align-items: center; gap: .5rem; }
+.rules-feedback-strip small { display: block; font-size: .84rem; color: var(--muted); line-height: 1.4; }
+.rules-grid { display: grid; gap: 0 1.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); margin-top: 1rem; }
+.rule-card { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: .25rem; padding: .85rem 0; border-top: 1px solid var(--rule); }
+.rule-plant { text-align: center; padding: .4rem .1rem; }
+.rule-plant :deep(.plant-token) { flex-direction: column; }
+.rule-result { background: var(--picked); border-radius: 6px; }
+@media (max-width: 1020px) {
+    .decoder-layout { grid-template-columns: minmax(0, 1fr); }
+    .status-rail { border: 0; border-top: 1px solid var(--rule); }
+    .feedback-legend, .rules-feedback-strip { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px) {
+    .decoding-shell { --width: 100%; }
+    .decoding-shell .garden-bar { gap: .45rem; padding: .5rem .65rem; }
+    .garden-label img { width: 2.25rem; height: 2.25rem; }
+    .mode-switch { width: 100%; }
+    .mode-switch button, .strategy-switch button, .control-actions :deep(.ant-btn) { min-height: 44px; }
+    .mode-switch button { flex: 1; padding-inline: .2rem; font-size: .88rem; }
+    .control-band { display: grid; gap: .5rem; grid-template-columns: 1fr 1fr; padding: .65rem; }
+    .number-control { display: grid; gap: .25rem; align-content: end; }
     .number-control :deep(.ant-input-number) { width: 100%; }
-    .control-actions { grid-column: 1 / -1; order: 2; width: 100%; margin-left: 0; }
-    .control-actions :deep(.ant-btn) { flex: 1; }
-    .control-actions :deep(.ant-segmented) { width: 100%; }
-    .control-actions :deep(.ant-segmented-group) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-    .quick-stats { grid-column: 1 / -1; order: 3; width: 100%; flex-wrap: wrap; }
-    .decoder-layout { gap: 9px; }
-    .console-panel { border-radius: 14px; }
-    .history-chamber { min-height: 96px; max-height: 260px; margin-inline: 8px; }
-    .record-card { grid-template-columns: 1fr; justify-items: center; gap: 4px; padding: 6px 4px; }
-    .record-card :deep(.plant-token.image-only) { grid-template-columns: 44px; }
-    .record-card :deep(.plant-token img), .record-card :deep(.plant-fallback) { width: 44px; height: 44px; }
-    .record-copy { justify-items: center; width: 100%; gap: 2px; text-align: center; }
-    .record-feedback { justify-content: center; }
-    .current-deck, .merge-shelf, .fusion-dock { margin-inline: 8px; }
-    .decode-slots { grid-template-columns: repeat(var(--slot-count), minmax(92px, 1fr)); }
-    .decode-card { min-width: 92px; min-height: 112px; }
-    .decode-card.has-recipe { min-height: 148px; }
-    .merge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 270px; }
-    .status-rail .feedback-buttons { grid-template-columns: repeat(2, 1fr); }
-    .feedback-button { min-height: 52px; }
-    .domain-list { grid-template-columns: repeat(5, 1fr); }
-    .fusion-equation { grid-template-columns: 1fr auto 1fr; }
-    .fusion-equation > b:nth-of-type(2), .fusion-cell.result { grid-column: span 1; }
-    .fusion-cell.result { grid-column: 1 / -1; }
-    .rules-feedback-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .rules-grid { grid-template-columns: 1fr; }
+    .control-actions { grid-column: 1 / -1; width: 100%; gap: .4rem; }
+    .control-actions :deep(.ant-btn) { flex: 1; padding-inline: .25rem; }
+    .decode-stage, .status-rail, .merge-shelf, .history-chamber, .rules-layout { padding: .7rem; }
+    .decode-slots { gap: .35rem; padding: .45rem; grid-template-columns: repeat(var(--slot-count), minmax(6.5rem, 1fr)); }
+    .decode-card { padding: 1.1rem .1rem .4rem; }
+    .slot-number { top: .1rem; left: .3rem; }
+    .decode-card :deep(.plant-token img) { height: 3.25rem; }
+    .guess-recipe :deep(.plant-token img) { height: 1.5rem; }
+    .feedback-panel { grid-template-columns: 1fr; margin-top: .6rem; }
+    .feedback-buttons { grid-template-columns: repeat(2, 1fr); }
+    .feedback-button { padding: .35rem; }
+    .merge-grid, .base-list { grid-template-columns: 1fr 1fr; gap: .4rem; }
+    .merge-option, .base-card { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+    .merge-option small { font-size: .78rem; }
+    .fusion-cell :deep(.plant-token), .record-card { flex-direction: column; text-align: center; }
+    .practice-actions > * { flex: 1 1 40%; }
+    .practice-actions .answer-list { flex-basis: 100%; }
 }
 </style>
