@@ -6,6 +6,7 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 
+import '../garden-controls.css';
 import App from './App.vue';
 import ResultPage from './ResultPage.vue';
 import { LOCALES } from './quiz-data.mjs';

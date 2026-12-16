@@ -44,7 +44,7 @@
             </details>
             <p v-if="!visibleActionGroups.length" class="empty">{{ t('noResults') }}</p>
         </section>
-        <a-modal :open="!!bindingAction" :title="formatActionName(bindingAction)" :footer="null"
+        <a-modal wrap-class-name="garden-popup" :open="!!bindingAction" :title="formatActionName(bindingAction)" :footer="null"
             @cancel="bindingAction = null" centered width="340px">
             <select v-if="bindingAction" class="key-choice" :aria-label="formatActionName(bindingAction)" :value="keybinds[bindingAction]"
                 @change="setBinding(bindingAction, ($event.target as HTMLSelectElement).value); bindingAction = null">
@@ -282,7 +282,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeyDown, true)
 .file-actions, .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
 .toolbar { padding: .9rem 1rem; }
 .toolbar :deep(.ant-input-affix-wrapper) { flex: 1 1 12rem; }
-.keybind-editor-container :deep(.ant-btn) { height: auto; min-height: 40px; white-space: normal; }
 .edits, .conflict-alert, .empty { margin: 0; padding: 0 1rem .8rem; color: var(--leaf); font-size: .9rem; }
 .conflict-alert { color: #ad3820; overflow-wrap: anywhere; }
 [data-theme="dark"] .conflict-alert { color: #ffb597; }
@@ -311,19 +310,18 @@ summary small { margin-inline-start: .3rem; color: var(--muted); font: 600 .8rem
 .binding .keycap {
     padding: .35rem .6rem;
     max-width: 9rem;
-    min-height: 40px;
+    min-height: var(--control-size);
     color: var(--ink);
     background: var(--page);
     border: 1px solid var(--muted);
     border-radius: 7px;
-    box-shadow: inset 0 -4px var(--rule);
+    box-shadow: inset 0 -2px var(--rule);
     font-weight: 650;
 }
 .binding.modified .keycap { background: var(--picked); color: var(--leaf); border-color: currentColor; }
 .binding.conflict .keycap { border: 2px solid #d15832; }
 .binding .keycap:hover, .binding .keycap:active { background: var(--picked); }
-.binding .keycap:active { box-shadow: inset 0 2px var(--rule); }
-.binding .restore { min-height: 40px; border: 0; background: none; color: var(--leaf); }
+.binding .restore { min-height: var(--control-size); border: 0; background: none; color: var(--leaf); }
 .restore:disabled { visibility: hidden; }
 .key-choice { display: none; width: 100%; padding: .7rem; border-radius: 6px; background: transparent; border: 1px solid currentColor; }
 .keybind-editor-container :is(button, select, summary):focus-visible { outline: 3px solid var(--leaf); outline-offset: 1px; }

@@ -1,0 +1,221 @@
+main#main-content:has(.save-editor-shell, .keybind-editor-container) { --content-width: 1040px; }
+/* Keep the theme shortcut outside the editable rows when the gutter is narrow. */
+@media (max-width: 1680px) {
+  #app:has(.garden-tool, .pq-shell, .pqr-shell) > .vp-back-to-top-button {
+    position: relative !important;
+    inset: auto;
+    margin: 0 1rem 1rem auto;
+  }
+}
+
+/* Tool controls and their teleported panels share the same interaction states. */
+:is(.garden-tool, .garden-popup, .pq-shell, .pqr-shell) {
+  --control-size: 40px;
+  --control-radius: 7px;
+  --control-ease: 140ms ease-out;
+  --control-transition: background-color var(--control-ease), border-color var(--control-ease),
+    color var(--control-ease), box-shadow var(--control-ease), translate 80ms ease-out;
+}
+:is(.garden-tool, .garden-popup, .pq-shell, .pqr-shell) :is(button, summary, .ant-btn, .pqr-link, .pqr-nearby a) {
+  box-sizing: border-box;
+  touch-action: manipulation;
+  transition: var(--control-transition);
+}
+:is(.garden-tool, .garden-popup, .pq-shell, .pqr-shell) :is(button, summary, .ant-btn, .pqr-link):not(:disabled) {
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.garden-tool, .garden-popup, .pq-shell, .pqr-shell) :is(button, summary, .ant-btn, .pqr-link):not(:disabled, .ant-switch, .lawn-cell):active {
+    translate: 0 1px;
+  }
+}
+:is(.garden-tool, .garden-popup) :is(button, summary, .ant-btn, input[type="checkbox"]):focus-visible {
+  outline: 2px solid var(--leaf);
+  outline-offset: 2px;
+}
+.garden-tool :is(.garden-bar, .workspace-nav) :is(button, .ant-btn):focus-visible { outline-color: #ffdb65; }
+:is(.garden-tool, .garden-popup) :is(.ant-btn, .text-button, .add-button, .icon-button, .project-menu > summary, .selected-wave-actions button, .reveal-button) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: var(--control-size);
+  height: auto;
+  padding: 7px 12px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--control-radius);
+  background: var(--field);
+  box-shadow: inset 0 -2px color-mix(in srgb, var(--rule) 54%, transparent);
+  color: var(--ink);
+  font: 550 14px/1.35 system-ui, sans-serif;
+  text-decoration: none;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:is(.garden-tool, .garden-popup) .ant-btn > .anticon + span { margin-inline-start: 0; }
+:is(.garden-tool, .garden-popup) :is(.icon-button, .selected-wave-actions button[aria-label]) {
+  min-width: var(--control-size);
+  padding-inline: 6px;
+}
+:is(.garden-tool, .garden-popup) :is(.ant-btn, .text-button, .add-button, .icon-button, .project-menu > summary, .selected-wave-actions button, .reveal-button):not(:disabled):hover {
+  background: var(--picked);
+  border-color: var(--leaf);
+  color: var(--leaf);
+}
+:is(.garden-tool, .garden-popup) :is(.ant-btn-primary, .tool-primary):not(:disabled) {
+  color: white;
+  background: #40783a;
+  border-color: #244920;
+  box-shadow: inset 0 1px #ffffff30, inset 0 -3px #285123;
+  font-weight: 650;
+}
+:is(.garden-tool, .garden-popup) :is(.ant-btn-primary, .tool-primary):not(:disabled):hover {
+  background: #34662f;
+  border-color: #244920;
+  color: white;
+}
+:is(.garden-tool, .garden-popup) :is(button.danger, .ant-btn-dangerous, .ant-btn-danger):not(:disabled) { color: var(--danger); }
+:is(.garden-tool, .garden-popup) :is(button.danger, .ant-btn-dangerous, .ant-btn-danger):not(:disabled):hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--field));
+  border-color: var(--danger);
+}
+:is(.garden-tool, .garden-popup) :is(.ant-btn, .text-button, .add-button, .icon-button, .selected-wave-actions button):disabled {
+  background: color-mix(in srgb, var(--page) 55%, var(--paper));
+  color: var(--muted);
+  border-color: var(--rule);
+  box-shadow: none;
+  opacity: .62;
+  cursor: not-allowed;
+}
+
+/* Choices use the same inset strip and selected state across the workbench. */
+.garden-tool :is(.strategy-switch, .rule-switch, .segmented, .board-tool-strip, .seed-target-list, .inspector-tabs, .narrative-slots, .generator-pool-targets, .dynamic-difficulty-tabs) {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--page);
+}
+.garden-tool :is(.strategy-switch, .rule-switch, .segmented, .board-tool-strip, .seed-target-list, .inspector-tabs, .narrative-slots, .generator-pool-targets, .dynamic-difficulty-tabs) button {
+  min-height: var(--control-size);
+  border: 0;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: transparent;
+  font: 500 14px/1.35 system-ui, sans-serif;
+  color: var(--ink);
+}
+.garden-tool :is(.strategy-switch, .rule-switch, .segmented, .board-tool-strip, .seed-target-list, .inspector-tabs, .narrative-slots, .generator-pool-targets, .dynamic-difficulty-tabs) button:is(.active, [aria-pressed="true"]),
+.garden-tool button.text-button[aria-pressed="true"], .garden-tool .workbench-pane-switch button[aria-pressed="true"] {
+  color: var(--leaf);
+  background: var(--picked);
+  box-shadow: inset 0 -2px var(--leaf);
+  font-weight: 650;
+}
+.garden-tool :is(.strategy-switch, .rule-switch, .segmented, .board-tool-strip, .seed-target-list, .inspector-tabs, .narrative-slots, .generator-pool-targets, .dynamic-difficulty-tabs) button:not(:disabled, .active, [aria-pressed="true"]):hover { background: var(--paper); }
+
+/* Searchable fields keep Ant's combobox behavior. */
+:is(.garden-tool, .garden-popup) :is(.ant-select-single .ant-select-selector, .ant-input-number, .ant-input-affix-wrapper, .ant-input:not(.ant-input-affix-wrapper input)) {
+  min-height: var(--control-size);
+  align-items: center;
+  border-radius: var(--control-radius);
+  transition: var(--control-transition);
+}
+:is(.garden-tool, .garden-popup) .ant-select-arrow { color: var(--muted); }
+
+/* Native menus keep platform keyboard and touch behavior. */
+:is(.garden-tool, .garden-popup) :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [class*="ant-"])) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  min-height: var(--control-size);
+  border: 1px solid var(--field-line);
+  border-radius: var(--control-radius);
+  background-color: var(--field);
+  color: var(--ink);
+  padding: 7px 10px;
+  font: 400 14px/1.4 system-ui, sans-serif;
+  transition: var(--control-transition);
+}
+:is(.garden-tool, .garden-popup) select:not([multiple]) {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 14px center, right 9px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-inline-end: 28px;
+  cursor: pointer;
+}
+:is(.garden-tool, .garden-popup) :is(select, textarea, input:not([class*="ant-"])):not(:disabled):hover { border-color: var(--leaf); }
+:is(.garden-tool, .garden-popup) :is(select, textarea, input:not([type="checkbox"], [class*="ant-"]), .ant-input-affix-wrapper, .ant-input-number):focus-within,
+:is(.garden-tool, .garden-popup) .ant-select-focused:not(.ant-select-disabled) .ant-select-selector {
+  border-color: var(--leaf);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--leaf) 22%, transparent);
+}
+:is(.garden-tool, .garden-popup) :is(.check-row, .compact-checkbox, .tool-check) {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-size);
+  gap: 10px;
+  font: 500 14px/1.45 system-ui, sans-serif;
+  cursor: pointer;
+}
+:is(.garden-tool, .garden-popup) input[type="checkbox"] {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  box-sizing: border-box;
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  flex: 0 0 19px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--field-line);
+  border-radius: 5px;
+  background: var(--field);
+  cursor: pointer;
+  transition: var(--control-transition);
+}
+:is(.garden-tool, .garden-popup) input[type="checkbox"]:checked { background: #40783a; border-color: #315a2c; }
+:is(.garden-tool, .garden-popup) input[type="checkbox"]:checked::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  margin-top: -2px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+:is(.garden-tool, .garden-popup) :is(input[type="checkbox"], select):disabled { cursor: not-allowed; opacity: .55; }
+:is(.garden-tool, .garden-popup) button.ant-switch {
+  flex: none;
+  min-width: 44px;
+  height: 24px;
+  border: 0;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--muted) 70%, var(--page));
+}
+:is(.garden-tool, .garden-popup) button.ant-switch.ant-switch-checked { background: #40783a; }
+:is(.garden-tool, .garden-popup) .ant-switch .ant-switch-handle { width: 20px; height: 20px; transition: inset-inline-start var(--control-ease); }
+:is(.garden-tool, .garden-popup) .ant-switch-checked .ant-switch-handle { inset-inline-start: calc(100% - 22px); }
+:is(.garden-tool, .garden-popup) .ant-switch .ant-switch-handle::before { background: white; border-radius: 50%; }
+:is(.garden-tool, .garden-popup) button.ant-switch:disabled { opacity: .55; background: var(--muted); }
+@media (pointer: coarse), (max-width: 600px) {
+  :is(.garden-tool, .garden-popup, .pq-shell, .pqr-shell) { --control-size: 44px; }
+  :is(.garden-tool, .garden-popup) .ant-input-number-input { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.garden-tool, .garden-popup, .pq-shell, .pqr-shell) :is(button, summary, a, input, textarea, select, .ant-switch-handle, .ant-select-selector, .ant-input-number, .ant-input-affix-wrapper) {
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  :is(.garden-tool, .garden-popup) :is(input[type="checkbox"], select) { appearance: auto; background-image: none; }
+  :is(.garden-tool, .garden-popup) input[type="checkbox"]::after { display: none; }
+}

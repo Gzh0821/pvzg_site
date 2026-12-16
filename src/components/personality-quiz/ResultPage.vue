@@ -438,16 +438,15 @@ onBeforeUnmount(() => window.clearTimeout(toastTimer));
 .pqr-axis-track b { position: absolute; inset-block-start: 50%; width: 12px; height: 12px; background: var(--pqr-sun); border: 2px solid #061927; border-radius: 50%; box-shadow: 0 0 0 1px var(--pqr-sun); transform: translate(-50%, -50%); }
 
 .pqr-nearby { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 1.5rem; border-top: 1px solid var(--pqr-line); }
-.pqr-nearby a { display: grid; grid-template-columns: 58px 1fr; gap: .65rem; align-items: center; min-height: 78px; padding: .55rem 0; color: var(--pqr-ink); border-bottom: 1px solid var(--pqr-line); text-decoration: none; transition: color 130ms ease, background-color 130ms ease; }
+.pqr-nearby a { display: grid; grid-template-columns: 58px 1fr; gap: .65rem; align-items: center; min-height: 78px; padding: .55rem 0; color: var(--pqr-ink); border-bottom: 1px solid var(--pqr-line); text-decoration: none; }
 .pqr-nearby a:hover { color: var(--pqr-leaf-strong); background: var(--pqr-soft); }
 .pqr-nearby img { width: 56px; height: 56px; object-fit: contain; }
 
 .pqr-actions { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; padding: 2rem clamp(1rem, 4vw, 3rem) 1rem; background: #061927; }
-.pqr-button, .pqr-link { min-height: 44px; padding: .72rem 1rem; font: inherit; font-weight: 750; border-radius: 4px; }
-.pqr-button { color: var(--pqr-ink); background: transparent; border: 1px solid var(--pqr-line); cursor: pointer; transition: background-color 130ms ease, transform 130ms ease; }
+.pqr-button, .pqr-link { min-height: 44px; padding: .72rem 1rem; font: inherit; font-weight: 750; border-radius: var(--control-radius); }
+.pqr-button { color: var(--pqr-ink); background: transparent; border: 1px solid var(--pqr-line); cursor: pointer; }
 .pqr-button:hover { background: var(--pqr-soft); }
-.pqr-button:active { transform: translateY(1px); }
-.pqr-primary { color: #17240f; background: #b9dd76; border-color: #d9efa8; }
+.pqr-primary { color: #17240f; background: #b9dd76; border-color: #d9efa8; box-shadow: inset 0 -3px #85a84c; }
 .pqr-primary:hover { background: #cae991; }
 .pqr-link { display: inline-flex; align-items: center; color: var(--pqr-leaf-strong); text-decoration: none; }
 .pqr-link:hover { text-decoration: underline; text-underline-offset: 4px; }

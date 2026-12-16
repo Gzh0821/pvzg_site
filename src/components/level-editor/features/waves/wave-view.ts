@@ -729,25 +729,27 @@ export function createWaveView(bindings: Bindings, expandedEvent: Ref<boolean>) 
       return () => h('section', { class: 'wave-panel', id: 'editor-waves' }, [
         h('div', { class: 'panel-title row-title' }, [
           h('span', t('waves')),
-          h('div', { class: 'wave-header-actions' }, [
-            !isEndlessMode.value ? h('button', { type: 'button', class: 'text-button', 'aria-pressed': generatorEditorOpen.value, onClick: toggleGeneratorEditor }, t(generatorEditorOpen.value ? 'generatorBackToWaves' : 'waveGenerators')) : null,
-            activeEndlessModule.value ? h('button', { type: 'button', class: 'text-button', disabled: endlessCatalogLoading.value, onClick: openEndlessSettings }, t('endlessSettings')) : null,
+          h('div', { class: 'wave-title-controls' }, [
             !isEndlessMode.value ? h('label', { class: 'flag-interval-control' }, [h('span', t('flagWaveInterval')),
             h('input', {
               type: 'number', min: 1, value: draft.value.flagWaveInterval,
               disabled: draft.value.preserveGeneratorWaves || draft.value.preserveCustomWaveManager,
               onInput: (event: Event) => setFlagWaveInterval((event.target as HTMLInputElement).value)
             })]) : null,
-            !isEndlessMode.value && !generatorEditorOpen.value && draft.value.supportsDynamicZombies ? h('button', {
-              type: 'button', class: 'text-button',
-              onClick: () => { expandedWaveActionKey.value = 'difficulty'; eventPickerOpen.value = false; activePane.value = 'properties'; inspectorTab.value = 'edit'; }
-            }, t('dynamicDifficulty')) : null,
-            !isEndlessMode.value && !generatorEditorOpen.value ? h('button', {
-              type: 'button', class: 'text-button',
-              onClick: () => { expandedWaveActionKey.value = 'settings'; eventPickerOpen.value = false; activePane.value = 'properties'; inspectorTab.value = 'edit'; }
-            }, t('waveSettings')) : null,
-            !isEndlessMode.value && !generatorEditorOpen.value ? h('button', { type: 'button', class: 'add-button small', onClick: addWave }, [h(PlusOutlined), t('addWave')]) : null
+            !isEndlessMode.value && !generatorEditorOpen.value ? h('button', { type: 'button', class: 'add-button tool-primary', onClick: addWave }, [h(PlusOutlined), t('addWave')]) : null
           ])
+        ]),
+        h('div', { class: 'wave-header-actions' }, [
+          !isEndlessMode.value ? h('button', { type: 'button', class: 'text-button', 'aria-pressed': generatorEditorOpen.value, onClick: toggleGeneratorEditor }, t(generatorEditorOpen.value ? 'generatorBackToWaves' : 'waveGenerators')) : null,
+          activeEndlessModule.value ? h('button', { type: 'button', class: 'text-button', disabled: endlessCatalogLoading.value, onClick: openEndlessSettings }, t('endlessSettings')) : null,
+          !isEndlessMode.value && !generatorEditorOpen.value && draft.value.supportsDynamicZombies ? h('button', {
+            type: 'button', class: 'text-button',
+            onClick: () => { expandedWaveActionKey.value = 'difficulty'; eventPickerOpen.value = false; activePane.value = 'properties'; inspectorTab.value = 'edit'; }
+          }, t('dynamicDifficulty')) : null,
+          !isEndlessMode.value && !generatorEditorOpen.value ? h('button', {
+            type: 'button', class: 'text-button',
+            onClick: () => { expandedWaveActionKey.value = 'settings'; eventPickerOpen.value = false; activePane.value = 'properties'; inspectorTab.value = 'edit'; }
+          }, t('waveSettings')) : null,
         ]),
         generatorEditorOpen.value || isEndlessMode.value ? h('div', [
           h(GeneratorPanel, {

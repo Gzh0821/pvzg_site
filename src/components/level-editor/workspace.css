@@ -1,16 +1,16 @@
 /* The workbench owns layout and shared tokens; feature styles own their controls. */
 .level-editor-shell, .level-editor-drawer-root, .level-editor-modal-root {
-  --editor-bg: #fffaf0;
+  --editor-bg: var(--page);
   --editor-panel: #f5ecd4;
-  --editor-panel-raised: #fffaf0;
+  --editor-panel-raised: var(--field);
   --editor-glass: #fffaf0f2;
-  --editor-text: #302619;
-  --editor-muted: #67573f;
-  --editor-border: #d6c7a3;
-  --editor-accent: #386d33;
-  --editor-accent-strong: #386d33;
+  --editor-text: var(--ink);
+  --editor-muted: var(--muted);
+  --editor-border: var(--rule);
+  --editor-accent: var(--leaf);
+  --editor-accent-strong: var(--leaf);
   --editor-on-accent: #fff;
-  --editor-selected: #e1efcc;
+  --editor-selected: var(--picked);
 }
 .level-editor-shell {
   --editor-shell-width: min(1560px, calc(100vw - 48px));
@@ -23,32 +23,18 @@
   isolation: isolate;
 }
 [data-theme="dark"] .level-editor-shell, [data-theme="dark"] .level-editor-drawer-root, [data-theme="dark"] .level-editor-modal-root {
-  --editor-bg: #24231c;
   --editor-panel: #322f24;
-  --editor-panel-raised: #24231c;
   --editor-glass: #24231cf2;
-  --editor-text: #fff3d3;
-  --editor-muted: #d5c5a7;
-  --editor-border: #594f3b;
-  --editor-accent: #bbdf8b;
-  --editor-accent-strong: #bbdf8b;
   --editor-on-accent: #173023;
-  --editor-selected: #35462b;
 }
 .level-editor-shell :is(button, input, select, textarea) { font: inherit; color: inherit; }
 .level-editor-shell button { touch-action: manipulation; }
-.level-editor-shell button:active:not(:disabled) { transform: none; }
-.level-editor-shell :is(button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--editor-accent); outline-offset: 3px; }
 .level-editor-shell .anticon { font-size: 16px; flex: 0 0 auto; }
 .level-editor-shell button:disabled { opacity: .55; cursor: default; }
-.level-editor-shell :is(input:not([type="checkbox"]), select, textarea) { min-width: 0; max-width: 100%; min-height: 36px; padding: 7px 10px; border: 1px solid var(--editor-border); border-radius: 7px; background: var(--editor-bg); accent-color: var(--editor-accent); }
-.level-editor-shell input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--editor-accent); }
 .level-editor-shell :is(h2, h3) { color: var(--editor-text); border: 0; }
 .level-editor-shell h3 { font-size: 14px; }
-.level-editor-shell :is(.add-button, .text-button, .selected-wave-actions button, .board-tool-strip button, .segmented button, .seed-target-list button, .object-category-tabs button) { min-height: 36px; padding: 7px 10px; border-radius: 7px; box-shadow: none; }
-.level-editor-shell button:hover:not(:disabled) { background-color: var(--editor-selected); }
-.level-editor-shell :is(.add-button, .text-button, .selected-wave-actions button) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
-.level-editor-shell .ant-btn { border-radius: 7px; box-shadow: none; }
+.level-editor-shell :where(.asset-row, .asset-book-button, .seed-target-list button, .inspector-tabs button, .wave-card, .wave-event-row button, .board-tool-strip button, .narrative-slots button, .segmented button, .level-asset-row):hover:not(:disabled) { background-color: var(--editor-selected); }
+:is(.level-editor-shell, .level-editor-drawer-root, .level-editor-modal-root) :is(input, select, textarea):focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
 [data-theme="dark"] .level-editor-shell .ant-btn-primary:not(:disabled) { color: #fff; }
 .level-editor-shell .editor-topbar { position: relative; top: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px; border: 0; border-radius: 9px 9px 0 0; background: var(--editor-panel); backdrop-filter: none; box-shadow: none; }
 .level-editor-shell .title-block { min-width: 120px; }
@@ -57,8 +43,7 @@
 .level-editor-shell .top-actions, .level-editor-shell .top-action-row { display: flex; width: auto; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .level-editor-shell .top-actions { column-gap: 16px; }
 .level-editor-shell .validation-summary-control { min-height: 36px; padding: 7px 8px; border: 0; background: transparent; font-size: 13px; }
-.level-editor-shell .expert-mode-toggle { min-height: 36px; padding: 4px 8px; gap: 8px; border: 0; background: transparent; }
-.level-editor-shell .expert-mode-switch { pointer-events: none; }
+.level-editor-shell .expert-mode-toggle { min-height: var(--control-size); padding: 4px 8px; gap: 8px; border: 0; background: transparent; }
 .project-menu { position: relative; }
 .project-menu > summary { display: flex; align-items: center; min-height: 36px; padding: 7px 12px; border: 1px solid var(--editor-border); border-radius: 7px; cursor: pointer; list-style: none; }
 .project-menu > summary::-webkit-details-marker { display: none; }
@@ -87,7 +72,17 @@
 .focused :is(.workbench-library, .workbench-inspector) { display: none; }
 .workbench-pane-switch { display: none; }
 .workbench-status { display: flex; justify-content: flex-end; gap: 16px; padding: 10px 20px; border-top: 1px solid var(--editor-border); color: var(--editor-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-.basic-workspace { max-width: 1040px; margin-inline: auto; }
+.basic-workspace { max-width: 960px; margin-inline: auto; }
+.level-editor-shell .workbench-layout:not(.has-library, .has-inspector) .workbench-columns { min-height: 0; }
+.level-editor-shell .basic-workspace .basic-form { gap: 16px 20px; margin-bottom: 24px; }
+.level-editor-shell .advanced-level-fields { grid-column: 1 / -1; }
+.level-editor-shell .advanced-level-fields .advanced-grid { margin: 0; padding: 0; gap: 16px 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.level-editor-shell .field-row { gap: 6px; }
+.level-editor-shell .field-row > :is(label, span) { font-weight: 500; }
+.level-editor-shell .panel-title > span:first-child, .level-editor-shell .workbench-editor h3 { font: 1.15rem/1.35 var(--game-font); }
+.level-editor-shell .workbench-editor { container: work-area / inline-size; }
+.level-editor-shell .workbench-inspector .field-row { margin-bottom: 14px; }
+.level-editor-shell .workbench-inspector .field-row :is(input:not([type=checkbox]), select) { width: 100%; }
 .level-editor-shell .basic-form { padding: 0; border: 0; }
 .level-editor-shell .field-row { min-width: 0; }
 .level-editor-shell .field-row > :is(label, span) { font-size: 14px; }
@@ -99,7 +94,6 @@
 .level-editor-shell .asset-library .segmented button { flex: 1 1 auto; padding-inline: 4px; font-size: .875rem; }
 .level-editor-shell .segmented { padding: 3px; border-radius: 8px; background: var(--editor-bg); gap: 3px; }
 .level-editor-shell .segmented button { flex: 1; min-width: 0; padding-inline: 7px; border: 0; }
-.level-editor-shell .segmented button.active, .level-editor-shell .segmented button[aria-pressed="true"] { background: var(--editor-selected); color: var(--editor-accent); box-shadow: none; }
 .level-editor-shell .asset-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-height: 610px; padding: 0; overflow-y: auto; scrollbar-gutter: stable; }
 .asset-entry { display: grid; grid-template-columns: minmax(0, 1fr) 32px; align-items: center; border-radius: 7px; }
 .asset-entry.active { background: var(--editor-selected); }
@@ -159,15 +153,35 @@
 .level-editor-shell .cell-stack img { width: 100%; height: 100%; max-height: 52px; }
 .level-editor-shell .cell-detail { border: 0; background: transparent; padding: 0; margin-top: 20px; }
 .level-editor-shell .cell-detail-main { padding-inline-end: 36px; }
-.level-editor-shell .wave-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; overflow: auto; max-height: 310px; padding: 0; margin: 20px 0; }
+.level-editor-shell .wave-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; overflow: auto; max-height: 310px; padding: 0; margin: 14px 0; }
 .level-editor-shell .wave-card { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; min-height: 56px; width: 100%; max-width: none; padding: 8px 12px; border: 1px solid var(--editor-border); border-radius: 7px; background: transparent; text-align: start; }
 .level-editor-shell .wave-card.active { background: var(--editor-selected); border-color: var(--editor-accent); color: var(--editor-text); }
 .wave-overview-zombies { justify-self: stretch; display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
 .wave-overview-zombies > span { display: flex; align-items: center; gap: 3px; }
 .level-editor-shell .wave-card span { font-size: 0.8125rem; }
 .wave-overview-zombies img { width: 36px; height: 28px; object-fit: contain; }
-.level-editor-shell .wave-header-actions { gap: 6px; }
-.level-editor-shell .selected-wave-toolbar { flex-wrap: wrap; gap: 12px; margin-block: 24px 12px; }
+.level-editor-shell .wave-panel > .row-title { display: flex; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
+.wave-title-controls, .level-editor-shell .wave-header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wave-title-controls { gap: 12px; }
+.level-editor-shell .wave-title-controls .flag-interval-control { font-size: 14px; font-weight: 500; }
+.level-editor-shell .wave-title-controls input { width: 4.5rem; }
+.level-editor-shell .wave-header-actions { justify-content: flex-start; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.level-editor-shell .wave-header-actions:empty { display: none; }
+.level-editor-shell .selected-wave-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.level-editor-shell .event-list-heading { gap: 12px; }
+.level-editor-shell :is(.event-list-heading, .selected-wave-toolbar) h3 { margin: 0; }
+.level-editor-shell .wave-panel .wave-card { min-height: 48px; }
+.level-editor-shell .wave-event-row { border-radius: 7px; }
+.level-editor-shell .wave-event-row.selected { background: var(--picked); }
+@container work-area (max-width: 510px) {
+  .level-editor-shell .wave-title-controls { flex: 1 1 auto; justify-content: flex-end; gap: 8px; }
+  .level-editor-shell .wave-header-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr)); }
+  .level-editor-shell .wave-header-actions .text-button { padding-inline: 6px; height: 100%; }
+  .level-editor-shell .selected-wave-actions { flex: 1 1 auto; justify-content: flex-end; }
+  .level-editor-shell .selected-wave-actions > button:not([aria-label]) { flex: 1; padding-inline: 6px; }
+  .level-editor-shell .advanced-level-fields .advanced-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.level-editor-shell .selected-wave-toolbar { flex-wrap: wrap; gap: 12px; margin-block: 14px 12px; }
 .level-editor-shell .direct-wave-board { border: 1px solid var(--editor-border); background: transparent; border-radius: 7px; }
 .level-editor-shell .wave-inspector .advanced-grid, .level-editor-shell .board-tool-properties .advanced-grid, .level-editor-shell .wave-inspector .dynamic-difficulty-fields { grid-template-columns: minmax(0, 1fr); }
 .level-editor-shell .wave-zombie-token { background: var(--editor-bg); border-radius: 7px; }
@@ -176,7 +190,19 @@
 }
 .level-editor-shell .seed-target-workspace { grid-template-columns: minmax(0, 1fr); }
 .level-editor-shell .seed-target-list { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+.level-editor-shell .seed-inline-options { gap: 4px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.level-editor-shell .seed-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: 8px; }
+.level-editor-shell .seed-pill { padding: 5px 4px 5px 8px; gap: 8px; border-radius: 7px; background: var(--field); font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+.level-editor-shell .seed-pill img { width: 42px; height: 32px; }
+.level-editor-shell .seed-pill button { flex: none; margin-inline-start: auto; width: 32px; height: 36px; border-radius: 6px; font-size: 20px; }
+.level-editor-shell .seed-pill button:hover { color: var(--danger); background: var(--paper); }
 .level-editor-shell .seed-supply-select { max-width: 68%; }
+.level-editor-shell .seed-target-select { display: none; }
+@container work-area (max-width: 540px) {
+  .level-editor-shell .seed-target-list, .seed-target-select + .seed-target-editor > h3 { display: none; }
+  .level-editor-shell .seed-target-select { display: block; width: 100%; }
+  .level-editor-shell .seed-pill button { width: 40px; height: 40px; }
+}
 .asset-inspector-content, .level-assets-panel { min-width: 0; }
 .inspector-asset-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
 .inspector-asset-heading img { width: 64px; height: 50px; object-fit: contain; }
@@ -238,8 +264,6 @@
 }
 .level-editor-modal-root .ant-modal-content, .level-editor-drawer-root .ant-drawer-content { background: var(--editor-bg); backdrop-filter: none; border-color: var(--editor-border); box-shadow: 0 12px 40px #102b2426; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .level-editor-modal-root .ant-modal-content { border-radius: 12px; }
-.level-editor-drawer-root :is(input:not([type="checkbox"]), select, textarea), .level-editor-modal-root :is(input:not([type="checkbox"]), select, textarea) { min-height: 36px; border: 1px solid var(--editor-border); border-radius: 7px; background: var(--editor-bg); color: var(--editor-text); font: inherit; }
-.level-editor-drawer-root :is(.ant-btn, .text-button, .add-button), .level-editor-modal-root .ant-btn { border-radius: 7px; box-shadow: none; }
 .level-editor-drawer-root .ant-select-selector { border-radius: 7px; }
 @media (max-width: 1250px) {
   .level-editor-shell .editor-topbar { align-items: flex-start; }
@@ -256,7 +280,7 @@
   .workbench-layout .workbench-columns > * { display: none; border: 0; }
   .workbench-layout[data-pane="library"] .workbench-library, .workbench-layout[data-pane="editor"] .workbench-editor, .workbench-layout[data-pane="properties"] .workbench-inspector { display: block; }
   .workbench-layout:not(.has-library):not(.has-inspector) .workbench-editor { display: block; }
-  .level-editor-shell .focus-control { display: none; }
+  .level-editor-shell .action-row-export .focus-control { display: none; }
   .level-editor-shell .asset-list { max-height: 560px; }
   .asset-entry { grid-template-columns: minmax(0, 1fr) 44px; }
   .asset-book-button { width: 44px; height: 44px; }
@@ -270,10 +294,11 @@
   .level-editor-shell .workspace-nav { flex-wrap: nowrap; overflow-x: auto; padding: 5px; gap: 2px; }
   .workspace-nav > button .anticon { display: none; }
   .workbench-pane-switch button { min-height: 44px; padding-inline: 4px; gap: 4px; }
-  .level-editor-shell .board-tool-strip { display: none; }
+  .garden-tool.level-editor-shell .board-tool-strip { display: none; }
   .level-editor-shell select.board-tool-select { display: block; width: 100%; min-height: 44px; margin: 8px 0; }
   .level-editor-shell .board-header { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-  .level-editor-shell .action-row-export { gap: 4px; }
+  .level-editor-shell .action-row-export { gap: 6px; }
+  .level-editor-shell .action-row-export > .ant-btn-primary { flex: 1; }
   .action-row-export > .ant-btn:not(.ant-btn-primary) > span:not(.anticon) { display: none; }
   .action-row-export > .ant-btn:not(.ant-btn-primary) { min-width: 44px; padding-inline: 8px; }
   .action-row-export > .ant-btn .anticon { margin-inline: 0; }
@@ -285,9 +310,7 @@
   .workbench-editor { padding: 16px; }
   .level-editor-shell .workbench-columns { min-height: 400px; }
   .level-editor-shell :is(.ant-btn, .text-button, .add-button, .selected-wave-actions button, .board-tool-strip button, .inspector-tabs button, .wave-zombie-token input, .wave-zombie-token select) { min-height: 44px; }
-  .level-editor-shell .wave-header-actions { display: flex; flex-wrap: wrap; }
-  .level-editor-shell .wave-card { grid-template-columns: 32px minmax(0, 1fr); }
-  .level-editor-shell .wave-card > span:last-child { grid-column: 2; }
+  .level-editor-shell .wave-card { grid-template-columns: 32px minmax(0, 1fr) auto; padding-inline: 8px; }
   .level-editor-shell .lawn-cell { min-height: 44px; }
   .level-editor-shell .board-header > div:first-child { min-width: 0; }
   .level-editor-shell .board-actions { width: auto; }

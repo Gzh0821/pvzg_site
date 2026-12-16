@@ -24,8 +24,7 @@
               {{ t('validationPassed') }}
             </div>
             <label class="expert-mode-toggle">
-              <input v-model="expertMode" type="checkbox" :aria-label="t('expertMode')" />
-              <span class="expert-mode-switch" aria-hidden="true"></span>
+              <a-switch v-model:checked="expertMode" :aria-label="t('expertMode')" />
               <span class="expert-mode-label">{{ t('expertMode') }}</span>
             </label>
             <details class="project-menu">
@@ -104,7 +103,7 @@
       </footer>
 
       <a-modal v-model:open="validationOpen" :title="t('validation')" :footer="null"
-        width="min(720px, 96vw)" wrap-class-name="level-editor-modal-root">
+        width="min(720px, 96vw)" wrap-class-name="garden-popup level-editor-modal-root">
         <ValidationPanel />
       </a-modal>
 
@@ -112,7 +111,7 @@
         v-model:open="previewOpen"
         :title="`${draft.name || 'custom_level'}.json`"
         width="min(920px, 96vw)"
-        wrap-class-name="level-editor-modal-root"
+        wrap-class-name="garden-popup level-editor-modal-root"
         :footer="null"
       >
         <div class="preview-actions">
@@ -125,7 +124,7 @@
       </a-modal>
 
       <a-modal v-model:open="endlessTemplateOpen" :title="t('endlessCreate')" :ok-text="t('endlessCreate')"
-        :cancel-text="t('cancel')" wrap-class-name="level-editor-modal-root" @ok="createEndlessDraft">
+        :cancel-text="t('cancel')" wrap-class-name="garden-popup level-editor-modal-root" @ok="createEndlessDraft">
         <label class="field-row endless-template-field">
           <span>{{ t('endlessTemplateWorld') }}</span>
           <select v-model="newEndlessWorld" :aria-label="t('endlessTemplateWorld')">
@@ -135,7 +134,7 @@
         <p>{{ t('endlessTemplateNotice') }}</p>
       </a-modal>
       <a-modal v-model:open="specialTemplateOpen" :title="t(`specialCreate_${newSpecialKind}`)"
-        :ok-text="t(`specialCreate_${newSpecialKind}`)" :cancel-text="t('cancel')" wrap-class-name="level-editor-modal-root" @ok="createSpecialDraft">
+        :ok-text="t(`specialCreate_${newSpecialKind}`)" :cancel-text="t('cancel')" wrap-class-name="garden-popup level-editor-modal-root" @ok="createSpecialDraft">
         <label class="field-row special-template-field"><span>{{ t('specialTemplate') }}</span>
           <select v-model="newSpecialTemplateId" :aria-label="t('specialTemplate')">
             <option v-for="template in specialTemplates.filter(item => item.kind === newSpecialKind)" :key="template.id" :value="template.id">{{ specialTemplateLabel(template) }}</option>
@@ -144,13 +143,13 @@
         <p>{{ t('specialTemplateNotice') }}</p>
       </a-modal>
       <a-drawer v-model:open="specialModeEditorOpen" :title="t(`specialKind_${specialModeState.kind}`)" placement="right"
-        :mask="false" width="min(640px, 96vw)" root-class-name="level-editor-drawer-root">
+        :mask="false" width="min(640px, 96vw)" root-class-name="garden-popup level-editor-drawer-root">
         <SpecialModePanel :row-count="getStageRows(draft)" v-if="specialModeEditorOpen" :bindings="specialBindings" :objects="draft.unsupportedRawObjects"
           :options="specialModeOptions" :state="specialModeState" :plant-options="plantOptions" :zombie-options="zombieOptions"
           :translate="t" @localize="localizeSpecial" @remove="removeSpecialMode" />
       </a-drawer>
       <a-drawer v-model:open="endlessSettingsOpen" :title="t('endlessSettings')" placement="right"
-        :mask="false" width="min(560px, 96vw)" root-class-name="level-editor-drawer-root">
+        :mask="false" width="min(560px, 96vw)" root-class-name="garden-popup level-editor-drawer-root">
         <EndlessSettingsPanel v-if="endlessSettingsOpen && activeEndlessModule" :module="activeEndlessModule"
           :objects="draft.unsupportedRawObjects" :shared-objects="endlessSharedObjects"
           :progress-options="endlessProgressOptions" :plant-options="plantOptions" :zombie-options="zombieOptions"
@@ -164,7 +163,7 @@
         placement="right"
         :mask="false"
         width="min(720px, 96vw)"
-        root-class-name="level-editor-drawer-root"
+        root-class-name="garden-popup level-editor-drawer-root"
         :body-style="{ padding: 0 }"
         @close="closeConveyorEditor"
       >

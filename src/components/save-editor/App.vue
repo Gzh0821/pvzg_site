@@ -35,18 +35,29 @@
             <a-alert v-if="isOldArchive" :message="t('old version warning')" type="warning"
                 style="margin-bottom:16px" />
             <a-form layout="vertical">
-                <div class="summary-strip">
-                    <div class="summary-pill">
-                        <strong>{{ ownedPlantCount }}</strong>
-                        <span>{{ t('plants owned') }}</span>
+                <div class="session-bar">
+                    <div class="summary-strip">
+                        <div class="summary-pill">
+                            <strong>{{ ownedPlantCount }}</strong>
+                            <span>{{ t('plants owned') }}</span>
+                        </div>
+                        <div class="summary-pill">
+                            <strong>{{ unlockedWorldCount }}</strong>
+                            <span>{{ t('worlds unlocked') }}</span>
+                        </div>
+                        <div class="summary-pill">
+                            <strong>{{ enabledFeatureCount }}</strong>
+                            <span>{{ t('features enabled') }}</span>
+                        </div>
                     </div>
-                    <div class="summary-pill">
-                        <strong>{{ unlockedWorldCount }}</strong>
-                        <span>{{ t('worlds unlocked') }}</span>
-                    </div>
-                    <div class="summary-pill">
-                        <strong>{{ enabledFeatureCount }}</strong>
-                        <span>{{ t('features enabled') }}</span>
+
+                    <div class="tool-footer">
+                        <a-button :disabled="!history.length" @click="undo">{{ t('undo') }}</a-button>
+                        <a-button :disabled="!changes.length" @click="previewOpen = true">{{ t('preview changes', { count: changes.length }) }}</a-button>
+                        <a-button type="primary" size="large" @click="saveArchive">
+                            <template #icon><save-outlined /></template>
+                            {{ t('save to local') }}
+                        </a-button>
                     </div>
                 </div>
 
@@ -59,46 +70,29 @@
                         </button>
                     </nav>
                     <div class="editor-main">
-                        <h3 class="view-title">{{ t(sections.find(section => section.id === activeSection)!.label) }}</h3>
+                        <div class="view-title">
+                            <h3>{{ t(sections.find(section => section.id === activeSection)!.label) }}</h3>
+                            <select v-model="activeSection" :aria-label="t('editor sections')" :aria-controls="'save-section-' + activeSection">
+                                <option v-for="section in sections" :key="section.id" :value="section.id">{{ t(section.label) }}</option>
+                            </select>
+                            <small v-if="activeSection === 'worlds'">{{ t('endless level') }}</small>
+                        </div>
                         <section v-if="activeSection === 'basic'" class="editor-section" id="save-section-basic">
-                            <a-form-item class="name-field">
-                                <a-input :addon-before="t('save name')" v-model:value="archiveData.name" :aria-label="t('save name')"
-                                    :placeholder="t('enter name')" />
-                            </a-form-item>
-
-                                <a-row :gutter="[16, 12]">
-                                    <a-col :xs="24" :sm="12" :lg="12">
-                                        <a-form-item>
-                                            <a-input-number :addon-before="t('worldKey')" v-model:value="archiveData.worldkey" :aria-label="t('worldKey')"
-                                                :min="0" style="width:100%" />
-                                        </a-form-item>
-                                    </a-col>
-                                    <a-col :xs="24" :sm="12" :lg="12">
-                                        <a-form-item>
-                                            <a-input-number :addon-before="t('gem')" v-model:value="archiveData.gem" :aria-label="t('gem')" :min="0"
-                                                style="width:100%" />
-                                        </a-form-item>
-                                    </a-col>
-                                    <a-col :xs="24" :sm="12" :lg="12">
-                                        <a-form-item>
-                                            <a-input-number :addon-before="t('coin')" v-model:value="archiveData.coin" :aria-label="t('coin')" :min="0"
-                                                style="width:100%" />
-                                        </a-form-item>
-                                    </a-col>
-                                    <a-col :xs="24" :sm="12" :lg="12">
-                                        <a-form-item>
-                                            <a-input-number :addon-before="t('sprout')" v-model:value="archiveData.sprout" :aria-label="t('sprout')"
-                                                :min="0" style="width:100%" />
-                                        </a-form-item>
-                                    </a-col>
-                                </a-row>
+                            <div class="save-fields">
+                                <label class="name-field">{{ t('save name') }}
+                                    <a-input v-model:value="archiveData.name" :placeholder="t('enter name')" />
+                                </label>
+                                <label v-for="field in resourceFields" :key="field">{{ t(field === 'worldkey' ? 'worldKey' : field) }}
+                                    <a-input-number v-model:value="archiveData[field]" :min="0" />
+                                </label>
+                            </div>
                         </section>
                         <section v-if="activeSection === 'plants'" class="editor-section" id="save-section-plants">
                             <a-form-item>
                                 <a-flex justify="center" class="plant-search-row">
                                     <a-select v-model:value="selectPlantValue" show-search allow-clear
                                         :placeholder="t('select plant')" :options="plantOptions"
-                                        :filter-option="plantFilterOption" style="width: min(100%, 420px)" />
+                                        :filter-option="plantFilterOption" style="width: 100%" />
                                 </a-flex>
                                 <a-flex v-if="selectPlantValue && plantCodenameMap[selectPlantValue]" justify="center"
                                     align="center" class="plant-editor-card">
@@ -123,21 +117,20 @@
                                             {{ t('view almanac') }} ↗
                                         </a-button>
                                         <template v-if="archiveData.plantProps && archiveData.plantProps[selectPlantValue]">
-                                            <a-select v-model:value="archiveData.plantProps[selectPlantValue].progress"
-                                                style="width:100%">
-                                                <a-select-option :value="0">{{ t('locked') }}</a-select-option>
-                                                <a-select-option :value="1">{{ t('available') }}</a-select-option>
-                                                <a-select-option :value="2">{{ t('unlocked') }}</a-select-option>
-                                            </a-select>
-                                            <a-flex gap="small" align="center">
-                                                <span style="font-size:0.9em">{{ t('boost') }}:</span>
-                                                <a-switch :checked="!!(archiveData.plantProps?.[selectPlantValue]?.boost)"
-                                                    @change="(val: boolean) => { if (archiveData.plantProps?.[selectPlantValue]) archiveData.plantProps[selectPlantValue].boost = val ? 1 : 0 }" />
-                                            </a-flex>
-                                            <!-- 奖章 -->
-                                            <a-checkbox v-model:checked="archiveData.plantProps[selectPlantValue].medal">
+                                            <select v-model="archiveData.plantProps[selectPlantValue].progress" :aria-label="t('edit plants')">
+                                                <option :value="0">{{ t('locked') }}</option>
+                                                <option :value="1">{{ t('available') }}</option>
+                                                <option :value="2">{{ t('unlocked') }}</option>
+                                            </select>
+                                            <label class="switch-row">
+                                                {{ t('boost') }}
+                                                <a-switch :checked="!!archiveData.plantProps[selectPlantValue].boost"
+                                                    :aria-label="t('boost')" @change="val => archiveData.plantProps[selectPlantValue].boost = val ? 1 : 0" />
+                                            </label>
+                                            <label class="tool-check">
+                                                <input type="checkbox" v-model="archiveData.plantProps[selectPlantValue].medal" />
                                                 {{ t('medal') }}
-                                            </a-checkbox>
+                                            </label>
                                             <a-button danger @click="removePlant(selectPlantValue)" style="width:100%">
                                                 {{ t('delete') }}
                                             </a-button>
@@ -155,109 +148,65 @@
                             <GardenEditor :zen="archiveData.zengarden" :features="gardenFeatures" :plant-options="plantOptions" :t="t" :editable="gardenEditable" />
                         </section>
                         <section v-if="activeSection === 'worlds'" class="editor-section" id="save-section-worlds">
-                            <a-row v-if="archiveData.worldProps" :gutter="[12, 12]">
-                                <template v-for="([worldID, world, endless]) in worldEntries" :key="worldID">
-                                    <a-col :xs="24" :sm="12" :lg="12">
-                                        <div class="world-card">
-                                            <a-checkbox v-model:checked="archiveData.worldProps[worldID]['unlocked']">
-                                                {{ t('world ' + worldID) }}
-                                            </a-checkbox>
-                                            <div v-if="endless" style="margin-top:6px">
-                                                <a-input-number size="small" :addon-before="t('endless level')"
-                                                    v-model:value="endless.level"
-                                                    :min="1" style="width:100%" />
-                                            </div>
-                                        </div>
-                                    </a-col>
-                                </template>
-                            </a-row>
-                        </section>
-                        <section v-if="activeSection === 'upgrades'" class="editor-section" id="save-section-upgrades">
-                            <a-input-search v-model:value="upgradeQuery" :placeholder="t('search upgrades')"
-                                allow-clear class="section-search" />
-                            <a-list v-if="archiveData.player_upgrades" :data-source="upgradeEntries" size="small" bordered>
-                                <template #renderItem="{ item }">
-                                    <a-list-item>
-                                        <a-row style="width:100%" align="middle" :gutter="8">
-                                            <a-col :xs="24" :lg="7">
-                                                <div class="upgrade-title">
-                                                    {{ item.name }}
-                                                </div>
-                                                <div class="upgrade-meta">
-                                                    {{ t('obtain from') }}: {{ t('world ' +
-                                                        upgradeList[item.index]?.OBTAINWORLD) }}
-                                                </div>
-                                            </a-col>
-                                            <a-col :xs="24" :lg="9" class="upgrade-desc">
-                                                {{ item.description }}
-                                            </a-col>
-                                            <a-col :xs="16" :lg="5">
-                                                <a-select v-model:value="archiveData.player_upgrades[item.id].progress"
-                                                    style="width:100%">
-                                                    <a-select-option :value="0">{{ t('upgrade progress locked') }}</a-select-option>
-                                                    <a-select-option :value="1">{{ t('upgrade progress pending') }}</a-select-option>
-                                                    <a-select-option :value="2">{{ t('upgrade progress obtained') }}</a-select-option>
-                                                </a-select>
-                                            </a-col>
-                                            <a-col :xs="8" :lg="3" style="text-align:center">
-                                                <a-switch v-model:checked="archiveData.player_upgrades[item.id].enabled"
-                                                    :disabled="archiveData.player_upgrades[item.id].progress === 0"
-                                                    :checked-children="t('enabled')" :un-checked-children="t('disabled')" />
-                                            </a-col>
-                                        </a-row>
-                                    </a-list-item>
-                                </template>
-                            </a-list>
-                        </section>
-                        <section v-if="activeSection === 'daily'" class="editor-section" id="save-section-daily">
-                            <div class="daily-grid">
-                                <div class="daily-card" v-if="archiveData.arcade_plant_decoding">
-                                    <div class="daily-card-title">{{ t('plant decoding') }}</div>
-                                    <a-row :gutter="[12, 12]">
-                                        <a-col :xs="24" :md="12">
-                                            <a-flex gap="small" align="center" class="daily-switch-row">
-                                                <a-switch v-model:checked="archiveData.arcade_plant_decoding.played_today"
-                                                    :checked-children="t('enabled')"
-                                                    :un-checked-children="t('disabled')" />
-                                                <span>{{ t('played today') }}</span>
-                                            </a-flex>
-                                        </a-col>
-                                        <a-col :xs="24" :md="12">
-                                            <a-input-number :addon-before="t('gem today')"
-                                                v-model:value="archiveData.arcade_plant_decoding.gem_today" :min="0"
-                                                style="width:100%" />
-                                        </a-col>
-                                        <a-col :xs="24" :md="12">
-                                            <a-input-number :addon-before="t('base count')"
-                                                v-model:value="archiveData.arcade_plant_decoding.max_base_count" :min="3"
-                                                :max="10" style="width:100%" />
-                                        </a-col>
-                                        <a-col :xs="24" :md="12">
-                                            <a-input-number :addon-before="t('code count')"
-                                                v-model:value="archiveData.arcade_plant_decoding.max_code_count" :min="3"
-                                                :max="10" style="width:100%" />
-                                        </a-col>
-                                    </a-row>
-                                    <div class="daily-actions">
-                                        <a-button size="small" @click="resetArcadeDaily">
-                                            {{ t('reset arcade daily') }}
-                                        </a-button>
-                                        <span class="daily-card-note">{{ t('arcade reward note') }}</span>
-                                    </div>
-                                </div>
-
-                                <div class="daily-card">
-                                    <div class="daily-card-title">{{ t('daily flags') }}</div>
-                                    <a-flex gap="small" align="center" class="daily-switch-row">
-                                        <a-switch v-model:checked="archiveData.yeti_spawned_today"
-                                            :checked-children="t('enabled')" :un-checked-children="t('disabled')" />
-                                        <span>{{ t('yeti spawned today') }}</span>
-                                    </a-flex>
-                                </div>
+                            <div v-for="([id, world, endless]) in worldEntries" :key="id" class="world-row">
+                                <label class="tool-check">
+                                    <input type="checkbox" v-model="world.unlocked" />
+                                    <img :src="worldTile(id)" alt="" width="36" height="30" loading="lazy" />
+                                    <span>{{ t('world ' + id) }}</span>
+                                </label>
+                                <label v-if="endless" class="world-level">
+                                    <a-input-number v-model:value="endless.level" :min="1"
+                                        :aria-label="t('world ' + id) + ' · ' + t('endless level')" />
+                                </label>
                             </div>
                         </section>
+                        <section v-if="activeSection === 'upgrades'" class="editor-section" id="save-section-upgrades">
+                            <a-input v-model:value="upgradeQuery" :placeholder="t('search upgrades')" :aria-label="t('search upgrades')" allow-clear>
+                                <template #prefix><SearchOutlined /></template>
+                            </a-input>
+                            <div v-for="item in upgradeEntries" :key="item.id" class="upgrade-row">
+                                <div class="upgrade-copy">
+                                    <strong>{{ item.name }}</strong>
+                                    <small>{{ t('obtain from') }} · {{ t('world ' + upgradeList[item.index].OBTAINWORLD) }}</small>
+                                    <div>{{ item.description }}</div>
+                                </div>
+                                <select v-model="item.data.progress" :aria-label="item.name">
+                                    <option :value="0">{{ t('upgrade progress locked') }}</option>
+                                    <option :value="1">{{ t('upgrade progress pending') }}</option>
+                                    <option :value="2">{{ t('upgrade progress obtained') }}</option>
+                                </select>
+                                <a-switch v-model:checked="item.data.enabled" :disabled="item.data.progress === 0"
+                                    :aria-label="item.name + ' · ' + t('enabled')" :title="t(item.data.enabled ? 'enabled' : 'disabled')" />
+                            </div>
+                        </section>
+                        <section v-if="activeSection === 'daily'" class="editor-section" id="save-section-daily">
+                            <template v-if="archiveData.arcade_plant_decoding">
+                                <h4>{{ t('plant decoding') }}</h4>
+                                <label class="switch-row">{{ t('played today') }}
+                                    <a-switch v-model:checked="archiveData.arcade_plant_decoding.played_today" :aria-label="t('played today')" />
+                                </label>
+                                <div class="save-fields daily-fields">
+                                    <label>{{ t('gem today') }}
+                                        <a-input-number v-model:value="archiveData.arcade_plant_decoding.gem_today" :min="0" />
+                                    </label>
+                                    <label>{{ t('base count') }}
+                                        <a-input-number v-model:value="archiveData.arcade_plant_decoding.max_base_count" :min="3" :max="10" />
+                                    </label>
+                                    <label>{{ t('code count') }}
+                                        <a-input-number v-model:value="archiveData.arcade_plant_decoding.max_code_count" :min="3" :max="10" />
+                                    </label>
+                                </div>
+                                <div class="daily-actions">
+                                    <a-button @click="resetArcadeDaily">{{ t('reset arcade daily') }}</a-button>
+                                    <small>{{ t('arcade reward note') }}</small>
+                                </div>
+                            </template>
+                            <h4>{{ t('daily flags') }}</h4>
+                            <label class="switch-row">{{ t('yeti spawned today') }}
+                                <a-switch v-model:checked="archiveData.yeti_spawned_today" :aria-label="t('yeti spawned today')" />
+                            </label>
+                        </section>
                         <section v-if="activeSection === 'advanced'" class="editor-section" id="save-section-advanced">
-                            <div class="section-subheading"><h4>{{ t('features') }}</h4></div>
                             <div class="switch-list" v-if="archiveData.features">
                                 <label v-for="([key]) in featureEntries" :key="key" class="switch-row">
                                     <span>{{ t(key) }}</span>
@@ -268,19 +217,11 @@
                     </div>
                 </div>
 
-                <div class="tool-footer">
-                    <a-button :disabled="!history.length" @click="undo">{{ t('undo') }}</a-button>
-                    <a-button :disabled="!changes.length" @click="previewOpen = true">{{ t('preview changes', { count: changes.length }) }}</a-button>
-                    <a-button type="primary" size="large" @click="saveArchive">
-                        <template #icon><save-outlined /></template>
-                        {{ t('save to local') }}
-                    </a-button>
-                </div>
             </a-form>
         </div>
         <p v-else class="empty-state">{{ t('empty description') }}</p>
     </div>
-    <a-modal v-model:open="previewOpen" :title="t('changes title')" :footer="null" width="min(900px, 95vw)">
+    <a-modal wrap-class-name="garden-popup" v-model:open="previewOpen" :title="t('changes title')" :footer="null" width="min(900px, 95vw)">
         <div class="change-list">
             <details v-for="change in changes" :key="change.path">
                 <summary>{{ change.path }}</summary>
@@ -289,7 +230,7 @@
             </details>
         </div>
     </a-modal>
-    <a-modal centered :open="!!pendingReplacement" :title="t('replace save question')"
+    <a-modal wrap-class-name="garden-popup" centered :open="!!pendingReplacement" :title="t('replace save question')"
         :ok-text="t('discard changes')" ok-type="danger" :cancel-text="t('cancel')"
         @ok="confirmReplacement" @cancel="pendingReplacement = null" />
     </GardenTool>
@@ -301,7 +242,8 @@ import { ref, computed, inject, watch } from 'vue'
 import { ClientOnly } from 'vuepress/client'
 import { message } from 'ant-design-vue'
 import GardenTool from '../GardenTool.vue'
-import { DeleteOutlined, FileAddOutlined, SaveOutlined, UploadOutlined, WalletOutlined, AppstoreOutlined, ExperimentOutlined, GlobalOutlined, GiftOutlined, CalendarOutlined, SettingOutlined } from '@ant-design/icons-vue'
+import { getAlmanacWorldBackground } from '../almanac-v2/world-backgrounds'
+import { SearchOutlined, DeleteOutlined, FileAddOutlined, SaveOutlined, UploadOutlined, WalletOutlined, AppstoreOutlined, ExperimentOutlined, GlobalOutlined, GiftOutlined, CalendarOutlined, SettingOutlined } from '@ant-design/icons-vue'
 import { useI18n } from 'vue-i18n'
 import JSON5 from 'json5'
 
@@ -362,6 +304,11 @@ const worldCodenames = [
     'sky', 'epic_sky'
 ];
 const worldAmount = worldCodenames.length;
+const resourceFields = ['worldkey', 'gem', 'coin', 'sprout'] as const;
+function worldTile(id: string) {
+    const code = worldCodenames[Number(id)]?.replace(/^epic_/, '');
+    return getAlmanacWorldBackground(code === 'iceage' ? 'ice' : code === 'chooser' ? 'frontyard' : code);
+}
 
 // 游戏版本 & 升级特性列表
 const gameVersion = versionJson.gameVersion;
@@ -678,7 +625,7 @@ const normalizeArchive = (data: Record<string, any> = {}) => {
 const localizedText = (entry: any, key: 'NAME' | 'DESCRIPTION') =>
     entry?.[key]?.[i18nLanguage as string] || entry?.[key]?.en || '';
 
-// 升级列表条目（用于 a-list，避免直接 v-for 对象导致性能问题）
+// Keep the original upgrade object when filtering the visible rows.
 const upgradeEntries = computed(() => {
     if (!archiveData.value.player_upgrades) return [];
     const query = upgradeQuery.value.trim().toLowerCase();
@@ -693,6 +640,7 @@ const upgradeEntries = computed(() => {
                 description: localizedText(entry, 'DESCRIPTION')
             };
         })
+        .filter(item => item.data)
         .filter(item => !query
             || item.name.toLowerCase().includes(query)
             || item.description.toLowerCase().includes(query)

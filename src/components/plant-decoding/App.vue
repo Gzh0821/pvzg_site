@@ -36,11 +36,12 @@
                         <template #icon><reload-outlined /></template>
                         {{ t('newRound') }}
                     </a-button>
-                    <a-segmented
-                        v-if="toolMode === 'rules'"
-                        v-model:value="ruleScope"
-                        :options="ruleScopeOptions"
-                    />
+                    <div v-if="toolMode === 'rules'" class="rule-switch" role="group" :aria-label="t('rulesReference')">
+                        <button v-for="option in ruleScopeOptions" :key="option.value" type="button"
+                            :aria-pressed="ruleScope === option.value" @click="ruleScope = option.value">
+                            {{ option.label }}
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -467,7 +468,7 @@ const toolModeOptions = computed<Array<{ label: string; value: ToolMode }>>(() =
     { label: t('practiceMode'), value: 'practice' },
     { label: t('rulesMode'), value: 'rules' }
 ]);
-const ruleScopeOptions = computed(() => [
+const ruleScopeOptions = computed<Array<{ label: string; value: RuleScope }>>(() => [
     { label: t('currentRules'), value: 'current' },
     { label: t('allRules'), value: 'all' }
 ]);
@@ -833,13 +834,12 @@ onBeforeUnmount(() => {
 button, summary { touch-action: manipulation; cursor: pointer; }
 button { font: inherit; border: 0; color: inherit; background: transparent; overflow-wrap: anywhere; }
 button:disabled { cursor: default; }
-button:not(:disabled):active { box-shadow: inset 0 2px 4px #24150745; }
 :is(button, summary):focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
-.mode-switch, .strategy-switch { display: flex; gap: 3px; padding: 3px; border-radius: 9px; }
+.mode-switch { display: flex; gap: 3px; padding: 3px; border-radius: 9px; }
 .mode-switch { background: var(--wood-edge); }
-.mode-switch button, .strategy-switch button { flex: auto; padding: .5rem .85rem; min-height: 40px; font-size: .94rem; border-radius: 6px; }
+.mode-switch button { flex: auto; padding: .5rem .85rem; min-height: 40px; font-size: .94rem; border-radius: 6px; }
 .mode-switch button:not(:disabled):hover { background-color: #65432b; }
-.mode-switch button[aria-pressed="true"]:not(:disabled), .strategy-switch .selected {
+.mode-switch button[aria-pressed="true"]:not(:disabled) {
     color: white;
     background: #40783a;
     box-shadow: inset 0 -3px #254a21;
@@ -855,14 +855,12 @@ button:not(:disabled):active { box-shadow: inset 0 2px 4px #24150745; }
 .number-control { font-weight: 650; font-size: .94rem; }
 .number-control :deep(.ant-input-number) { width: 5rem; }
 .control-actions { margin-inline-start: auto; }
-.control-actions :deep(.ant-btn), .practice-actions :deep(.ant-btn) { white-space: normal; height: auto; min-height: 40px; }
 .decoder-layout { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; }
 .decode-stage, .status-rail, .merge-shelf, .history-chamber, .rules-layout { padding: 1rem 1.25rem; }
 .deck-label, .panel-heading { min-height: 2.25rem; margin-bottom: .5rem; }
 .live-status, .count-badge { color: var(--leaf); margin-inline-start: auto; font-size: .9rem; font-weight: 650; }
 .danger, .status-hint { color: var(--fault); }
 .status-hint { grid-column: 1 / -1; margin: 0; }
-.text-button, .reveal-button { min-height: 36px; font-size: .9rem; font-weight: 600; color: var(--leaf); text-decoration: underline; }
 .decode-slots, .record-slots {
     display: grid;
     grid-template-columns: repeat(var(--slot-count), minmax(7.5rem, 1fr));
@@ -922,7 +920,7 @@ button:not(:disabled):active { box-shadow: inset 0 2px 4px #24150745; }
     border-radius: 7px;
     font-weight: 650;
     font-size: .94rem;
-    min-height: 46px;
+    min-height: var(--control-size);
 }
 .feedback-button span, .feedback-legend b, .rules-feedback-strip b { font-size: 1.2rem; }
 .feedback-button:not(:disabled):hover { background: color-mix(in srgb, currentColor 10%, transparent); }
@@ -931,11 +929,10 @@ button:not(:disabled):active { box-shadow: inset 0 2px 4px #24150745; }
 .state-change { color: var(--change); }
 .state-half { color: var(--half); }
 .state-fault { color: var(--fault); }
-.primary-action { min-height: 46px; white-space: normal; height: auto; }
 .status-rail { background: color-mix(in srgb, var(--paper) 60%, var(--page)); border-left: 1px solid var(--rule); }
 .status-rail h2 { margin: .3rem 0 .75rem; }
-.strategy-switch { background: var(--page); margin-bottom: 1rem; }
-.strategy-switch button { padding: .4rem; font-size: .88rem; }
+.strategy-switch { margin-bottom: 1rem; }
+.strategy-switch button, .rule-switch button { flex: 1 1 auto; }
 .strategy-switch button:not(:disabled):not(.selected):hover { background: var(--picked); }
 .status-rail details { padding: 0; margin: 0; background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; }
 .status-rail summary { padding: .75rem 0; margin: 0; color: var(--ink); font-weight: 650; font-size: .91rem; }
@@ -999,6 +996,7 @@ button:not(:disabled):active { box-shadow: inset 0 2px 4px #24150745; }
     .control-band { display: grid; gap: .5rem; grid-template-columns: 1fr 1fr; padding: .65rem; }
     .number-control { display: grid; gap: .25rem; align-content: end; }
     .number-control :deep(.ant-input-number) { width: 100%; }
+    .rule-switch { width: 100%; }
     .control-actions { grid-column: 1 / -1; width: 100%; gap: .4rem; }
     .control-actions :deep(.ant-btn) { flex: 1; padding-inline: .25rem; }
     .decode-stage, .status-rail, .merge-shelf, .history-chamber, .rules-layout { padding: .7rem; }

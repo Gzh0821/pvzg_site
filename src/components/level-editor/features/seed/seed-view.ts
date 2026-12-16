@@ -59,7 +59,7 @@ export function createSeedView(bindings: Bindings) {
           return h('span', { class: 'seed-pill' }, [
             plant?.image ? h('img', { src: plant.image, alt: plant.name, loading: 'lazy' }) : null,
             h('span', plant?.name || code),
-            h('button', { 'aria-label': t('remove'), onClick: () => removePlantFromList(listKey, index) }, 'x')
+            h('button', { type: 'button', 'aria-label': t('remove') + ' · ' + (plant?.name || code), onClick: () => removePlantFromList(listKey, index) }, '×')
           ]);
         })
         : h('small', { class: 'seed-mode-hint' }, t('emptyList'))
@@ -340,6 +340,8 @@ export function createSeedView(bindings: Bindings) {
       ['Recommended', 'recommendedDecks'], ['Challenging', 'challengingDecks']
     ] as const;
     const visibleTargets = draft.value.seedMode === 'preset' ? targets.slice(0, 1) : targets;
+    const targetCount = (key: typeof seedListTarget.value) => key === 'Recommended' || key === 'Challenging'
+      ? getCardDecks(draft.value.seedBankExtra, key).length : draft.value[key].length;
     const body = kind ? [
       h('div', { class: 'deck-list-toolbar' }, [
         h('select', {
@@ -417,8 +419,11 @@ export function createSeedView(bindings: Bindings) {
     return [h('div', { class: ['seed-target-workspace', visibleTargets.length === 1 ? 'single-target' : ''] }, [
       visibleTargets.length > 1 ? h('nav', { class: 'seed-target-list', 'aria-label': t('seedBank') }, visibleTargets.map(([key, label]) => h('button', {
         type: 'button', 'aria-pressed': target === key, onClick: () => selectSeedTarget(key)
-      }, [h('span', t(label)), h('span', String(key === 'Recommended' || key === 'Challenging'
-        ? getCardDecks(draft.value.seedBankExtra, key).length : draft.value[key].length))]))) : null,
+      }, [h('span', t(label)), h('span', String(targetCount(key)))]))) : null,
+      visibleTargets.length > 1 ? h('select', {
+        class: 'seed-target-select', 'aria-label': t('seedBank'), value: target,
+        onChange: (event: Event) => selectSeedTarget((event.target as HTMLSelectElement).value as typeof target)
+      }, visibleTargets.map(([key, label]) => h('option', { value: key }, `${t(label)} (${targetCount(key)})`))) : null,
       h('section', { class: 'seed-target-editor' }, [h('h3', t(targets.find(([key]) => key === target)![1])), ...body])
     ])];
   }
