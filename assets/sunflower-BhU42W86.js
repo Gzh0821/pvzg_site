@@ -1,0 +1,1 @@
+var e=`/assets/image/quiz-plants/sunflower.png`;export{e as t};
