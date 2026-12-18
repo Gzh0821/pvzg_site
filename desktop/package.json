@@ -1,0 +1,17 @@
+{
+  "name": "pvzge-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Linux desktop shell for the PvZ2 Gardendless website and game",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "build:linux": "tauri build --bundles appimage,deb,pacman",
+    "package:arch": "bash scripts/package-arch.sh",
+    "package": "npm run build:linux && npm run package:arch"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

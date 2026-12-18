@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Settings — PvZ2 Gardendless</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="settings.css" />
+    <script src="i18n.js" defer></script>
+    <script src="settings.js" defer></script>
+  </head>
+  <body class="settings-body">
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    <div class="garden-grid" aria-hidden="true"></div>
+
+    <main class="settings-shell">
+      <header class="topbar settings-header">
+        <div class="brand">
+          <img
+            class="brand-logo"
+            src="assets/game-icon.png"
+            alt=""
+            width="48"
+            height="48"
+          />
+          <div class="brand-copy">
+            <span class="brand-name" data-i18n="settings_heading">Settings</span>
+            <span class="brand-subtitle" data-i18n="settings_brand_subtitle">PvZ2 Gardendless Desktop</span>
+          </div>
+        </div>
+      </header>
+
+      <form id="settings-form" novalidate>
+        <section class="panel">
+          <h2 data-i18n="language_title">Language</h2>
+          <p class="panel-hint" data-i18n="language_hint">
+            Choose the language used by the app.
+          </p>
+
+          <label class="field field-select" for="language">
+            <span data-i18n="language_label">Language</span>
+            <select id="language" name="language">
+              <option value="en">English</option>
+              <option value="pt">Português (Brasil)</option>
+              <option value="es">Español</option>
+              <option value="zh">中文（简体）</option>
+              <option value="hi">हिन्दी</option>
+              <option value="ar">العربية</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="panel">
+          <h2 data-i18n="launch_title">On launch</h2>
+          <p class="panel-hint" data-i18n-html="launch_hint">
+            Choose what the app opens when it starts. The home window is always available under <strong>Home</strong>.
+          </p>
+
+          <div class="option-grid">
+            <label class="option">
+              <input type="radio" name="startup" value="hub" />
+              <span>
+                <strong data-i18n="launch_hub_title">Home</strong>
+                <small data-i18n="launch_hub_desc">Home window with the Site and Play options.</small>
+              </span>
+            </label>
+            <label class="option">
+              <input type="radio" name="startup" value="site" />
+              <span>
+                <strong data-i18n="launch_site_title">Site</strong>
+                <small data-i18n="launch_site_desc">Opens the address configured for the website.</small>
+              </span>
+            </label>
+            <label class="option">
+              <input type="radio" name="startup" value="game" />
+              <span>
+                <strong data-i18n="launch_game_title">Game</strong>
+                <small data-i18n="launch_game_desc">Opens the address configured for the game.</small>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 data-i18n="addresses_title">Addresses</h2>
+          <p class="panel-hint" data-i18n-html="addresses_hint">
+            Use the official website or a local Docker installation (container <code>pvzge</code>).
+          </p>
+
+          <div class="source-row">
+            <span class="source-name" data-i18n="source_site">Site</span>
+            <label class="option option-compact">
+              <input type="radio" name="siteSource" value="online" />
+              <span>
+                <strong data-i18n="source_online">Online</strong>
+                <small>https://pvzge.com/</small>
+              </span>
+            </label>
+            <label class="option option-compact">
+              <input type="radio" name="siteSource" value="local" />
+              <span>
+                <strong data-i18n="source_local">Local</strong>
+                <small data-i18n="source_local_hint">Uses the local address below.</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="source-row">
+            <span class="source-name" data-i18n="source_game">Game</span>
+            <label class="option option-compact">
+              <input type="radio" name="gameSource" value="online" />
+              <span>
+                <strong data-i18n="source_online">Online</strong>
+                <small>https://play.pvzge.com/</small>
+              </span>
+            </label>
+            <label class="option option-compact">
+              <input type="radio" name="gameSource" value="local" />
+              <span>
+                <strong data-i18n="source_local">Local</strong>
+                <small data-i18n="source_local_hint">Uses the local address below.</small>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 data-i18n="local_title">Local installation (Docker)</h2>
+          <p class="panel-hint" data-i18n-html="local_hint">
+            The address must point to this machine. The official image runs with <code>-p 8080:80</code> and the container is named <code>pvzge</code>.
+          </p>
+
+          <label class="field" for="local-url">
+            <span data-i18n="local_url_label">Local address</span>
+            <input
+              id="local-url"
+              name="localUrl"
+              type="url"
+              inputmode="url"
+              placeholder="http://localhost:8080/"
+              data-i18n-placeholder="local_url_placeholder"
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </label>
+
+          <div class="inline-actions">
+            <button class="btn btn-secondary" type="button" id="detect">
+              <span data-i18n="detect_button">Detect installation</span>
+            </button>
+            <span class="status" id="detect-status" role="status"></span>
+          </div>
+
+          <p class="command-hint">
+            <span data-i18n="command_reference">Reference:</span>
+            <code>docker run --name pvzge -d -p 8080:80 gaozih/pvzge:latest</code>
+          </p>
+        </section>
+
+        <footer class="settings-actions">
+          <span class="status" id="save-status" role="status"></span>
+          <button class="btn btn-ghost" type="button" id="cancel">
+            <span data-i18n="cancel_button">Cancel</span>
+          </button>
+          <button class="btn btn-primary" type="submit" id="save">
+            <span data-i18n="save_button">Save settings</span>
+          </button>
+        </footer>
+      </form>
+    </main>
+  </body>
+</html>
