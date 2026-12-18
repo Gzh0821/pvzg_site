@@ -8,6 +8,7 @@ import {
   buildAllAlmanacData,
   buildAlmanacDeveloperPayloads,
   getAlmanacDirectoryPath,
+  getDerivedDirectoryEntities,
   validateAlmanacData,
 } from '../lib/almanac-data.mjs';
 
@@ -77,9 +78,9 @@ export const almanacPagesPlugin = () => (app) => ({
     for (const localeData of allData) {
       const { locale, plants, zombies, directories } = localeData;
 
-      for (const [kind, entities] of [
-        ['plant', directories.plants],
-        ['zombie', directories.zombies],
+      for (const [kind, entities, catalog] of [
+        ['plant', directories.plants, plants],
+        ['zombie', directories.zombies, zombies],
       ]) {
         const directoryPath = getAlmanacDirectoryPath(kind, locale.pathPrefix);
         const directoryPage = app.pages.find((page) => page.path === directoryPath);
@@ -89,6 +90,7 @@ export const almanacPagesPlugin = () => (app) => ({
           kind,
           locale: locale.lang,
           entities,
+          derivedEntities: getDerivedDirectoryEntities(catalog),
         };
       }
 

@@ -32,6 +32,8 @@ const text = {
     zombies: '僵尸',
     search: '搜索',
     searchPlaceholder: '搜索名称、英文名、代号或编号',
+    zombieSearchPlaceholder: '搜索名称、英文名、代号或活动',
+    derived: '衍生',
     family: '家族',
     world: '世界',
     allFamilies: '全部家族',
@@ -104,6 +106,8 @@ const text = {
     zombies: 'Zombies',
     search: 'Search',
     searchPlaceholder: 'Search name, codename, or numeric ID',
+    zombieSearchPlaceholder: 'Search name, codename, or event',
+    derived: 'Derived',
     family: 'Family',
     world: 'World',
     allFamilies: 'All families',
@@ -145,6 +149,19 @@ const text = {
     copied: 'Copied',
     developerWarning: 'Data notes',
   },
+};
+
+export const zombieEventNames: Record<string, string> = {
+  birthday: 'Birthdayz Birthday Party 生日派对',
+  sportz: 'Sportz-ball Sportzball 运动节',
+  stpatricks: "St. Patrick's Day St. Paddy's Day Luck O' the Zombie 圣帕特里克节",
+  easter: 'Easter Springening 复活节',
+  valentines: "Valentine's Day Valenbrainz 情人节",
+  lunar: 'Lunar New Year Lunar Zoo Year Chinese New Year 农历新年 新春 春节',
+  halloween: 'Halloween Lawn of Doom 万圣节',
+  foodfight: 'Food Fight Thanksgiving 觅食节 感恩节',
+  feastivus: 'Feastivus Christmas 圣诞节',
+  summer: 'Summer Nights 仲夏夜 夏日',
 };
 
 const worlds: Record<AlmanacLocale, Record<string, string>> = {

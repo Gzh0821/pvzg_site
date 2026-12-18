@@ -27,7 +27,10 @@
     <section class="filter-board" :aria-label="labels.search">
       <label class="search-field">
         <span>{{ labels.search }}</span>
-        <input v-model.trim="query" type="search" :placeholder="labels.searchPlaceholder">
+        <input
+          v-model.trim="query" type="search"
+          :placeholder="directory.kind === 'zombie' ? labels.zombieSearchPlaceholder : labels.searchPlaceholder"
+        >
       </label>
 
       <label class="select-field">
@@ -79,8 +82,12 @@
         :key="entity.codename"
         :to="entity.path"
         class="entity-packet"
+        :class="{ 'entity-packet--derived': entity.catalogRole === 'derived' }"
       >
-        <span class="entity-packet__number">{{ getEntityNumber(entity) }}</span>
+        <span v-if="entity.catalogRole === 'derived'" class="entity-packet__number">
+          {{ labels.derived }} {{ entity.numericId }}
+        </span>
+        <span v-else class="entity-packet__number">{{ getEntityNumber(entity) }}</span>
         <img
           v-if="entity.family"
           class="entity-packet__family-icon"
@@ -128,7 +135,7 @@ import { computed, ref, watch } from 'vue';
 import { usePageFrontmatter } from 'vuepress/client';
 
 import AdSenseUnit from './AdSenseUnit.vue';
-import { getAlmanacText, getKindTitle, getWorldLabel } from './locales';
+import { getAlmanacText, getKindTitle, getWorldLabel, zombieEventNames } from './locales';
 import type { AlmanacDirectoryData, AlmanacDirectoryEntity, AlmanacPageFrontmatter } from './types';
 import { getAlmanacWorldBackground } from './world-backgrounds';
 
@@ -165,34 +172,42 @@ const familyOptions = computed(() => {
     .sort((a, b) => {
       if (a.code === 'Nope') return 1;
       if (b.code === 'Nope') return -1;
-      return a.name.localeCompare(b.name);
+      return a.name.localeCompare(b.name, directory.value.locale);
     });
 });
 
 const worldOptions = computed(() => [...new Set(directory.value.entities.map((entity) => entity.world))]
   .filter(Boolean)
   .map((code) => ({ code, name: getWorldLabel(code, directory.value.locale) }))
-  .sort((a, b) => a.name.localeCompare(b.name)));
+  .sort((a, b) => a.name.localeCompare(b.name, directory.value.locale)));
 
 const getEntityNumber = (entity: AlmanacDirectoryEntity) => entity.numericId
   ?? directory.value.entities.findIndex((candidate) => candidate.codename === entity.codename) + 1;
 
+const normalizeSearch = (text: string) => text.toLowerCase().replace(/[.’']/gu, '');
+
 const filteredEntities = computed(() => {
-  const normalizedQuery = query.value.toLocaleLowerCase();
-  return directory.value.entities.filter((entity) => {
-    const searchable = [
+  const { entities, derivedEntities, locale } = directory.value;
+  const terms = normalizeSearch(query.value).split(/\s+/u).filter(Boolean);
+  const candidates = terms.length ? [...entities, ...derivedEntities] : entities;
+  return candidates.filter((entity) => {
+    if (family.value && entity.family?.code !== family.value) return false;
+    if (world.value && entity.world !== world.value) return false;
+    if (!terms.length) return true;
+
+    // Some event variants (easter_poncho) have no OBTAINWORLD.
+    const event = entity.kind === 'zombie' ? zombieEventNames[entity.world || entity.codename.split('_')[0]] : '';
+    const searchable = normalizeSearch([
       entity.name,
       entity.englishName,
       entity.codename,
       entity.numericId,
       entity.summary,
       entity.family?.name,
-      getWorldLabel(entity.world, directory.value.locale),
-    ].filter((value) => value !== null && value !== undefined).join(' ').toLocaleLowerCase();
-
-    return (!normalizedQuery || searchable.includes(normalizedQuery))
-      && (!family.value || entity.family?.code === family.value)
-      && (!world.value || entity.world === world.value);
+      getWorldLabel(entity.world, locale),
+      event,
+    ].join(' '));
+    return terms.every((term) => searchable.includes(term));
   });
 });
 </script>
@@ -529,6 +544,12 @@ const filteredEntities = computed(() => {
   font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.entity-packet--derived .entity-packet__body strong,
+.entity-packet--derived .entity-packet__codename {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .entity-packet__family-icon {

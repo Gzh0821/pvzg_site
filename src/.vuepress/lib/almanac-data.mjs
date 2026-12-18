@@ -378,6 +378,7 @@ const resolveBaseEntity = (kind, codename, locale, catalogRole = 'official') => 
 
 const toDirectoryEntity = (entity) => ({
   kind: entity.kind,
+  catalogRole: entity.catalogRole,
   codename: entity.codename,
   numericId: entity.numericId,
   name: entity.name,
@@ -388,6 +389,10 @@ const toDirectoryEntity = (entity) => ({
   summary: entity.summary,
   path: entity.path,
 });
+
+export const getDerivedDirectoryEntities = (entities) => entities
+  .filter((entity) => entity.catalogRole === 'derived')
+  .map(toDirectoryEntity);
 
 const toNeighbor = (entity, current = false) => ({
   codename: entity.codename,

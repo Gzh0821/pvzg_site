@@ -12,6 +12,7 @@ export interface AlmanacFamily {
 
 export interface AlmanacDirectoryEntity {
   kind: AlmanacKind;
+  catalogRole: AlmanacCatalogRole;
   codename: string;
   numericId: number | null;
   name: string;
@@ -46,7 +47,6 @@ export interface AlmanacSpecial {
 
 export interface AlmanacEntity extends AlmanacDirectoryEntity {
   locale: AlmanacLocale;
-  catalogRole: AlmanacCatalogRole;
   developerPayloadUrl: string;
   displayOffset?: { x: number; y: number };
   hasAlmanac: boolean;
@@ -98,6 +98,7 @@ export interface AlmanacDirectoryData {
   kind: AlmanacKind;
   locale: AlmanacLocale;
   entities: AlmanacDirectoryEntity[];
+  derivedEntities: AlmanacDirectoryEntity[];
 }
 
 export interface AlmanacPageFrontmatter {
