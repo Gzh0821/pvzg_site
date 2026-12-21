@@ -10,7 +10,7 @@ heroImageStyle:
   box-shadow: "0 0 12px rgba(0, 0, 0, 0.2)"
   backdrop-filter: "blur(10px)"
   background: "rgba(255, 255, 255, 0.1)"
-bgImage: /assets/image/background-need-for-speed.webp
+bgImage: /assets/image/background-christmas.webp
 bgImageStyle:
   background-attachment: fixed
 heroFullScreen: true
@@ -35,7 +35,7 @@ actions:
     link: ./contribution/Sponsor
 
 highlights:
-  - bgImage: /assets/image/background-need-for-speed.webp
+  - bgImage: /assets/image/background-christmas.webp
     bgImageStyle:
       background-attachment: fixed
     features:

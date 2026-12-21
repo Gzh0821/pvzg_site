@@ -84,10 +84,22 @@ iframe.youtube-video {
     max-width: 100%;
 }
 
-// Vice City sunset palette
+// Christmas
 .vp-project-home {
-    --hero-tint: 255 242 235;
-    --hero-title-colors: #783311, #812451 52%, #63194e;
+    --hero-tint: 240 250 255;
+    --hero-title-colors: #ad1932 27%, #095339 34%;
+
+    .vp-hero-mask,
+    .vp-feature-bg {
+        // Fixed backgrounds start at the viewport edge, except on iOS.
+        @supports not (-webkit-touch-callout: none) {
+            background-position-y: var(--navbar-height);
+        }
+
+        @media (orientation: portrait) {
+            background-position-x: 17%;
+        }
+    }
 
     .vp-feature-bg {
         opacity: 0.28;
@@ -95,8 +107,8 @@ iframe.youtube-video {
 }
 
 [data-theme="dark"] .vp-project-home {
-    --hero-tint: 23 14 43;
-    --hero-title-colors: #ffdf80, #f5899b 52%, #e963c7;
+    --hero-tint: 9 29 50;
+    --hero-title-colors: #ff9292 27%, #8deec2 34%;
 
     .vp-hero-mask {
         filter: brightness(68%);
@@ -130,23 +142,25 @@ iframe.youtube-video {
     }
 
     .vp-hero-action.primary {
-        background: #ffacaa;
-        color: #31223e;
+        background: #b51e38;
+        color: #fff;
 
         &:hover {
-            background: #ffcfad;
+            background: #94152b;
         }
     }
 }
 
 .vp-navbar {
-    background: linear-gradient(105deg, #fff1df, #ffe4ea 53%, #eee6fa);
-    box-shadow: 0 1px 0 rgb(91 39 66 / 18%);
+    background: url('/assets/texture/asfalt-light.png'),
+        linear-gradient(90deg, #e0eafc, #f5fbff 50%, #cfdef3);
+    box-shadow: 0 1px 0 rgb(20 48 76 / 18%);
 }
 
 [data-theme="dark"] .vp-navbar {
-    background: linear-gradient(105deg, #2f2e52, #39253e 53%, #251229);
-    box-shadow: 0 1px 0 rgb(245 137 155 / 24%);
+    background: url('/assets/texture/asfalt-light.png'),
+        linear-gradient(90deg, #141e30, #243b55);
+    box-shadow: 0 1px 0 rgb(207 222 243 / 24%);
 }
 
 .vp-navbar::before {
@@ -154,8 +168,8 @@ iframe.youtube-video {
     position: absolute;
     inset-inline: 0;
     inset-block-end: 0;
-    height: 2px;
-    background: linear-gradient(90deg, #ffdf80, #f4717c, #e963c7, #9b89f5);
+    height: 3px;
+    background: repeating-linear-gradient(120deg, #bc243b 0 12px, #fff 12px 18px, #16734f 18px 30px, #fff 30px 36px);
     pointer-events: none;
 }
 
