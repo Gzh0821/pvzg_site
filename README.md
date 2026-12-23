@@ -34,6 +34,10 @@ Find source code of the game in [Game repo](https://github.com/Gzh0821/pvzge_web
 
 Deploy the game locally by using [Docker image](https://hub.docker.com/r/gaozih/pvzge)
 
+### Linux Desktop App
+
+A Tauri-based desktop shell for Linux is available in [`desktop/`](desktop/README.md). It opens the website and the online game in dedicated native windows and can be packaged as AppImage, Debian and Arch Linux packages. The interface is localized in English (default), Português, Español, 中文, हिन्दी and العربية. Profile export (JSON) downloads are saved to the user's download directory.
+
 ## PvZ2 Gardendless 网站
 
 这是“PvZ2 Gardendless”网站的开源仓库。
