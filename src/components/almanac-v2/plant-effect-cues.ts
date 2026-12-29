@@ -4,6 +4,8 @@ type EffectX = number | { rightEdgeFraction: number };
 
 export interface EffectCue {
   frame: number;
+  /** For multi-clip shots, count frames from this body animation instead of the action start. */
+  onClip?: string;
   armature: string;
   clip: string;
   x: EffectX;

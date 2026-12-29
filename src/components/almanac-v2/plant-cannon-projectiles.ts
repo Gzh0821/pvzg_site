@@ -28,6 +28,23 @@ function coconutFood(bounds: PreviewBounds): LocalEffectCue[] {
 export const prismShot = ({ right }: PreviewBounds) =>
   [flight(8, 'prj0', { x: 39.826, y: -80.52, scale: 1, projectile: true }, right + 75, 8)];
 
+// One stored charge. The attack emits at frame 5 and checks for another shot at 10.
+export function mirrorShot(stage: number) {
+  const charged = { CHG_0: 0 };
+  return [
+    { clip: 'ChargeStart' + stage, slots: charged },
+    { clip: 'ChargeLoop' + stage, repeats: 3, slots: charged },
+    { clip: 'ChargeAttack' + stage, toFrame: 5, slots: charged },
+    { clip: 'ChargeAttack' + stage, fromFrame: 5, toFrame: 10, slots: { CHG_0: -1 } },
+    'ChargeEnd' + stage,
+  ];
+}
+
+export const mirrorProjectile = (stage: number) => ({ right }: PreviewBounds) => [{
+  ...flight(5, 'prj0', { x: 0, y: -87.526, scale: 1, projectile: true }, right + 75, 8),
+  onClip: 'ChargeAttack' + stage, pack: 'magnifyinggrass',
+}];
+
 export const cannonProjectiles = {
   aquavine: {
     // Both prefab references point to root/prj_point. Food overrides the
@@ -43,9 +60,7 @@ export const cannonProjectiles = {
   },
   mirrornut: {
     ...plantActionEffects.mirrornut,
-    // ChargeStart0 lasts 26 frames. ChargeAttack0 emits the shot on frame 5.
-    Shoot: ({ right }: PreviewBounds) => [{ ...flight(31, 'prj0',
-      { x: 0, y: -87.526, scale: 1, projectile: true }, right + 75, 8), pack: 'magnifyinggrass' }],
+    Shoot: mirrorProjectile(0),
   },
   guacodile: {
     Shoot: ({ right }: PreviewBounds) => [{ ...flight(31, 'prj0',

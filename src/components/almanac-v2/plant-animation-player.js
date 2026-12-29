@@ -4,6 +4,7 @@ import { createLaserBeanSweep } from './laser-bean-sweep';
 import { createSnowPeaIce, loadSnowPeaIce } from './plant-snow-pea-ice';
 import { formActions, plantForms } from './plant-forms';
 import { plantAnimations } from './plant-animations';
+import { damagePose } from './plant-damage';
 
 // Almanac.prefab uses a 555 × 470 backdrop. plantDisplayer is 133.578 units
 // below its center at 3× scale. These plant DIS prefabs have a 0.5× root.
@@ -73,7 +74,8 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
   let jellySpikes, ambient;
   const shields = [];
   let shieldPending = false;
-  let fullJelly = false;
+  let damageStage = 0;
+  let jellyStage = -1;
   let growth;
   let hasFoodAppearance = false;
   let recovery;
@@ -163,8 +165,6 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     }
     applyCostume(rig);
     if (poseForm || step?.slots) {
-      // Murkadamia's initial 60% jelly uses display 1. Plant Food fills it (display 0).
-      const jellyIndex = (rig === probe ? upgraded : fullJelly) ? 0 : 1;
       for (const slot of rig.getSlots()) {
         if (poseForm?.powered !== undefined && slot.name.includes('_DARK')) {
           const index = Number(poseForm.powered);
@@ -175,7 +175,6 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
           const visible = Number(slot.name.at(-1)) < poseForm.heads;
           slot.displayIndex = visible ? Number(slot.name.includes('_UH') && upgraded) : -1;
         }
-        if (poseForm?.jelly !== undefined && slot.name.startsWith('JELLY')) slot.displayIndex = poseForm.jelly ? jellyIndex : -1;
         const slots = step?.slots ?? poseForm?.slots;
         const index = typeof slots === 'function' ? slots(slot.name) : slots?.[slot.name];
         if (index !== undefined) slot.displayIndex = index < slot.displayFrameCount ? index : -1;
@@ -254,9 +253,15 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
         }
       }
     }
-    for (const poseForm of forms.length ? forms : [undefined]) {
-      measureForm(poseForm, false);
-      if (foodSlots.size) measureForm(poseForm, true);
+    for (const base of forms.length ? forms : [undefined]) {
+      for (const upgraded of foodSlots.size ? [false, true] : [false]) {
+        const first = damagePose(code, base, upgraded);
+        measureForm(first ?? base, upgraded);
+        for (let stage = 1; stage < (first?.count ?? 0); stage++) {
+          measureForm(damagePose(code, base, upgraded, stage), upgraded);
+        }
+        if (base?.jelly) measureForm(damagePose(code, base, upgraded, 0, 0), upgraded);
+      }
     }
     return { bodyBounds, effectBounds,
       center: config.framing === 'flight' ? { idlePose, poseWidth, poseHeight } : undefined };
@@ -295,18 +300,39 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     effects?.updateCostume();
   }
 
+  function updatePose() {
+    const base = forms[formIndex];
+    const hadJelly = form?.jelly;
+    const damage = damagePose(code, base, hasFoodAppearance, damageStage, jellyStage);
+    form = damage ?? base;
+    actions = formActions(config, form);
+    onForm(formIndex, damage);
+    if (jellySpikes && form.jelly !== hadJelly) {
+      jellySpikes.display.visible = true;
+      jellySpikes.animation.play(form.jelly ? 'Spawn' : 'Death', 1);
+    }
+  }
+
+  function nextDamage() {
+    if (jellyStage >= 0) {
+      jellyStage = jellyStage === 2 ? -1 : jellyStage + 1;
+    } else {
+      damageStage = (damageStage + 1) % form.count;
+      if (!damageStage && forms[formIndex]?.jelly) jellyStage = 0;
+    }
+    updatePose();
+    play(config.idle);
+  }
+
   function selectForm(index) {
     recovery = undefined;
     formIndex = index;
-    form = forms[index];
+    if (!jellySpikes) damageStage = 0;
+    // Shadow power starts with 60% jelly and preserves the layer below it.
+    jellyStage = forms[index].jelly ? 1 : -1;
+    updatePose();
     armature = bodyFor(armature, form, clock);
-    actions = formActions(config, form);
-    if (jellySpikes) {
-      fullJelly = false;
-      jellySpikes.display.visible = form.jelly;
-      onFoodUpgrade(hasFoodAppearance);
-    }
-    onForm(index);
+    if (jellySpikes) onFoodUpgrade(hasFoodAppearance);
   }
 
   function setForm(index) {
@@ -342,8 +368,10 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
       selectForm(result.index);
       if (result.recovery) recovery = { ...result.recovery };
     }
-    if (step?.foodAppearance && !hasFoodAppearance) {
+    if (step?.foodAppearance && (!hasFoodAppearance || damageStage)) {
       hasFoodAppearance = true;
+      damageStage = 0;
+      if (form?.layer) updatePose();
       onFoodUpgrade(true);
     }
     if (!step) {
@@ -388,7 +416,9 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
   function resetFoodUpgrade() {
     for (const shield of shields) shield.display.visible = false;
     hasFoodAppearance = false;
-    fullJelly = false;
+    damageStage = 0;
+    jellyStage = forms[formIndex]?.jelly ? 1 : -1;
+    updatePose();
     onFoodUpgrade(false);
     play(config.idle);
   }
@@ -397,15 +427,19 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     shieldPending = Boolean(config.foodShield && name === 'Food');
     foodLightActive = name === 'Food';
     if (foodLightActive) {
-      if (form?.jelly) {
-        fullJelly = true;
-        onFoodUpgrade(true);
+      if (form?.layer) {
+        // The body heals immediately. Existing armor refills at its equip frame.
+        if (!hasFoodAppearance) damageStage = 0;
+        jellyStage = forms[formIndex]?.jelly ? 0 : -1;
+        updatePose();
+        if (form.jelly) onFoodUpgrade(true);
       }
       recovery = undefined;
       for (const effect of foodEffects) effect.start();
     } else {
       for (const effect of foodEffects) effect.clear();
     }
+    if (form?.jelly && name === 'Block') jellySpikes.animation.play('Attack', 1);
     let clips = (hasFoodAppearance && config.upgradedActions?.[name]) || actions[name];
     let tracks = form?.effects;
     if (name === 'Shoot' && clips && alternate) {
@@ -495,6 +529,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     const advanceSweep = code === 'laser_bean' ? createLaserBeanSweep(armature, app.screen, effects, getBackground) : null;
     host.appendChild(app.canvas);
     layout();
+    updatePose();
     play(config.idle);
     app.ticker.add(ticker => {
       const dt = Math.min(ticker.deltaMS / 1000, 0.1);
@@ -508,6 +543,10 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
       // its own armatures on the local clock, including nested slot animations.
       dragonBones.PixiFactory.advanceTime(0);
       clock.advanceTime(dt);
+      if (jellySpikes?.display.visible && jellySpikes.animation.isCompleted) {
+        jellySpikes.display.visible = form.jelly;
+        if (form.jelly) jellySpikes.animation.play('Idle', 0);
+      }
       for (const effect of foodEffects) effect.advance(dt);
       if (foodLightActive && config.foodEndFrame !== undefined &&
           armature.animation.lastAnimationState.currentTime * armature.armatureData.frameRate >= config.foodEndFrame - 1e-6) {
@@ -547,7 +586,7 @@ export async function mountPlantAnimation(host, code, displayOffset, signal, onA
     resizeObserver.observe(host);
     app.render();
     signal.addEventListener('abort', destroy, { once: true });
-    return { play, setCostume, setForm, resetFoodUpgrade };
+    return { play, setCostume, setForm, nextDamage, resetFoodUpgrade };
   } catch (error) {
     destroy();
     throw error;

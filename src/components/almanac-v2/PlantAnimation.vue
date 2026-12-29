@@ -17,6 +17,21 @@
           </button>
         </template>
       </div>
+      <button
+        v-if="damage" type="button" class="damage-cycle" :data-layer="damage.layer"
+        :aria-label="damageLabel" :title="damageLabel" @click="player?.nextDamage()"
+      >
+        <img v-if="damage.layer === 'armor' || damage.layer === 'shield'" :src="controlsPath + 'block.webp'" alt="">
+        <svg v-else viewBox="0 0 32 30" aria-hidden="true">
+          <path fill="#cc3534" stroke="#491f16" stroke-width="2" d="M16 28C11 24 1 18 1 10C1 2 11-2 16 6C21-2 31 2 31 10C31 18 21 24 16 28Z"/>
+          <path fill="#ff7360" d="M3 10C3 3 11 1 16 8C21 1 29 3 29 10Q28 14 16 15Q4 14 3 10Z"/>
+          <path fill="#542213" d="M16 5L11 15L17 14L14 25L22 11L16 12L19 4Z"/>
+          <ellipse fill="#fff4cf" cx="8" cy="8" rx="3" ry="2" transform="rotate(-38 8 8)"/>
+        </svg>
+        <span class="damage-meter" aria-hidden="true">
+          <i v-for="n in damage.count" :key="n" :class="{ lost: n > damage.count - damage.stage }" />
+        </span>
+      </button>
       <button v-if="form" type="button" class="form-cycle" :aria-label="formLabel" @click="nextForm">
         <img :src="controlsPath + 'change-form.png'" alt="">
       </button>
@@ -42,10 +57,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { getAlmanacText, getWorldLabel } from './locales';
 import { plantAnimations, type AnimatedPlant, type PlantAction, type PlantAnimationConfig } from './plant-animations';
 import { formActions, plantForms } from './plant-forms';
+import type { DamagePose } from './plant-damage';
 import { mountPlantAnimation } from './plant-animation-player';
 import type { AlmanacLocale } from './types';
 import { almanacBackgrounds, getAlmanacWorldBackground } from './world-backgrounds';
@@ -61,7 +77,8 @@ const config: PlantAnimationConfig = plantAnimations[props.code];
 const forms = plantForms(props.code);
 const formIndex = ref(0);
 const form = computed(() => forms[formIndex.value]);
-const actions = computed(() => Object.entries(formActions(config, form.value))
+const damage = shallowRef<DamagePose>();
+const actions = computed(() => Object.entries(formActions(config, damage.value ?? form.value))
   .filter(([, clip]) => clip).map(([name]) => name as PlantAction));
 const labels = computed(() => getAlmanacText(props.locale));
 const foodUpgraded = ref(false);
@@ -79,7 +96,7 @@ const clipControls = computed(() => ({
   Freeze: { label: labels.value.lobFreeze, icon: controlsPath + 'freeze.webp' },
   Coin: { label: labels.value.produceCoin, icon: controlsPath + 'coin.webp' },
   Attack: { label: labels.value.attack, icon: controlsPath + 'attack.webp' },
-  Block: { label: labels.value.block, icon: controlsPath + 'block.webp' },
+  Block: { label: damage.value?.jelly ? labels.value.reflect : labels.value.block, icon: controlsPath + 'block.webp' },
   Food: { label: labels.value.plantFood, icon: controlsPath + 'plant-food.webp' },
 }));
 const background = ref(almanacBackgrounds.includes(props.world) ? props.world : 'default');
@@ -94,6 +111,11 @@ let controller: AbortController;
 let player: Awaited<ReturnType<typeof mountPlantAnimation>>;
 
 const formLabel = computed(() => form.value ? `${labels.value.nextForm} · ${form.value[props.locale]}` : '');
+const damageLabel = computed(() => {
+  if (!damage.value) return '';
+  const { layer, stage, count } = damage.value;
+  return `${labels.value.nextDamage} · ${labels.value.damageLayers[layer]} ${stage + 1}/${count}`;
+});
 
 function nextForm() {
   player?.setForm((formIndex.value + 1) % forms.length);
@@ -118,7 +140,10 @@ async function load() {
     foodUpgraded.value = false;
     player = await mountPlantAnimation(host.value, props.code, props.displayOffset, request.signal,
       (clip: string) => { action.value = clip; },
-      (index: number) => { formIndex.value = index; },
+      (index: number, pose?: DamagePose) => {
+        formIndex.value = index;
+        damage.value = pose;
+      },
       (upgraded: boolean) => { foodUpgraded.value = upgraded; },
       () => background.value);
     if (!request.signal.aborted) status.value = 'ready';
@@ -227,6 +252,41 @@ onBeforeUnmount(() => controller?.abort());
   .clips button:hover .action-hint { visibility: visible; }
 }
 
+.damage-cycle {
+  position: absolute;
+  top: 0.55rem;
+  left: calc(0.55rem + 49px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 2px 2px 7px;
+  border: 2px solid #483218;
+  border-radius: 50%;
+  background: url('/assets/almanac-animation/controls/action-ring.webp') center / cover,
+    radial-gradient(ellipse at 40% 25%, #8e9d42, #4b652c 60%, #293b1a);
+  box-shadow: 0 2px 1px #382812b3;
+  cursor: pointer;
+}
+.damage-cycle :is(svg, img) { width: 27px; }
+.damage-cycle[data-layer="jelly"] svg { filter: hue-rotate(-85deg); }
+.damage-meter {
+  position: absolute;
+  bottom: 1px;
+  display: flex;
+  gap: 1px;
+  width: 29px;
+  padding: 2px;
+  background: #432914;
+  border-radius: 3px;
+}
+.damage-meter i {
+  flex: 1;
+  height: 4px;
+  background: #cbf963;
+  border-radius: 1px;
+}
+.damage-meter .lost { background: #80654a; }
 .form-cycle {
   top: var(--tools-inset);
   right: var(--tools-inset);
@@ -262,6 +322,7 @@ onBeforeUnmount(() => controller?.abort());
   max-height: 40px;
   object-fit: contain;
 }
+.damage-cycle:active,
 .form-cycle:active,
 .scene-cycle:active,
 .costume-cycle:active { transform: translateY(1px); }

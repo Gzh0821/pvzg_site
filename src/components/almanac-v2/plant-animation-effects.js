@@ -87,7 +87,14 @@ export function createPlantEffects({ PIXI, dragonBones, factory, screen, code, g
     const plant = getPlant();
     const previous = time;
     time += dt;
-    while (pending.length && pending[0].frame / fps <= time + 1e-8) {
+    while (pending.length) {
+      const next = pending[0];
+      if (next.onClip) {
+        if (plant.animation.lastAnimationName !== next.onClip) break;
+        next.frame += (time - plant.animation.lastAnimationState.currentTime) * fps;
+        delete next.onClip;
+      }
+      if (next.frame / fps > time + 1e-8) break;
       const cue = pending.shift();
       const rig = factory.buildArmature(cue.armature, cue.pack ?? code);
       const clock = new dragonBones.WorldClock();

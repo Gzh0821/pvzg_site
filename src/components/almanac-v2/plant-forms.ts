@@ -99,7 +99,7 @@ const forms: Partial<Record<AnimatedPlant, Form[]>> = {
   peapod_mgp: peaPodForms(true),
   redstinger: [
     { zh: '展开', en: 'Open' },
-    { zh: '半收拢', en: 'Partly closed', idle: 'Idle_Scared', effects: { Shoot: redStingerShots(true) }, actions: { Shoot: 'Shoot_Scared', Water: null } },
+    { zh: '半收拢', en: 'Partly closed', idle: 'Idle_Scared', randomIdle: ['Rand_Scared'], effects: { Shoot: redStingerShots(true) }, actions: { Shoot: 'Shoot_Scared', Water: null } },
     { zh: '收拢', en: 'Closed', idle: 'Idle_Hide_0', actions: { Shoot: null, Water: null } },
   ],
   cactus: [
@@ -128,6 +128,6 @@ const forms: Partial<Record<AnimatedPlant, Form[]>> = {
 
 export const plantForms = (code: AnimatedPlant) => forms[code] ?? [];
 
-export function formActions(config: PlantAnimationConfig, form?: Form) {
+export function formActions(config: PlantAnimationConfig, form?: Partial<Form>) {
   return { ...config.actions, ...form?.actions };
 }

@@ -11,7 +11,7 @@ import { peaProjectiles } from './plant-pea-projectiles';
 import { lobProjectiles } from './plant-lob-projectiles';
 import { battleScale, citronFoodSpeed, citronShootSpeed } from './projectile-motion';
 import { shadowPeaEffects } from './shadow-pea-effects';
-import { cannonProjectiles, prismShot } from './plant-cannon-projectiles';
+import { cannonProjectiles, mirrorShot, prismShot } from './plant-cannon-projectiles';
 import { bloomerangEffects, pinkForwardStars, pinkStarEffects, rotoEffects, starfruitEffects } from './plant-directional-projectiles';
 import { knockbackSpore, scaredyEffects, shortSporeEffects } from './plant-spore-projectiles';
 import { plantActionEffects } from './plant-action-effects';
@@ -411,7 +411,7 @@ export const plantAnimations = {
   bloominghearts: { armature: 'BloomingHearts', idle: 'Idle', randomIdle: ['Rand1', 'Rand2', 'Rand3', 'Idle', 'Idle', 'Rand1', 'Rand1'], randomRate: 80, costumes: 2, actions: lob, effects: lobProjectiles.bloominghearts, foodEndFrame: 55 },
   mirrornut: {
     armature: 'MirrorNut', idle: 'Idle00', randomIdle: ['Idle01', 'Idle00'], costumes: 0, effectPacks: ['magnifyinggrass'], effects: cannonProjectiles.mirrornut,
-    actions: { Food: 'Food', Water: 'Water', Shoot: ['ChargeStart0', 'ChargeAttack0', 'ChargeEnd0'] },
+    actions: { Food: 'Food', Water: 'Water', Shoot: mirrorShot(0) },
   },
   primalpeashooter: { armature: 'PrimalPeashooter', idle: 'Idle', randomIdle: ['Random'], costumes: 2, effects: peaProjectiles.primalpeashooter, actions: shootLoopFood },
   primalwallnut: { armature: 'Wall-nut', idle: 'Idle1', randomIdle: ['Rand11', 'Rand12'], costumes: 2, foodSlots: armor, actions: wearArmor },

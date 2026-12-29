@@ -9,6 +9,15 @@ const blue: Shot = { ...pea, armature: 'BluePeaPrj', followRotation: true };
 const ice: Shot = { armature: 'prj0' };
 const peanut: Shot = { armature: 'pea0' };
 
+export function peanutShots(stage: number) {
+  const lower = shot(11, { ...peanut, bone: 'mouthHoleD', x: 0, y: 0 });
+  if (stage >= 2) return [lower];
+  return [
+    shot(11, { ...peanut, bone: 'mouthHoleU', x: 0, y: 0 }),
+    { ...lower, onClip: 'Shoot' + stage + '1' },
+  ];
+}
+
 // The projectile prefabs and the plant prefabs both use 0.5 world scale.
 export function shot(frame: number, data: Shot = pea): EffectCue {
   return { x: 66.538, y: -79.306, toX: 390, frames: 11, scale: 1, clip: 'Idle', projectile: true, ...data, frame };
@@ -177,7 +186,7 @@ export const peaProjectiles = {
     Food: electricFood,
   },
   peanut: {
-    Shoot: [shot(11, { ...peanut, bone: 'mouthHoleU', x: 0, y: 0 }), shot(29, { ...peanut, bone: 'mouthHoleD', x: 0, y: 0 })],
+    Shoot: peanutShots(0),
     Food: volley(60, 18, { ...peanut, x: 26.28, y: -89.23 }, 45),
   },
   poisonpeashooter: {
