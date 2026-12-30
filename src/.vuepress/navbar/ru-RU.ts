@@ -15,7 +15,6 @@ export const ruNavbar = navbar([
       "/ru-RU/instructions/",
     ],
   },
-  { text: "Онлайн-игра", link: "https://play.pvzge.com", icon: "circle-play" },
   // "/",
   // "/portfolio",
   // "/demo/",

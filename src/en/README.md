@@ -44,11 +44,6 @@ highlights:
       details: Discover and share community levels, data packs, mods, and tools/plugins
       link: https://nest.pvzge.com/
 
-    - title: Online Play
-      icon: circle-play
-      details: Play PvZ2 Gardendless directly in your browser
-      link: https://play.pvzge.com
-
     - title: Online Almanac
       icon: book-atlas
       details: Find plants and zombies, as well as their ID and CodeName

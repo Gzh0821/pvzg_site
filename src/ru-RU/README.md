@@ -44,11 +44,6 @@ highlights:
         details: Находите и публикуйте уровни, пакеты данных, моды и инструменты/плагины
         link: https://nest.pvzge.com/
 
-      - title: Играть онлайн
-        icon: circle-play
-        details: Играйте в PvZ2 Gardendless прямо в браузере
-        link: https://play.pvzge.com
-
       - title: Онлайн-Альманах
         icon: book-atlas
         details: Найдите растения и зомби, а также их ID и CodeName

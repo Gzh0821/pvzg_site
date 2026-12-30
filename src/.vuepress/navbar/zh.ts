@@ -15,7 +15,6 @@ export const zhNavbar = navbar([
       "/instructions/",
     ],
   },
-  { text: "在线游玩", link: "https://play.pvzge.com", icon: "circle-play" },
   // "/demo/",
   // {
   //   text: "指南",

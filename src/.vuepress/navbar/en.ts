@@ -15,7 +15,6 @@ export const enNavbar = navbar([
       "/en/instructions/",
     ],
   },
-  { text: "Online Play", link: "https://play.pvzge.com", icon: "circle-play" },
   // "/",
   // "/portfolio",
   // "/demo/",

@@ -44,11 +44,6 @@ highlights:
         details: Descubre y comparte niveles, paquetes de datos, mods y herramientas/plugins
         link: https://nest.pvzge.com/
 
-      - title: Jugar en linea
-        icon: circle-play
-        details: Juega PvZ2 Gardendless directamente en tu navegador
-        link: https://play.pvzge.com
-
       - title: Almanaque en Línea
         icon: book-atlas
         details: Aquí encontrarás a las plantas y a los zombis, sus IDs y sus nombres

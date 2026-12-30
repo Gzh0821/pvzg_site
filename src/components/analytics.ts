@@ -33,11 +33,6 @@ export function installBusinessEventTracking() {
     const destination = new URL(anchor.href, window.location.href);
     const language = document.documentElement.lang || 'unknown';
 
-    if (destination.hostname === 'play.pvzge.com') {
-      trackEvent('play_game_open', { site_locale: language });
-      return;
-    }
-
     const almanacMatch = destination.pathname.match(/^\/(?:en\/)?almanac\/(plants|zombies)\/[^/]+\.html$/);
     if (!almanacMatch || destination.origin !== window.location.origin) return;
 
