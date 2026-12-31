@@ -84,6 +84,11 @@ iframe.youtube-video {
     max-width: 100%;
 }
 
+// The theme resets feature icons to normal, which selects Font Awesome Regular.
+.vp-feature-item .vp-icon:is(.fas, .fa-solid) {
+    font-weight: 900;
+}
+
 // Christmas
 .vp-project-home {
     --hero-tint: 240 250 255;
