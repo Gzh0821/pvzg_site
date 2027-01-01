@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validateSave, gardenIssues, canPlant, makeGardenPlant, maturePlant, diffSave, fullGrowthTime } from './save-state.mjs';
-const layout = JSON.parse(readFileSync(new URL('./garden-layout.json', import.meta.url))).slots;
+const garden = JSON.parse(readFileSync(new URL('./garden-layout.json', import.meta.url)));
+const layout = garden.slots;
 const features = { pea: { ZENGARDEN: { PlantPlace: 'dirt' } }, lily: { ZENGARDEN: { PlantPlace: 'float' } } };
 const save = () => ({ name: 'Test', version: '0.15.0', coin: 0, plantProps: {}, worldProps: {}, levelProps: {}, zengarden: {} });
 
@@ -28,6 +29,13 @@ test('accepts legacy and current endless saves and rejects malformed root contai
     data.player_dangerroom = [];
     data.player_dangerroom_minigame = 'invalid';
     assert.deepEqual(validateSave(data), ['player_dangerroom', 'player_dangerroom_minigame']);
+});
+test('new saves have a compatible garden and retain the previous layout', () => {
+    const { gameVersion } = JSON.parse(readFileSync(new URL('../version.json', import.meta.url)));
+    assert.equal(garden.version, gameVersion);
+    assert.ok(garden.compatibleVersions.includes(gameVersion));
+    assert.ok(garden.compatibleVersions.includes('0.16.44'));
+    assert.deepEqual(layout.map(slots => slots.length), [48, 24, 14, 48]);
 });
 test('garden positions must exist and be unique', () => {
     const plant = makeGardenPlant('pea', 0, 0, 100);

@@ -53,4 +53,4 @@ pnpm docs:build
 
 The workbench migration was also checked through the actual Vue editor against all 1,332 official level files: unchanged import/export and name-only edits both preserved every other value. Browser checks cover board placement, undo/redo, native events, local variants, narrow layouts and four locales.
 
-Shared tool data and native boss/endless templates are synchronized to Gardendless `0.16.44`. Pool lawns expose six rows in board and wave controls; imported coordinates and unknown native fields remain preserved.
+Shared tool data and native boss/endless templates are synchronized to Gardendless `0.17.0`. Pool lawns expose six rows in board and wave controls; imported coordinates and unknown native fields remain preserved.
