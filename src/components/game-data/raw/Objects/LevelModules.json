@@ -656,7 +656,17 @@
 			],
 			"objdata": {
 				"LawnBaseOn": "PvPStage",
-				"Properties": "RTID(FrontLawnStage@LawnProps)"
+				"Properties": "RTID(PvPStage@LawnProps)"
+			}
+		},
+		{
+			"objclass": "LawnType",
+			"aliases": [
+				"PvPPoolStage"
+			],
+			"objdata": {
+				"LawnBaseOn": "PvPPoolStage",
+				"Properties": "RTID(PvPPoolStage@LawnProps)"
 			}
 		},
 		{

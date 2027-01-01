@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getStageRows } from './board-layout.mjs';
+import { stageOptions } from './stage-registry.mjs';
 import { applyBoardTool } from './board-editing.mjs';
 import { createEmptyBoardRuleSystem } from './board-rule-codec.mjs';
 import { createEmptyObjectiveSystem, getMoldedSquares, setMoldedSquares } from './objective-codec.mjs';
@@ -10,6 +11,13 @@ test('all pool variants expose six rows while ordinary lawns retain five', () =>
     assert.equal(getStageRows({ stage, stageSource: 'LevelModules' }), 6, stage);
   }
   assert.equal(getStageRows({ stage: 'EgyptStage', stageSource: 'LevelModules' }), 5);
+});
+
+test('PvP stages are selectable and use their native row counts', () => {
+  for (const [stage, rows] of [['PvPStage', 5], ['PvPPoolStage', 6]]) {
+    assert.ok(stageOptions.some(option => option.value === stage), stage);
+    assert.equal(getStageRows({ stage, stageSource: 'LevelModules' }), rows, stage);
+  }
 });
 
 test('local lawn references resolve their own properties without changing namespaces', () => {

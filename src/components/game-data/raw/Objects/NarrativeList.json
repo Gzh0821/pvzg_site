@@ -13727,7 +13727,7 @@
 						}
 					},
 					{
-						"Character": "Winnie",
+						"Character": "winnie",
 						"Action": "SAY",
 						"Lines": {
 							"en": "No, User Dave. Only Breakdancer Zombies.",
@@ -22133,6 +22133,114 @@
 		{
 			"objclass": "NarrativeProperties",
 			"aliases": [
+				"DARK_INTRO_TUTORIAL_B"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "crazydave",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "crazydave",
+						"Action": "EXCITED",
+						"Lines": {
+							"en": "Some plants look different in size.",
+							"zh": "有些植物看起来并不一样大。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "TIRED",
+						"Lines": {
+							"en": "They exactly are different in size, ...",
+							"zh": "实际上他们确实不一样大，……"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "...which makes them ignored by zombies who are eating plants ahead.",
+							"zh": "……这导致他们会被正在吃身前植物的僵尸忽略他们。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "PLAYFUL",
+						"Lines": {
+							"en": "Feedto zombies in metal helmets with Sun Beans as much as possible.",
+							"zh": "尽可能把阳关豆喂给有铁制防具的僵尸。"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"DARK_INTRO_SUNBEAN"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "crazydave",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "crazydave",
+						"Action": "EXCITED",
+						"Lines": {
+							"en": "Why are these beans so shiny?",
+							"zh": "为什么这些豆子闪亮亮的？"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "They are rich in the biological enzymes...",
+							"zh": "阳关豆富含一种酶……"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "EXCITED",
+						"Lines": {
+							"en": "...that can convert energy into sun.",
+							"zh": "……可以让他把其能量转换为纯粹的阳光。"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SAY",
+						"Lines": {
+							"en": "How does that work?",
+							"zh": "怎么运作的？"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "PLAYFUL",
+						"Lines": {
+							"en": "We'll know when the zombies eat them.",
+							"zh": "等僵尸吃下他们的时候，我们会知道的。"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
 				"DARK_INTRO_FUMESHROOM"
 			],
 			"objdata": {
@@ -22241,6 +22349,102 @@
 						"Lines": {
 							"en": "Also, sun no longer falls from the sky.",
 							"zh": "还有，太阳不会再从天上掉下来了。"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"DARK_INTRO_GRAVESTONES"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "crazydave",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "winnie",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SAY",
+						"Lines": {
+							"en": "What do the patterns on those gravestones mean?",
+							"zh": "那些墓碑上的图案是什么意思？"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "TIRED",
+						"Lines": {
+							"en": "Relationship has been detected between the patterns and the buried objects beneath.",
+							"zh": "检测到图案与地下的埋藏物存在相关性。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "SAY",
+						"Lines": {
+							"en": "They seems to depict the burial goods of the grave occupant.",
+							"zh": "这似乎绘制的是墓主人的陪葬品。"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "SAY",
+						"Lines": {
+							"en": "I think those who're lying beneath the graves won't mind if we borrow their treasure for a while...",
+							"zh": "我想墓主人不会介意我们借用一下……"
+						}
+					},
+					{
+						"Character": "crazydave",
+						"Action": "EXCITED",
+						"Lines": {
+							"en": "...We didn't mind them lying under our lawn as well.",
+							"zh": "……毕竟我们也没介意他们埋在我们院子里。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "PLAYFUL",
+						"Lines": {
+							"en": "I think we can obtain what is depicted on the gravestones on breaking these gravestones.",
+							"zh": "我想打碎这些墓碑可以获得墓碑上绘制的东西。"
+						}
+					},
+					{
+						"Character": "winnie",
+						"Action": "PLAYFUL",
+						"Lines": {
+							"en": "In addition, it's still possible that we wake up their owners.",
+							"zh": "另外，墓碑的主人还是有可能被吵醒。"
+						}
+					}
+				]
+			}
+		},
+		{
+			"objclass": "NarrativeProperties",
+			"aliases": [
+				"DARK_INTRO_SUNSHROOM"
+			],
+			"objdata": {
+				"Flow": [
+					{
+						"Character": "crazydave",
+						"Action": "NPC_ENTER"
+					},
+					{
+						"Character": "crazydave",
+						"Action": "EXCITED",
+						"Lines": {
+							"en": "What a darkness!",
+							"zh": "这里实在是太黑了！"
 						}
 					},
 					{

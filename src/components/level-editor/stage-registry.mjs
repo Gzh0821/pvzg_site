@@ -53,6 +53,8 @@ export const stageOptions = [
   { value: 'GreenStage', label: 'Green', mower: 'none' },
   { value: 'HalloweenStage', label: 'Halloween', mower: 'none' },
   { value: 'HeroesStage', label: 'Heroes', mower: 'none' },
+  { value: 'PvPStage', label: 'PvP', mower: 'none' },
+  { value: 'PvPPoolStage', label: 'PvP Pool', mower: 'none' },
   { value: 'FallsStage', label: 'Falls', mower: 'none' },
   { value: 'CircusStage', label: 'Circus', mower: 'none' },
   { value: 'ArenaStage', label: 'Arena', mower: 'none' },
