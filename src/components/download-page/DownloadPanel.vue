@@ -176,7 +176,6 @@ type DetectedOs = OsKey | 'unknown';
 
 type ProviderLinks = {
   Github?: string;
-  Original?: string;
   Quark?: string;
   QuarkZip?: string;
   Baidu?: string;
@@ -256,7 +255,7 @@ const activePlatformTitle = computed(() => {
 });
 
 const quickDownload = computed(() =>
-  detectedOs.value === 'windows' ? gameInfo.value?.Download?.Original : undefined
+  detectedOs.value === 'windows' ? gameInfo.value?.Download?.Github : undefined
 );
 
 const changes = computed(() => {
@@ -302,15 +301,9 @@ const activeOptions = computed<DownloadOption[]>(() => {
     community,
     optionFromHref({
       title: t('downloadOriginal'),
-      href: links.Original,
+      href: links.Github,
       icon: 'download',
       recommended: true
-    }),
-    optionFromHref({
-      title: t('githubTitle'),
-      action: t('open'),
-      href: links.Github,
-      icon: 'brands:github'
     }),
     optionFromHref({
       title: t('quarkTitle'),
