@@ -21,7 +21,7 @@ onMounted(() => {
 </script>
 
 > [!important]
-> La compilación oficial creada con Tauri (que incluye GP-Next en F9) **podría** dejar de mantenerse en el futuro y su descarga podría retirarse. Si necesitas migrar, puedes elegir uno de estos proyectos de la comunidad en Nest:
+> La compilación oficial de Tauri (con GP-Next en F9) **ya no recibe mantenimiento**. Si necesitas migrar, puedes elegir uno de estos proyectos de la comunidad en Nest:
 >
 > - [GP Next LeoRemake (GPNL)](https://nest.pvzge.com/projects/gp-next-l)
 > - [GP-Next/GPN for Windows (Electron)](https://nest.pvzge.com/projects/gp-next-w)

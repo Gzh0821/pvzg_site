@@ -21,7 +21,7 @@ onMounted(() => {
 </script>
 
 > [!important]
-> The official tauri build (created via Tauri, including F9 gp-next) **may** be discontinued in the future, with download access potentially being removed. If necessary, please consider migrating to the community-provided solutions available on Nest:
+> The official Tauri build (including GP-Next via F9) **is no longer maintained**. If needed, consider switching to one of these community projects on Nest:
 >
 > - [GP Next LeoRemake (GPNL)](https://nest.pvzge.com/projects/gp-next-l)
 > - [GP-Next/GPN for Windows (Electron)](https://nest.pvzge.com/projects/gp-next-w)

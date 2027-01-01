@@ -21,7 +21,7 @@ onMounted(() => {
 </script>
 
 > [!important]
-> 官方 Tauri 构建（含 F9 GP-Next）未来**可能**停止维护，下载入口也可能移除。如有需要，请考虑迁移到 Nest 上的社区项目：
+> 官方 Tauri 构建（含 F9 GP-Next）**已停止维护**。如有需要，请考虑迁移到 Nest 上的社区项目：
 >
 > - [GP Next LeoRemake (GPNL)](https://nest.pvzge.com/projects/gp-next-l)
 > - [GP-Next/GPN for Windows (Electron)](https://nest.pvzge.com/projects/gp-next-w)

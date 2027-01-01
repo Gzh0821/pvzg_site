@@ -21,7 +21,7 @@ onMounted(() => {
 </script>
 
 > [!important]
-> Поддержка официальной сборки на Tauri (с GP-Next по F9) в будущем **может** прекратиться. Ссылки на скачивание также могут удалить. При необходимости можно перейти на одну из сборок сообщества на Nest:
+> Поддержка официальной сборки на Tauri (с GP-Next по F9) **прекращена**. При необходимости можно перейти на одну из сборок сообщества на Nest:
 >
 > - [GP Next LeoRemake (GPNL)](https://nest.pvzge.com/projects/gp-next-l)
 > - [GP-Next/GPN for Windows (Electron)](https://nest.pvzge.com/projects/gp-next-w)

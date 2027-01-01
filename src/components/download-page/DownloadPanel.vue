@@ -24,17 +24,17 @@
         <template v-if="quickDownload">
           <a
             class="download-button download-button--primary"
-            :href="quickDownload.href"
+            :href="quickDownload"
             target="_blank"
             rel="noopener noreferrer"
-            @click="trackDownload(quickDownload.href, detectedOs, 'quick')"
+            @click="trackDownload(quickDownload, 'windows', 'quick')"
           >
             <VPIcon icon="download" />
             <span class="download-button__text">
-              <span>{{ t('localDownload') }}</span>
+              <span>{{ t('downloadOriginal') }}</span>
               <small class="download-button__system">
-                <VPIcon :icon="quickDownload.osIcon" />
-                <span>{{ quickDownload.osName }}</span>
+                <VPIcon icon="brands:windows" />
+                <span>Windows</span>
               </small>
             </span>
           </a>
@@ -108,7 +108,7 @@
             <strong>{{ option.title }}</strong>
             <small v-if="option.description">{{ option.description }}</small>
           </span>
-          <span class="download-option__action">{{ option.action }}</span>
+          <span v-if="option.action" class="download-option__action">{{ option.action }}</span>
         </a>
         <a
           v-if="activeOs === 'windows'"
@@ -176,8 +176,7 @@ type DetectedOs = OsKey | 'unknown';
 
 type ProviderLinks = {
   Github?: string;
-  Storage?: string;
-  StorageLite?: string;
+  Original?: string;
   Quark?: string;
   QuarkZip?: string;
   Baidu?: string;
@@ -195,16 +194,12 @@ type GameInfo = {
     SHA256?: string;
   };
   Download?: ProviderLinks;
-  MacOSDownload?: {
-    Storage?: string;
-    StorageLite?: string;
-  };
 };
 
 type DownloadOption = {
   title: string;
   description?: string;
-  action: string;
+  action?: string;
   href: string;
   icon: string;
   recommended?: boolean;
@@ -260,19 +255,9 @@ const activePlatformTitle = computed(() => {
   return t('windowsTitle');
 });
 
-const quickDownload = computed(() => {
-  if (detectedOs.value !== 'windows' && detectedOs.value !== 'mac') {
-    return null;
-  }
-  const href = localDownloadHref(detectedOs.value);
-  if (!href) {
-    return null;
-  }
-  return {
-    href,
-    ...downloadOsMeta(detectedOs.value)
-  };
-});
+const quickDownload = computed(() =>
+  detectedOs.value === 'windows' ? gameInfo.value?.Download?.Original : undefined
+);
 
 const changes = computed(() => {
   if (!gameInfo.value) {
@@ -295,31 +280,7 @@ const activeOptions = computed<DownloadOption[]>(() => {
   };
 
   if (activeOs.value === 'mac') {
-    const links = gameInfo.value?.MacOSDownload || {};
-    return compact([
-      community,
-      optionFromHref({
-        title: t('standardTitle'),
-        description: t('standardDescription'),
-        action: t('download'),
-        href: links.Storage,
-        icon: 'download',
-        recommended: true
-      }),
-      optionFromHref({
-        title: t('liteTitle'),
-        description: t('liteDescription'),
-        action: t('download'),
-        href: links.StorageLite,
-        icon: 'file-zipper'
-      }),
-      optionFromHref({
-        title: t('githubTitle'),
-        action: t('open'),
-        href: gameInfo.value?.Download?.Github,
-        icon: 'brands:github'
-      })
-    ]);
+    return [community];
   }
 
   if (activeOs.value === 'linux') {
@@ -340,19 +301,10 @@ const activeOptions = computed<DownloadOption[]>(() => {
   return compact([
     community,
     optionFromHref({
-      title: t('standardTitle'),
-      description: t('standardDescription'),
-      action: t('download'),
-      href: links.Storage,
+      title: t('downloadOriginal'),
+      href: links.Original,
       icon: 'download',
       recommended: true
-    }),
-    optionFromHref({
-      title: t('liteTitle'),
-      description: t('liteDescription'),
-      action: t('download'),
-      href: links.StorageLite,
-      icon: 'file-zipper'
     }),
     optionFromHref({
       title: t('githubTitle'),
@@ -409,29 +361,6 @@ onMounted(() => {
 
   void loadDownloadInfo();
 });
-
-function localDownloadHref(os: OsKey) {
-  if (os === 'mac') {
-    return gameInfo.value?.MacOSDownload?.Storage || '';
-  }
-  if (os === 'windows') {
-    return gameInfo.value?.Download?.Storage || '';
-  }
-  return '';
-}
-
-function downloadOsMeta(os: OsKey) {
-  if (os === 'mac') {
-    return {
-      osIcon: 'brands:apple',
-      osName: 'macOS'
-    };
-  }
-  return {
-    osIcon: 'brands:windows',
-    osName: 'Windows'
-  };
-}
 
 function optionFromHref(option: Omit<DownloadOption, 'href'> & { href?: string }): DownloadOption | null {
   if (!option.href) {
