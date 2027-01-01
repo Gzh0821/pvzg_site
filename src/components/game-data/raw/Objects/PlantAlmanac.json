@@ -2543,6 +2543,67 @@
 		{
 			"objclass": "PlantAlmanacProperties",
 			"aliases": [
+				"magicshroom"
+			],
+			"objdata": {
+				"Elements": [
+					{
+						"TYPE": "SUNCOST"
+					},
+					{
+						"TYPE": "RECHARGE"
+					},
+					{
+						"TYPE": "TOUGHNESS"
+					},
+					{
+						"TYPE": "DAMAGE",
+						"VALUE": 20
+					},
+					{
+						"TYPE": "RANGE",
+						"SORT": {
+							"en": "Arc",
+							"zh": "圆弧"
+						}
+					},
+					{
+						"TYPE": "FAMILY"
+					}
+				],
+				"Introduction": {
+					"en": "Magi-shrooms fling spinning cards along an arc.",
+					"zh": "魔术菇向僵尸发射沿着弧线飞行的纸牌。"
+				},
+				"Special": [
+					{
+						"NAME": {
+							"en": "Special",
+							"zh": "特点"
+						},
+						"DESCRIPTION": {
+							"en": "has chance to fling a card that swaps the hit zombie with weaker zombies behind",
+							"zh": "有概率发射能令击中的僵尸和其后方更弱的僵尸换位的卡牌"
+						}
+					}
+				],
+				"Chat": {
+					"en": "Before becoming a talented mushroom, Magi-shroom was merely a very normal mushroom in Mushroom Village. It is only after he was introduced to the world of magic that inspired him to become who he is now. \"I am a SHINING STAR!\" exclaimed Magi-shroom, as he practices shuffling the cards, which he considers being his coolest gesture. However, it is not wise to try finding a rabbit in his hat. If you peek into it, you'll regret soon enough!",
+					"zh": "在成为耀眼的魔术菇之前，魔术菇只不过是蘑菇村落中最普通的圆脑袋蘑菇，但是这一切都在它接触魔术世界的时候改变了。“对！我就是一个耀眼的明星！”魔术菇熟练地耍着手中的扑克，这是他认为自己最英俊的姿态。不要愚蠢地以为魔术菇的帽子里面藏了一只兔子，掀开它你就完蛋了！"
+				},
+				"DisplayOffset": {
+					"x": 0,
+					"y": 0
+				},
+				"BriefIntroduction": {
+					"en": "Flings cards at the enemies along an arc",
+					"zh": "向僵尸沿着弧线发射卡牌"
+				}
+			}
+		},
+		{
+			"objclass": "PlantAlmanacProperties",
+			"aliases": [
 				"poisonpeashooter"
 			],
 			"objdata": {

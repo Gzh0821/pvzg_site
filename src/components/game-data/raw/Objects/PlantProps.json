@@ -93,6 +93,35 @@
 		{
 			"objclass": "PlantProperties",
 			"aliases": [
+				"magicshroom"
+			],
+			"objdata": {
+				"ShootInterval": 1.35,
+				"ShootIntervalAdditional": 0.15,
+				"Cooldown": 5,
+				"CooldownFrom": 1,
+				"SunCost": 150,
+				"BeghouledCost": 1500,
+				"Toughness": 300,
+				"PeaType": "magicshroom",
+				"PeaTypeExchange": "magicshroom_exchange",
+				"ChanceToExchange": 0.2,
+				"PlantfoodWeightBasic": 3,
+				"PlantfoodWeightArmor1": 10,
+				"PlantfoodWeightArmor2": 10,
+				"PlantfoodWeightGargantuar": 7,
+				"Family": "Magic",
+				"HitRect": "RTID(CommonPlantHitRect@RectangleProps)",
+				"MintBoostedProps": {
+					"ResistanceMult": 1,
+					"SpeedMult": 2,
+					"Plantfood": false
+				}
+			}
+		},
+		{
+			"objclass": "PlantProperties",
+			"aliases": [
 				"witchhazel"
 			],
 			"objdata": {

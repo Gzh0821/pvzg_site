@@ -416,6 +416,33 @@
 		{
 			"objclass": "ProjectileProperties",
 			"aliases": [
+				"magicshroom"
+			],
+			"objdata": {
+				"Damage": 20,
+				"Size": {
+					"w": 20,
+					"h": 20
+				}
+			}
+		},
+		{
+			"objclass": "ProjectileProperties",
+			"aliases": [
+				"magicshroom_exchange"
+			],
+			"objdata": {
+				"ExchangesZombiesWithWeakestBehind": true,
+				"Damage": 20,
+				"Size": {
+					"w": 20,
+					"h": 20
+				}
+			}
+		},
+		{
+			"objclass": "ProjectileProperties",
+			"aliases": [
 				"pea"
 			],
 			"objdata": {
@@ -4235,6 +4262,23 @@
 				"MaxHitCount": {
 					"Min": 16,
 					"Max": 16
+				},
+				"Size": {
+					"w": 20,
+					"h": 20
+				}
+			}
+		},
+		{
+			"objclass": "ProjectileProperties",
+			"aliases": [
+				"football"
+			],
+			"objdata": {
+				"Damage": 500,
+				"MaxHitCount": {
+					"Min": 3,
+					"Max": 3
 				},
 				"Size": {
 					"w": 20,

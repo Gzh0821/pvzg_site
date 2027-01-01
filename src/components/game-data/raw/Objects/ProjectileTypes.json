@@ -2000,6 +2000,36 @@
 		{
 			"objclass": "ProjectileType",
 			"aliases": [
+				"magicshroom"
+			],
+			"objdata": {
+				"ProjectileBasedOn": "magicshroom",
+				"Props": "RTID(magicshroom@ProjectileProps)"
+			}
+		},
+		{
+			"objclass": "ProjectileType",
+			"aliases": [
+				"magicshroom_exchange"
+			],
+			"objdata": {
+				"ProjectileBasedOn": "magicshroom_exchange",
+				"Props": "RTID(magicshroom_exchange@ProjectileProps)"
+			}
+		},
+		{
+			"objclass": "ProjectileType",
+			"aliases": [
+				"football"
+			],
+			"objdata": {
+				"ProjectileBasedOn": "football",
+				"Props": "RTID(football@ProjectileProps)"
+			}
+		},
+		{
+			"objclass": "ProjectileType",
+			"aliases": [
 				"redstinger1"
 			],
 			"objdata": {
@@ -3696,6 +3726,16 @@
 			"objdata": {
 				"ProjectileBasedOn": "abbot_chi",
 				"Props": "RTID(kongfu_boss_chi_chi@ProjectileProps)"
+			}
+		},
+		{
+			"objclass": "ProjectileType",
+			"aliases": [
+				"kongfu_bomb"
+			],
+			"objdata": {
+				"ProjectileBasedOn": "kongfu_bomb",
+				"Props": "RTID(kongfu_boss_explode_bomb@ProjectileProps)"
 			}
 		},
 		{

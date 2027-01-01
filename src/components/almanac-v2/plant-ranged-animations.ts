@@ -254,7 +254,26 @@ export const rangedForms = {
   nightshade: [nightForm(false, false), nightForm(true, false), nightForm(false, true), nightForm(true, true)],
 } satisfies Record<string, Form[]>;
 
+function magicCard(armature: string) {
+  return ({ right }: PreviewBounds) => {
+    const x = 66.538;
+    const toX = right + 40;
+    return [cue(13, armature, 'i', {
+      x, y: -79.306, scale: 0.5, toX, frames: flightFrames(toX - x, 8), followRotation: true, projectile: true,
+    })];
+  };
+}
+
 export const rangedAnimations = {
+  magicshroom: {
+    armature: 'MagicShroom', idle: 'Idle', randomIdle: ['Rand1', 'Rand1', 'Idle', 'Idle', 'Rand2'], costumes: 1,
+    actions: { Food: 'Food', ...water, Shoot: 'Shoot', Skill: 'Catch' }, foodEndFrame: 42,
+    effects: {
+      Shoot: magicCard('Prj'),
+      Food: ({ right }) => [cue(19, 'FoodHat', 'Play', { x: right * 0.6, y: -48, scale: 0.5, projectile: true })],
+    },
+    alternateShot: { clip: 'Shoot', chance: 0.2, effects: magicCard('PrjExchange') },
+  },
   lightningreedbaby: {
     armature: 'LightningReed', idle: 'Idle', randomIdle: ['Rand1', 'Rand2', 'Rand3'], costumes: 3,
     actions: { Food: 'Food', ...water, Attack: 'Attack' },
