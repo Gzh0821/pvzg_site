@@ -247,8 +247,19 @@ function uploadKeybinds() {
         if (!file) return;
         try {
             const data = JSON.parse(await file.text());
-            if (!data || typeof data !== 'object' || Array.isArray(data)
-                || !actions.some(action => action in data)
+            if (!data || typeof data !== 'object' || Array.isArray(data)) {
+                message.error(t('invalidFileFormat'));
+                return;
+            }
+            // Earlier exports used Game_ for the five plant actions.
+            for (const action of actions) {
+                if (!action.startsWith('Plant_')) continue;
+                const legacy = action.replace(/^Plant_/, 'Game_');
+                if (!(legacy in data)) continue;
+                if (!(action in data)) data[action] = data[legacy];
+                delete data[legacy];
+            }
+            if (!actions.some(action => action in data)
                 || actions.some(action => action in data && typeof data[action] !== 'string')) {
                 message.error(t('invalidFileFormat'));
                 return;
