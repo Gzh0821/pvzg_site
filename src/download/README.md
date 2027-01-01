@@ -24,7 +24,6 @@ onMounted(() => {
 > 官方 Tauri 构建（含 F9 GP-Next）**已停止维护**。如有需要，请考虑迁移到 Nest 上的社区项目：
 >
 > - [GP Next LeoRemake (GPNL)](https://nest.pvzge.com/projects/gp-next-l)
-> - [GP-Next/GPN for Windows (Electron)](https://nest.pvzge.com/projects/gp-next-w)
 > - [PvZ2 Gardendless Linux Edition](https://nest.pvzge.com/projects/prj_d1e16a2b-4291-4044-89da-38a9ac90d6d5)
 >
 > 下载游玩时的相关问题 FAQ 请查看[这里](../guide/FAQ.md)，系统要求和推荐配置请查看[这里](../guide/requirement.md)

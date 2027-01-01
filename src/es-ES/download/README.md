@@ -24,7 +24,6 @@ onMounted(() => {
 > La compilación oficial de Tauri (con GP-Next en F9) **ya no recibe mantenimiento**. Si necesitas migrar, puedes elegir uno de estos proyectos de la comunidad en Nest:
 >
 > - [GP Next LeoRemake (GPNL)](https://nest.pvzge.com/projects/gp-next-l)
-> - [GP-Next/GPN for Windows (Electron)](https://nest.pvzge.com/projects/gp-next-w)
 > - [PvZ2 Gardendless Linux Edition](https://nest.pvzge.com/projects/prj_d1e16a2b-4291-4044-89da-38a9ac90d6d5)
 >
 > Para preguntas frecuentes relacionadas con la descarga y el juego, consulte [aquí](../guide/FAQ.md), y para los requisitos del sistema y configuraciones recomendadas, consulte [aquí](../guide/requirement.md)

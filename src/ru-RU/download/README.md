@@ -24,7 +24,6 @@ onMounted(() => {
 > Поддержка официальной сборки на Tauri (с GP-Next по F9) **прекращена**. При необходимости можно перейти на одну из сборок сообщества на Nest:
 >
 > - [GP Next LeoRemake (GPNL)](https://nest.pvzge.com/projects/gp-next-l)
-> - [GP-Next/GPN for Windows (Electron)](https://nest.pvzge.com/projects/gp-next-w)
 > - [PvZ2 Gardendless Linux Edition](https://nest.pvzge.com/projects/prj_d1e16a2b-4291-4044-89da-38a9ac90d6d5)
 >
 > Ответы на часто задаваемые вопросы, связанные со скачиванием и запуском, пожалуйста, смотрите [здесь](../guide/FAQ.md), а информацию о системных требованиях и рекомендуемых конфигурациях смотрите [тут](../guide/requirement.md)
